@@ -93,6 +93,22 @@
   .hero__art .phone.phone--peek{width:min(34%,138px);margin-inline-end:-6%;transform:rotate(-6deg) translateY(-6px)}
 }
 </style>
+<style id="hero-v1-css">
+.hero__art .phone--main{position:relative;--pad:7px;--rot:4deg}
+.hero__art .phone--main .hero-layer{position:absolute;inset:var(--pad);width:calc(100% - (var(--pad) * 2));height:calc(100% - (var(--pad) * 2));
+  object-fit:cover;object-position:top center;border-radius:26px;opacity:0;z-index:1;
+  will-change:transform,opacity,filter;
+  transition:opacity 1.05s cubic-bezier(.22,1,.36,1),transform 1.15s cubic-bezier(.22,1,.36,1),filter 1.05s cubic-bezier(.22,1,.36,1)}
+.hero__art .phone--main .hero-layer.is-on{opacity:1;transform:scale(1);filter:blur(0);z-index:2}
+.hero__art .phone--main .hero-layer.out{opacity:0;transform:scale(1.07);filter:blur(9px);z-index:1}
+.hero__art .phone--main.swap{animation:phoneLift 1.15s cubic-bezier(.22,1,.36,1)}
+@keyframes phoneLift{0%{transform:rotate(var(--rot)) translateY(0)}40%{transform:rotate(calc(var(--rot) - .8deg)) translateY(-7px)}100%{transform:rotate(var(--rot)) translateY(0)}}
+@media (max-width:699px){.hero__art .phone--main{--pad:6px;--rot:3deg}.hero__art .phone--main .hero-layer{border-radius:24px}}
+@media (prefers-reduced-motion: reduce){
+  .hero__art .phone--main .hero-layer{transition:none}
+  .hero__art .phone--main.swap{animation:none}
+}
+</style>
 </head>
 <body>
 
@@ -166,9 +182,7 @@
 
       <div class="hero__art reveal" style="--d:140ms">
         <div class="hero__glow" aria-hidden="true"></div>
-        <div class="phone phone--main">
-          <img src="assets/shots/shot-masareefi-m.webp" width="390" height="844" alt="تطبيق مصاريفي: رصيد الشهر ورسوم الميزانية" fetchpriority="low" decoding="async">
-        </div>
+        <div class="phone phone--main"><img class="hero-layer" src="assets/shots/shot-masareefi-m.webp" width="390" height="844" alt="تطبيق مصاريفي: رصيد الشهر ورسوم الميزانية" fetchpriority="high" decoding="async"><img class="hero-layer" src="assets/shots/shot-masareefi-m.webp" width="390" height="844" alt="" aria-hidden="true" decoding="async"></div>
         <div class="phone phone--peek">
           <img src="assets/shots/shot-wardi-m.webp" width="390" height="844" alt="تطبيق وردي: الصلاة القادمة ومواقيت اليوم" fetchpriority="high" decoding="async">
         </div>
@@ -688,29 +702,42 @@
 (function(){
   var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var track = document.querySelector(".marquee__track");
-  var phones = document.querySelectorAll(".hero__art .phone");
-  if (!track || phones.length < 1) return;
+  var main = document.querySelector(".hero__art .phone--main");
+  if (!track || !main) return;
+  var layers = [].slice.call(main.querySelectorAll(".hero-layer"));
+  if (layers.length < 2) return;
+  var peek = document.querySelector(".hero__art .phone--peek img");
   var items = [].slice.call(track.querySelectorAll(".marquee__item")).filter(function(a){ return !a.hasAttribute("aria-hidden"); });
   var N = items.length;
   if (!N) return;
-  var front = document.querySelector(".hero__art .phone--main img");
-  var back = document.querySelector(".hero__art .phone--peek img");
   function srcOf(i){ var im = items[(i % N + N) % N].querySelector("img"); return im ? im.getAttribute("src") : ""; }
   function labelOf(i){ var sp = items[(i % N + N) % N].querySelector("span"); return sp ? sp.textContent : ""; }
-  function swap(img, i){
-    if (!img) return;
-    var src = srcOf(i);
-    if (img.getAttribute("src") === src) return;
-    img.setAttribute("src", src);
-    img.setAttribute("alt", labelOf(i));
-    if (reduce) return;
-    img.classList.remove("anim-in");
-    void img.offsetWidth;
-    img.classList.add("anim-in");
+  var front = 0, cur = -1, timer = null;
+  layers[0].src = srcOf(0); layers[0].alt = labelOf(0); layers[0].classList.add("is-on");
+  layers[1].src = srcOf(1); layers[1].alt = "";
+  if (peek) peek.setAttribute("src", srcOf(1));
+  function setHero(i){
+    if (i === cur) return;
+    cur = i;
+    var inc = layers[1 - front], out = layers[front];
+    inc.setAttribute("src", srcOf(i));
+    inc.setAttribute("alt", labelOf(i));
+    inc.classList.remove("is-on", "out");
+    void inc.offsetWidth;
+    inc.classList.add("is-on");
+    out.classList.remove("is-on");
+    out.classList.add("out");
+    front = 1 - front;
+    if (peek) peek.setAttribute("src", srcOf(i + 1));
+    if (!reduce){
+      main.classList.remove("swap");
+      void main.offsetWidth;
+      main.classList.add("swap");
+    }
+    clearTimeout(timer);
+    timer = setTimeout(function(){ out.classList.remove("out"); }, 1300);
   }
-  swap(front, 0);
-  if (back) swap(back, 1);
-  if (reduce) { track.style.transform = "none"; return; }
+  if (reduce) return;
   var PERIOD = 5000;
   var step = 1, loop = 1;
   function measure(){
@@ -728,11 +755,7 @@
     var x = (elapsed / PERIOD * step) % loop;
     track.style.transform = "translate3d(" + (-x).toFixed(2) + "px,0,0)";
     var idx = Math.floor(elapsed / PERIOD) % N;
-    if (idx !== lastIdx){
-      lastIdx = idx;
-      swap(front, idx);
-      if (back) swap(back, idx + 1);
-    }
+    if (idx !== lastIdx){ lastIdx = idx; setHero(idx); }
     requestAnimationFrame(tick);
   }
   requestAnimationFrame(tick);
