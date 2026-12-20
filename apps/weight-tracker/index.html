@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>متابع وزن — سجّل وزنك وشوف اتجاهك</title>
+<meta name="description" content="متابع وزن بسيط: سجّل وزنك كل يوم أو كل أسبوع، شوف التغيير من أول قياس وآخر ٣٠ يوم، رسم بياني لاتجاهك، وهدفك فاضل عليه كام. شغال بدون إنترنت وبياناتك على جهازك.">
+<meta name="theme-color" content="#0b0b0d">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0b0d'/%3E%3Ctext x='32' y='42' font-family='system-ui' font-size='26' font-weight='700' fill='%23c9a227' text-anchor='middle'%3E%D9%88%3C/text%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#0b0b0d; --panel:#14141a; --panel-2:#1b1b23; --line:#26262f;
+    --text:#f2f2f4; --muted:#a2a2ae; --gold:#c9a227; --gold-soft:#e7c766;
+    --ok:#3ecf8e; --warn:#f0b429; --down:#5ec8ff; --radius:18px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:radial-gradient(1200px 600px at 80% -10%, #1d1a10 0%, transparent 60%), var(--bg);
+    color:var(--text);
+    font-family:"Segoe UI","Noto Kufi Arabic","Cairo",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+    line-height:1.7; -webkit-text-size-adjust:100%;
+  }
+  a{color:inherit}
+  .wrap{max-width:960px;margin:0 auto;padding:28px 18px 64px}
+  header.top{display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap;margin-bottom:22px}
+  .brand{display:flex;align-items:center;gap:12px;min-width:0}
+  .mark{
+    width:46px;height:46px;border-radius:14px;display:grid;place-items:center;flex:0 0 auto;
+    background:linear-gradient(160deg,#2a2312,#15130c);border:1px solid #3a3116;color:var(--gold-soft);
+    font-weight:800;letter-spacing:.5px
+  }
+  h1{font-size:clamp(22px,4.6vw,30px);margin:0;letter-spacing:-.4px}
+  .sub{color:var(--muted);font-size:14px;margin:2px 0 0}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-bottom:16px}
+  .panel h2{font-size:17px;margin:0 0 4px}
+  .panel p.hint{color:var(--muted);font-size:13.5px;margin:0 0 14px}
+  label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+  input,select,button{font:inherit}
+  input[type=text],input[type=number],input[type=date]{
+    width:100%;background:var(--panel-2);border:1px solid var(--line);color:var(--text);
+    border-radius:12px;padding:11px 13px;outline:none;min-width:0
+  }
+  input[type=number]{-moz-appearance:textfield}
+  input[type=date]{color-scheme:dark}
+  input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,162,39,.16)}
+  .row{display:grid;gap:12px}
+  .add-grid{grid-template-columns:1fr 1fr 1.4fr auto;align-items:end}
+  @media (max-width:720px){.add-grid{grid-template-columns:1fr 1fr}.add-grid .note{grid-column:1/-1}.add-grid .go{grid-column:1/-1}}
+  .btn{
+    background:linear-gradient(180deg,#d8b13a,#b8912a);color:#171206;border:0;border-radius:12px;
+    padding:12px 18px;font-weight:700;cursor:pointer
+  }
+  .btn:hover{filter:brightness(1.06)}
+  .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--text);font-weight:600}
+  .btn.small{padding:8px 12px;font-size:13px;border-radius:10px}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:4px 0 16px}
+  @media (max-width:720px){.stats{grid-template-columns:1fr 1fr}}
+  .stat{background:var(--panel-2);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+  .stat span{display:block;font-size:12.5px;color:var(--muted);margin-bottom:4px}
+  .stat b{font-size:21px;font-weight:800;letter-spacing:-.5px;display:flex;align-items:baseline;gap:5px;line-height:1.3;white-space:nowrap}
+  .num{direction:ltr;unicode-bidi:isolate;display:inline-block}
+  .stat b small{font-size:13px;font-weight:600;color:var(--muted);margin-inline-start:3px}
+  .stat em{font-style:normal;font-size:12.5px;color:var(--muted);display:block;margin-top:2px}
+  .stat.good b{color:var(--ok)}
+  .stat.bad b{color:#ff9b8a}
+  .chart-wrap{position:relative;margin-top:6px}
+  svg.chart{display:block;width:100%;height:auto;overflow:visible}
+  .chart .grid{stroke:#232330;stroke-width:1}
+  .chart .area{fill:url(#g1);opacity:.55}
+  .chart .line{fill:none;stroke:var(--gold);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+  .chart .dot{fill:#0b0b0d;stroke:var(--gold-soft);stroke-width:2}
+  .chart text{fill:var(--muted);font-size:11px;font-family:inherit}
+  .chart .goal-line{stroke:#3ecf8e;stroke-width:1.5;stroke-dasharray:5 5;opacity:.7}
+  .goals{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+  @media (max-width:520px){.goals{grid-template-columns:1fr}}
+  .list{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px}
+  .item{display:flex;align-items:center;gap:12px;background:var(--panel-2);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+  .item .d{font-size:13px;color:var(--muted);min-width:96px}
+  .item .kg{font-weight:800;font-size:16px;min-width:74px}
+  .item .kg small{font-size:12px;font-weight:600;color:var(--muted)}
+  .item .nt{flex:1;min-width:0;overflow-wrap:anywhere;font-size:13.5px;color:var(--muted)}
+  .delta{font-size:12.5px;border-radius:999px;padding:2px 9px;white-space:nowrap;border:1px solid var(--line);color:var(--muted)}
+  .delta.up{color:#ff9b8a;border-color:#5a2a22}
+  .delta.down{color:var(--ok);border-color:#1f4a37}
+  .x{background:transparent;border:1px solid var(--line);color:var(--muted);border-radius:9px;width:30px;height:30px;cursor:pointer;line-height:1;flex:0 0 auto}
+  .x:hover{color:#ff9b8a;border-color:#5a2a22}
+  .empty{color:var(--muted);font-size:14px;margin:10px 0 0}
+  .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+  .msg{font-size:13.5px;border-radius:12px;padding:10px 12px;margin-top:12px;display:none}
+  .msg.on{display:block}
+  .msg.err{background:#241313;border:1px solid #5a2a22;color:#ffb4a2}
+  .msg.ok{background:#12211a;border:1px solid #1f4a37;color:#9ff0c8}
+  footer{color:var(--muted);font-size:12.5px;text-align:center;margin-top:26px}
+  footer a{color:var(--gold-soft);text-decoration:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="mark">JR</div>
+      <div>
+        <h1>متابع وزن</h1>
+        <p class="sub">سجّل وزنك وشوف اتجاهك وهدفك</p>
+      </div>
+    </div>
+    <button class="btn ghost small" id="wipe" type="button">مسح الكل</button>
+  </header>
+
+  <section class="panel">
+    <h2>ضيف قياس</h2>
+    <p class="hint">الوزن بالكيلو. لو سجّلت نفس اليوم تاني، القياس الجديد بيستبدل القديم.</p>
+    <form id="add" class="row add-grid" novalidate>
+      <div>
+        <label for="date">التاريخ</label>
+        <input type="date" id="date" required>
+      </div>
+      <div>
+        <label for="kg">الوزن (كجم)</label>
+        <input type="number" id="kg" step="0.1" min="20" max="400" inputmode="decimal" placeholder="مثال: 82.5" required>
+      </div>
+      <div class="note">
+        <label for="note">ملاحظة (اختياري)</label>
+        <input type="text" id="note" maxlength="60" placeholder="صايم، بعد التمرين، سفر…">
+      </div>
+      <div class="go">
+        <button class="btn" type="submit">سجّل</button>
+      </div>
+    </form>
+    <div class="msg" id="msg" role="status" aria-live="polite"></div>
+  </section>
+
+  <section class="panel">
+    <h2>الملخص</h2>
+    <p class="hint" id="summaryHint">كل الأرقام محسوبة من قياساتك إنت، مفيش أرقام تقديرية.</p>
+    <div class="stats" id="stats"></div>
+
+    <div class="chart-wrap" id="chartWrap"></div>
+
+    <div class="goals">
+      <div>
+        <label for="goal">وزن الهدف (كجم)</label>
+        <input type="number" id="goal" step="0.1" min="20" max="400" inputmode="decimal" placeholder="مثال: 75">
+      </div>
+      <div>
+        <label for="height">الطول (سم) — لحساب مؤشر كتلة الجسم</label>
+        <input type="number" id="height" step="1" min="120" max="230" inputmode="numeric" placeholder="مثال: 178">
+      </div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>القياسات</h2>
+    <p class="hint">الأحدث فوق. كل حاجة متخزّنة على جهازك بس.</p>
+    <ul class="list" id="list"></ul>
+    <p class="empty" id="empty">لسه مفيش قياسات. سجّل أول وزن فوق وهتشوف الرسم والتغيير هنا على طول.</p>
+    <div class="actions">
+      <button class="btn ghost small" id="csv" type="button">تصدير CSV</button>
+    </div>
+  </section>
+
+  <footer>
+    تطبيق من <a href="https://jasser7.github.io/portfolio/">بورتفوليو جاسر رمضان</a> — بيشتغل أوفلاين، وبياناتك مش بتسيب جهازك.
+  </footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var KEY = "jr-weight-v1";
+  var state = { entries: [], goal: null, height: null };
+
+  var $ = function(id){ return document.getElementById(id); };
+  var fmt1 = function(n){ return (Math.round(n*10)/10).toFixed(1); };
+  var sign = function(n){ return (n > 0 ? "+" : n < 0 ? "−" : "±") + fmt1(Math.abs(n)); };
+  var arDate = function(iso){
+    var p = iso.split("-");
+    return p[2] + "/" + p[1] + "/" + p[0];
+  };
+  var todayISO = function(){
+    var d = new Date();
+    var m = String(d.getMonth()+1).padStart(2,"0");
+    var day = String(d.getDate()).padStart(2,"0");
+    return d.getFullYear() + "-" + m + "-" + day;
+  };
+
+  function load(){
+    try{
+      var raw = JSON.parse(localStorage.getItem(KEY) || "{}");
+      state.entries = Array.isArray(raw.entries) ? raw.entries.filter(function(e){
+        return e && typeof e.date === "string" && typeof e.kg === "number" && isFinite(e.kg);
+      }) : [];
+      state.goal = (typeof raw.goal === "number" && isFinite(raw.goal)) ? raw.goal : null;
+      state.height = (typeof raw.height === "number" && isFinite(raw.height)) ? raw.height : null;
+    }catch(err){
+      state = { entries: [], goal: null, height: null };
+    }
+    state.entries.sort(function(a,b){ return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
+  }
+  function save(){
+    try{ localStorage.setItem(KEY, JSON.stringify(state)); }
+    catch(err){ flash("مش قادر أحفظ على المتصفح ده — ممكن التخزين مقفول في وضع التصفح الخاص.", true); }
+  }
+  function flash(text, isErr){
+    var m = $("msg");
+    m.textContent = text;
+    m.className = "msg on " + (isErr ? "err" : "ok");
+    clearTimeout(flash._t);
+    flash._t = setTimeout(function(){ m.className = "msg"; }, 4000);
+  }
+
+  function bmi(){
+    var last = state.entries[state.entries.length-1];
+    if(!last || !state.height) return null;
+    var m = state.height / 100;
+    return last.kg / (m*m);
+  }
+  function bmiLabel(v){
+    if(v < 18.5) return "أقل من الطبيعي";
+    if(v < 25) return "في الطبيعي";
+    if(v < 30) return "زيادة";
+    return "سمنة";
+  }
+
+  function renderStats(){
+    var e = state.entries;
+    var box = $("stats");
+    if(!e.length){
+      box.innerHTML = "";
+      return;
+    }
+    var last = e[e.length-1];
+    var first = e[0];
+    var sinceFirst = last.kg - first.kg;
+
+    var cutoff = new Date();
+    cutoff.setDate(cutoff.getDate() - 30);
+    var cutISO = cutoff.toISOString().slice(0,10);
+    var base30 = null;
+    for(var i = e.length - 1; i >= 0; i--){
+      if(e[i].date <= cutISO){ base30 = e[i]; break; }
+    }
+    var html = "";
+    html += '<div class="stat"><span>آخر وزن</span><b><span class="num">' + fmt1(last.kg) + '</span><small>كجم</small></b><em>' + arDate(last.date) + '</em></div>';
+
+    var cls1 = sinceFirst < 0 ? "good" : sinceFirst > 0 ? "bad" : "";
+    html += '<div class="stat ' + cls1 + '"><span>التغيير من أول قياس</span><b><span class="num">' + sign(sinceFirst) + '</span><small>كجم</small></b><em>' + e.length + ' قياس</em></div>';
+
+    if(base30){
+      var d30 = last.kg - base30.kg;
+      var cls2 = d30 < 0 ? "good" : d30 > 0 ? "bad" : "";
+      html += '<div class="stat ' + cls2 + '"><span>آخر ٣٠ يوم</span><b><span class="num">' + sign(d30) + '</span><small>كجم</small></b><em>من ' + arDate(base30.date) + '</em></div>';
+    }else{
+      html += '<div class="stat"><span>آخر ٣٠ يوم</span><b>—</b><em>محتاج قياس قديم ٣٠ يوم</em></div>';
+    }
+
+    if(state.goal){
+      var rest = last.kg - state.goal;
+      if(Math.abs(rest) < 0.05){
+        html += '<div class="stat good"><span>هدفك</span><b>وصلت</b><em>' + fmt1(state.goal) + ' كجم</em></div>';
+      }else{
+        html += '<div class="stat"><span>فاضل للهدف</span><b><span class="num">' + fmt1(Math.abs(rest)) + '</span><small>كجم</small></b><em>' + (rest > 0 ? "تنزّل" : "تطلع") + ' — الهدف ' + fmt1(state.goal) + '</em></div>';
+      }
+    }else if(bmi()){
+      var v = bmi();
+      html += '<div class="stat"><span>مؤشر كتلة الجسم</span><b><span class="num">' + fmt1(v) + '</span></b><em>' + bmiLabel(v) + '</em></div>';
+    }else{
+      html += '<div class="stat"><span>الهدف</span><b>—</b><em>حدّد وزن الهدف تحت</em></div>';
+    }
+    box.innerHTML = html;
+  }
+
+  function renderChart(){
+    var wrap = $("chartWrap");
+    var e = state.entries;
+    if(e.length < 2){
+      wrap.innerHTML = '<p class="empty">الرسم بيظهر لما يبقى عندك قياسين على الأقل.</p>';
+      return;
+    }
+    var pts = e.slice(-40);
+    var W = 600, H = 200, padL = 44, padR = 14, padT = 18, padB = 28;
+    var kgs = pts.map(function(p){ return p.kg; });
+    var lo = Math.min.apply(null, kgs), hi = Math.max.apply(null, kgs);
+    if(state.goal) { lo = Math.min(lo, state.goal); hi = Math.max(hi, state.goal); }
+    var span = hi - lo;
+    if(span < 1) span = 1;
+    lo -= span * 0.15; hi += span * 0.15;
+    var x = function(i){ return padL + (W - padL - padR) * (pts.length === 1 ? 0.5 : i / (pts.length - 1)); };
+    var y = function(v){ return padT + (H - padT - padB) * (1 - (v - lo) / (hi - lo)); };
+
+    var d = "";
+    pts.forEach(function(p, i){ d += (i ? " L" : "M") + x(i).toFixed(1) + " " + y(p.kg).toFixed(1); });
+    var area = d + " L" + x(pts.length-1).toFixed(1) + " " + (H - padB) + " L" + x(0).toFixed(1) + " " + (H - padB) + " Z";
+
+    var grid = "";
+    [0, 0.5, 1].forEach(function(t){
+      var v = lo + (hi - lo) * t;
+      var yy = y(v);
+      grid += '<line class="grid" x1="' + padL + '" y1="' + yy.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + yy.toFixed(1) + '"/>';
+      grid += '<text x="' + (padL - 8) + '" y="' + (yy + 4).toFixed(1) + '" text-anchor="end">' + fmt1(v) + '</text>';
+    });
+
+    var dots = "";
+    pts.forEach(function(p, i){
+      if(i === 0 || i === pts.length - 1 || pts.length <= 12){
+        dots += '<circle class="dot" cx="' + x(i).toFixed(1) + '" cy="' + y(p.kg).toFixed(1) + '" r="3.5"/>';
+      }
+    });
+
+    var goalLine = "";
+    if(state.goal){
+      var gy = y(state.goal);
+      goalLine = '<line class="goal-line" x1="' + padL + '" y1="' + gy.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + gy.toFixed(1) + '"/>' +
+                 '<text x="' + (W - padR) + '" y="' + (gy - 6).toFixed(1) + '" text-anchor="start">الهدف ' + fmt1(state.goal) + '</text>';
+    }
+
+    var xl = '<text x="' + padL + '" y="' + (H - 6) + '" text-anchor="start">' + arDate(pts[0].date) + '</text>' +
+             '<text x="' + (W - padR) + '" y="' + (H - 6) + '" text-anchor="end">' + arDate(pts[pts.length-1].date) + '</text>';
+
+    wrap.innerHTML = '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="رسم بياني لتغيّر الوزن">' +
+      '<defs><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1">' +
+      '<stop offset="0%" stop-color="#c9a227" stop-opacity=".55"/><stop offset="100%" stop-color="#c9a227" stop-opacity="0"/>' +
+      '</linearGradient></defs>' + grid + goalLine +
+      '<path class="area" d="' + area + '"/><path class="line" d="' + d + '"/>' + dots + xl + '</svg>';
+  }
+
+  function renderList(){
+    var e = state.entries;
+    var list = $("list");
+    $("empty").style.display = e.length ? "none" : "block";
+    var rows = [];
+    for(var i = e.length - 1; i >= 0; i--){
+      var cur = e[i];
+      var prev = e[i-1];
+      var delta = "";
+      if(prev){
+        var dd = cur.kg - prev.kg;
+        var cls = dd > 0 ? "up" : dd < 0 ? "down" : "";
+        delta = '<span class="delta ' + cls + '"><span class="num">' + sign(dd) + '</span></span>';
+      }
+      rows.push('<li class="item"><span class="d">' + arDate(cur.date) + '</span>' +
+        '<span class="kg"><span class="num">' + fmt1(cur.kg) + '</span><small> كجم</small></span>' +
+        delta +
+        '<span class="nt">' + (cur.note ? escapeHtml(cur.note) : "") + '</span>' +
+        '<button class="x" type="button" data-date="' + cur.date + '" aria-label="امسح قياس ' + arDate(cur.date) + '">×</button></li>');
+    }
+    list.innerHTML = rows.join("");
+  }
+  function escapeHtml(s){
+    return String(s).replace(/[&<>"']/g, function(c){
+      return ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"})[c];
+    });
+  }
+
+  function renderAll(){
+    renderStats();
+    renderChart();
+    renderList();
+    $("goal").value = state.goal ? state.goal : "";
+    $("height").value = state.height ? state.height : "";
+  }
+
+  $("add").addEventListener("submit", function(ev){
+    ev.preventDefault();
+    var date = $("date").value || todayISO();
+    var kg = parseFloat($("kg").value);
+    var note = $("note").value.trim();
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(date)){ flash("اختار تاريخ صحيح.", true); return; }
+    if(date > todayISO()){ flash("التاريخ في المستقبل — اختار النهاردة أو قبله.", true); return; }
+    if(!isFinite(kg) || kg < 20 || kg > 400){ flash("اكتب وزن بين 20 و400 كجم.", true); return; }
+    var replaced = false;
+    var kept = state.entries.filter(function(e){
+      if(e.date === date){ replaced = true; return false; }
+      return true;
+    });
+    kept.push({ date: date, kg: Math.round(kg*10)/10, note: note });
+    kept.sort(function(a,b){ return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
+    state.entries = kept;
+    save();
+    $("kg").value = "";
+    $("note").value = "";
+    renderAll();
+    flash(replaced ? "اتحدّث قياس " + arDate(date) + "." : "اتسجّل قياس " + arDate(date) + ".", false);
+  });
+
+  $("list").addEventListener("click", function(ev){
+    var btn = ev.target.closest("button[data-date]");
+    if(!btn) return;
+    var date = btn.getAttribute("data-date");
+    state.entries = state.entries.filter(function(e){ return e.date !== date; });
+    save();
+    renderAll();
+    flash("اتمسح قياس " + arDate(date) + ".", false);
+  });
+
+  $("goal").addEventListener("change", function(){
+    var v = parseFloat(this.value);
+    state.goal = (isFinite(v) && v >= 20 && v <= 400) ? Math.round(v*10)/10 : null;
+    save(); renderAll();
+  });
+  $("height").addEventListener("change", function(){
+    var v = parseFloat(this.value);
+    state.height = (isFinite(v) && v >= 120 && v <= 230) ? Math.round(v) : null;
+    save(); renderAll();
+  });
+
+  $("wipe").addEventListener("click", function(){
+    if(!state.entries.length){ flash("مفيش قياسات تتمدح أصلاً.", true); return; }
+    if(!confirm("هتمسح كل القياسات والهدف من الجهاز. متأكد؟")) return;
+    state = { entries: [], goal: null, height: null };
+    save(); renderAll();
+    flash("اتمسح كل حاجة.", false);
+  });
+
+  $("csv").addEventListener("click", function(){
+    if(!state.entries.length){ flash("مفيش قياسات تصدّرها.", true); return; }
+    var lines = ["التاريخ,الوزن (كجم),ملاحظة"];
+    state.entries.forEach(function(e){
+      lines.push(e.date + "," + fmt1(e.kg) + ',"' + (e.note || "").replace(/"/g, '""') + '"');
+    });
+    var blob = new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "weights.csv";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
+    flash("اتصدّر ملف weights.csv.", false);
+  });
+
+  load();
+  $("date").value = todayISO();
+  $("date").max = todayISO();
+  renderAll();
+})();
+</script>
+</body>
+</html>
