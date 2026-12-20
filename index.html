@@ -52,9 +52,7 @@
   html.motion-ready .card.reveal.is-in{animation-name:riseCard}
   @keyframes rise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
   @keyframes riseCard{from{opacity:0;transform:translateY(28px) scale(.96)}to{opacity:1;transform:none}}
-  .hero__art .phone img{animation:heroSwap 8s ease-in-out infinite}
   .hero__art .phone:nth-child(3) img{animation-delay:4s}
-  @keyframes heroSwap{0%,42%{opacity:1;transform:scale(1)}50%,92%{opacity:.35;transform:scale(.985)}100%{opacity:1}}
   .btn{transition:transform .18s ease,box-shadow .18s ease,filter .18s ease}
   .btn:hover{transform:translateY(-2px);filter:brightness(1.04)}
   .btn:active{transform:translateY(0) scale(.98)}
@@ -64,21 +62,20 @@
 </style>
 <noscript><style>.reveal{opacity:1!important}</style></noscript>
 <style id="marquee-css">
-.marquee{position:relative;overflow:hidden;padding:14px 0;border-block:1px solid var(--line);background:linear-gradient(180deg,rgba(255,255,255,.022),transparent)}
+.marquee{position:relative;overflow:hidden;padding:18px 0;border-block:1px solid var(--line);background:linear-gradient(180deg,rgba(255,255,255,.022),transparent)}
 .marquee::before,.marquee::after{content:"";position:absolute;top:0;bottom:0;width:64px;z-index:2;pointer-events:none}
 .marquee::before{right:0;background:linear-gradient(270deg,var(--bg),transparent)}
 .marquee::after{left:0;background:linear-gradient(90deg,var(--bg),transparent)}
 .marquee__track{display:flex;gap:12px;width:max-content;direction:ltr;will-change:transform}
 .marquee__item{display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit;background:#121218;border:1px solid var(--line);border-radius:14px;padding:7px 13px 7px 7px;transition:border-color .2s ease,transform .2s ease}
 .marquee__item:hover{border-color:var(--line-strong);transform:translateY(-2px)}
-.marquee__item img{width:44px;height:76px;object-fit:cover;object-position:top center;border-radius:9px;display:block}
+.marquee__item img{width:56px;height:96px;object-fit:cover;object-position:top center;border-radius:9px;display:block}
 .marquee__item span{font-size:13.5px;white-space:nowrap;direction:rtl}
 @media (prefers-reduced-motion: no-preference){
-  .marquee__track{animation:marq 52s linear infinite}
-  .marquee:hover .marquee__track,.marquee:focus-within .marquee__track,.marquee.is-paused .marquee__track{animation-play-state:paused}
-  @keyframes marq{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}
+  .hero__art .phone img.anim-in{animation:heroIn .55s cubic-bezier(.2,.7,.3,1) both}
+  @keyframes heroIn{from{opacity:0;transform:translateY(34px) scale(1.02)}to{opacity:1;transform:none}}
 }
-@media (prefers-reduced-motion: reduce){.marquee{overflow-x:auto}.marquee__track{animation:none}}
+@media (prefers-reduced-motion: reduce){.marquee{overflow-x:auto}}
 </style>
 <style>.sim-note{font-size:11.5px;color:#8b8b97;margin:8px 0 0;text-align:center;line-height:1.5}</style>
 <script id="motion-ready">document.documentElement.classList.add("motion-ready");</script>
@@ -673,16 +670,61 @@
   Array.prototype.forEach.call(stats, function(s){ io.observe(s); });
 })();
 </script>
-<script id="marquee-pause">
+<script id="hero-sync">
 (function(){
-  var m = document.querySelector('.marquee');
-  if (!m) return;
-  var t;
-  m.addEventListener('touchstart', function(){
-    m.classList.add('is-paused');
-    clearTimeout(t);
-    t = setTimeout(function(){ m.classList.remove('is-paused'); }, 2500);
-  }, { passive: true });
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var track = document.querySelector(".marquee__track");
+  var phones = document.querySelectorAll(".hero__art .phone");
+  if (!track || phones.length < 1) return;
+  var items = [].slice.call(track.querySelectorAll(".marquee__item")).filter(function(a){ return !a.hasAttribute("aria-hidden"); });
+  var N = items.length;
+  if (!N) return;
+  var front = phones[phones.length - 1].querySelector("img");
+  var back = phones.length > 1 ? phones[0].querySelector("img") : null;
+  function srcOf(i){ var im = items[(i % N + N) % N].querySelector("img"); return im ? im.getAttribute("src") : ""; }
+  function labelOf(i){ var sp = items[(i % N + N) % N].querySelector("span"); return sp ? sp.textContent : ""; }
+  function swap(img, i){
+    if (!img) return;
+    var src = srcOf(i);
+    if (img.getAttribute("src") === src) return;
+    img.setAttribute("src", src);
+    img.setAttribute("alt", labelOf(i));
+    if (reduce) return;
+    img.classList.remove("anim-in");
+    void img.offsetWidth;
+    img.classList.add("anim-in");
+  }
+  swap(front, 0);
+  if (back) swap(back, 1);
+  if (reduce) { track.style.transform = "none"; return; }
+  var PERIOD = 3000;
+  var step = 1, loop = 1;
+  function measure(){
+    var cs = getComputedStyle(track);
+    var gap = parseFloat(cs.columnGap || cs.gap) || 12;
+    step = items[0].getBoundingClientRect().width + gap;
+    loop = step * N;
+  }
+  measure();
+  window.addEventListener("resize", measure);
+  var t0 = performance.now();
+  var lastIdx = -1;
+  function tick(now){
+    var elapsed = now - t0;
+    var x = (elapsed / PERIOD * step) % loop;
+    track.style.transform = "translate3d(" + (-x).toFixed(2) + "px,0,0)";
+    var idx = Math.floor(elapsed / PERIOD) % N;
+    if (idx !== lastIdx){
+      lastIdx = idx;
+      swap(front, idx);
+      if (back) swap(back, idx + 1);
+    }
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+  document.addEventListener("visibilitychange", function(){
+    if (!document.hidden) t0 = performance.now() - Math.max(0, lastIdx) * PERIOD;
+  });
 })();
 </script>
 </body>
