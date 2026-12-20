@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://jasser7.github.io/portfolio/sitemap.xml
