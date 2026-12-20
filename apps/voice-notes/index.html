@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ملاحظات صوتية — سجّل واستمع في المتصفح</title>
+<meta name="description" content="تطبيق ملاحظات صوتية: تسجيل مباشر من الميكروفون، تشغيل، تحميل، وحذف. كل التسجيلات محفوظة على جهازك بس ومفيش أي رفع للسيرفر.">
+<meta name="theme-color" content="#0b0b0f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b0b0f'/%3E%3Cpath d='M16 8a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0v-6a3 3 0 0 1 3-3z' fill='%23d8b13a'/%3E%3Cpath d='M11 17a5 5 0 0 0 10 0M16 22v3' stroke='%23d8b13a' stroke-width='1.8' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#0b0b0f; --panel:#121218; --panel-2:#17171f; --line:#26262f; --line-strong:#3a3a46;
+    --text:#eceaf3; --muted:#9a99a8; --gold:#d8b13a; --gold-soft:#e8cd76; --red:#e2585a;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:radial-gradient(1100px 600px at 70% -10%,#1b1a24 0%,transparent 60%),var(--bg);
+    color:var(--text);font-family:"IBM Plex Sans Arabic",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
+    min-height:100dvh;-webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:720px;margin:0 auto;padding:22px 16px 48px}
+  .top{display:flex;align-items:center;gap:12px;margin-bottom:22px}
+  .mark{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(160deg,#2a2410,#171610);border:1px solid #3a3116;color:var(--gold-soft);font-weight:800;font-size:15px;letter-spacing:.5px}
+  h1{font-size:20px;margin:0;letter-spacing:-.2px}
+  .sub{color:var(--muted);font-size:13px;margin:3px 0 0}
+  .rec-card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px 16px;display:grid;gap:14px;justify-items:center}
+  .timer{font-size:34px;font-weight:800;letter-spacing:-1px;font-variant-numeric:tabular-nums;direction:ltr}
+  .timer.on{color:var(--gold-soft)}
+  canvas.wave{width:100%;height:64px;display:block;border-radius:12px;background:#0e0e14;border:1px solid var(--line)}
+  .rec-btn{
+    width:82px;height:82px;border-radius:50%;border:0;cursor:pointer;display:grid;place-items:center;
+    background:linear-gradient(180deg,#d8b13a,#b8912a);color:#171206;box-shadow:0 10px 30px -12px rgba(216,177,58,.7);
+    transition:transform .15s ease,box-shadow .15s ease
+  }
+  .rec-btn:hover{transform:translateY(-2px)}
+  .rec-btn:active{transform:translateY(0)}
+  .rec-btn.rec{background:linear-gradient(180deg,#e2585a,#b83f41);color:#fff;box-shadow:0 10px 30px -12px rgba(226,88,90,.75)}
+  .rec-btn svg{width:30px;height:30px}
+  .hint{color:var(--muted);font-size:12.5px;text-align:center;margin:0}
+  .msg{display:none;font-size:13px;border-radius:12px;padding:10px 12px;margin:0;width:100%}
+  .msg.on{display:block}
+  .msg.err{background:rgba(226,88,90,.12);border:1px solid rgba(226,88,90,.35);color:#ffb9ba}
+  .msg.ok{background:rgba(216,177,58,.1);border:1px solid rgba(216,177,58,.3);color:var(--gold-soft)}
+  h2{font-size:15px;margin:26px 0 10px;display:flex;align-items:center;gap:8px}
+  h2 .count{font-size:12px;color:var(--muted);font-weight:600;background:var(--panel-2);border:1px solid var(--line);border-radius:999px;padding:2px 9px;direction:ltr}
+  ul.notes{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+  .note{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px 14px;display:grid;gap:10px}
+  .note.playing{border-color:var(--line-strong);background:var(--panel-2)}
+  .note-head{display:flex;align-items:center;gap:10px}
+  .note-name{font-size:14px;font-weight:700;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .note-meta{font-size:12px;color:var(--muted);display:flex;gap:10px;flex-wrap:wrap;direction:ltr}
+  .note-actions{display:flex;gap:8px}
+  .ibtn{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:#0f0f15;color:var(--text);cursor:pointer;display:grid;place-items:center}
+  .ibtn:hover{border-color:var(--line-strong)}
+  .ibtn.play{background:linear-gradient(180deg,#d8b13a,#b8912a);border:0;color:#171206}
+  .ibtn.del:hover{border-color:rgba(226,88,90,.5);color:#ffb9ba}
+  .ibtn svg{width:16px;height:16px}
+  .bars{display:flex;align-items:center;gap:2px;height:34px;overflow:hidden}
+  .bars i{display:block;width:3px;border-radius:2px;background:#3a3a46;flex:0 0 auto}
+  .note.playing .bars i{background:#4b4b5c}
+  .note.playing .bars i.done{background:var(--gold)}
+  .prog{height:3px;background:#1e1e27;border-radius:99px;overflow:hidden}
+  .prog span{display:block;height:100%;width:0;background:linear-gradient(90deg,#b8912a,#e8cd76)}
+  .empty{color:var(--muted);font-size:13.5px;background:var(--panel);border:1px dashed var(--line);border-radius:16px;padding:22px 16px;text-align:center;line-height:1.7}
+  footer{color:var(--muted);font-size:12.5px;text-align:center;margin-top:30px;line-height:1.8}
+  footer a{color:var(--gold-soft);text-decoration:none}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  @media (max-width:420px){
+    .timer{font-size:30px}
+    .rec-btn{width:74px;height:74px}
+    .note-meta{font-size:11.5px}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="mark">JR</div>
+    <div>
+      <h1>ملاحظات صوتية</h1>
+      <p class="sub">اضغط وسجّل، وارجع اسمع في أي وقت — كل حاجة على جهازك</p>
+    </div>
+  </header>
+
+  <section class="rec-card" aria-label="تسجيل ملاحظة جديدة">
+    <div class="timer" id="timer">00:00</div>
+    <canvas class="wave" id="wave" width="640" height="64" aria-hidden="true"></canvas>
+    <button class="rec-btn" id="recBtn" type="button" aria-label="ابدأ التسجيل">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3a3.5 3.5 0 0 1 3.5 3.5v5a3.5 3.5 0 0 1-7 0v-5A3.5 3.5 0 0 1 12 3Z" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    </button>
+    <p class="hint" id="hint">اضغط الزرار لبدء التسجيل، واضغط تاني عشان توقف وتحفظ.</p>
+    <p class="msg" id="msg" role="status"></p>
+  </section>
+
+  <h2>تسجيلاتك <span class="count" id="count">0</span></h2>
+  <div id="listWrap">
+    <p class="empty" id="empty">لسه مفيش تسجيلات. أول ما تسجّل حاجة هتظهر هنا مع مدتها ووقتها، وتقدر تشغّلها أو تحمّلها أو تمسحها.</p>
+    <ul class="notes" id="notes"></ul>
+  </div>
+
+  <footer>
+    التسجيلات متخزنة محليًا في المتصفح (IndexedDB) ومش بتترفع لأي سيرفر.<br>
+    من <a href="https://jasser7.github.io/portfolio/">بورتفوليو جاسر رمضان</a>
+  </footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+  var recBtn = $("recBtn"), timerEl = $("timer"), hintEl = $("hint"), msgEl = $("msg");
+  var wave = $("wave"), wctx = wave.getContext("2d"), notesEl = $("notes"), emptyEl = $("empty"), countEl = $("count");
+
+  var DB_NAME = "voice-notes", STORE = "notes", dbP = null;
+  function openDB(){
+    if (dbP) return dbP;
+    dbP = new Promise(function(res, rej){
+      var req = indexedDB.open(DB_NAME, 1);
+      req.onupgradeneeded = function(){ var d = req.result; if (!d.objectStoreNames.contains(STORE)) d.createObjectStore(STORE, { keyPath: "id" }); };
+      req.onsuccess = function(){ res(req.result); };
+      req.onerror = function(){ rej(req.error); };
+    });
+    return dbP;
+  }
+  function tx(mode){ return openDB().then(function(d){ return d.transaction(STORE, mode).objectStore(STORE); }); }
+  function allNotes(){
+    return tx("readonly").then(function(s){
+      return new Promise(function(res, rej){ var r = s.getAll(); r.onsuccess = function(){ res(r.result || []); }; r.onerror = function(){ rej(r.error); }; });
+    });
+  }
+  function putNote(n){ return tx("readwrite").then(function(s){ return new Promise(function(res, rej){ var r = s.put(n); r.onsuccess = function(){ res(); }; r.onerror = function(){ rej(r.error); }; }); }); }
+  function delNote(id){ return tx("readwrite").then(function(s){ return new Promise(function(res, rej){ var r = s.delete(id); r.onsuccess = function(){ res(); }; r.onerror = function(){ rej(r.error); }; }); }); }
+
+  function pad(n){ return (n < 10 ? "0" : "") + n; }
+  function mmss(sec){ sec = Math.max(0, Math.round(sec)); return pad(Math.floor(sec / 60)) + ":" + pad(sec % 60); }
+  function when(ts){
+    var d = new Date(ts), now = new Date();
+    var sameDay = d.toDateString() === now.toDateString();
+    var hm = pad(d.getHours()) + ":" + pad(d.getMinutes());
+    if (sameDay) return "النهارده " + hm;
+    var y = new Date(now.getTime() - 86400000);
+    if (d.toDateString() === y.toDateString()) return "امبارح " + hm;
+    return d.getDate() + "/" + (d.getMonth() + 1) + " " + hm;
+  }
+  function msg(text, kind){
+    if (!text){ msgEl.className = "msg"; msgEl.textContent = ""; return; }
+    msgEl.textContent = text; msgEl.className = "msg on " + (kind || "ok");
+  }
+
+  // ---- waveform drawing
+  function clearWave(){
+    wctx.clearRect(0, 0, wave.width, wave.height);
+    wctx.strokeStyle = "#2a2a35"; wctx.lineWidth = 1;
+    wctx.beginPath(); wctx.moveTo(0, wave.height / 2); wctx.lineTo(wave.width, wave.height / 2); wctx.stroke();
+  }
+  clearWave();
+  var levels = [];
+  function drawLive(level){
+    levels.push(level);
+    if (levels.length > 96) levels.shift();
+    wctx.clearRect(0, 0, wave.width, wave.height);
+    var bw = wave.width / 96, mid = wave.height / 2;
+    for (var i = 0; i < levels.length; i++){
+      var h = Math.max(2, levels[i] * (wave.height - 6));
+      wctx.fillStyle = i > levels.length - 6 ? "#e8cd76" : "#d8b13a";
+      wctx.fillRect(i * bw, mid - h / 2, Math.max(2, bw - 2), h);
+    }
+  }
+  function peaksOf(levels, n){
+    if (!levels.length) return [];
+    var out = [], step = levels.length / n;
+    for (var i = 0; i < n; i++){
+      var a = Math.floor(i * step), b = Math.max(a + 1, Math.floor((i + 1) * step));
+      var mx = 0;
+      for (var j = a; j < b && j < levels.length; j++) mx = Math.max(mx, levels[j]);
+      out.push(Math.round(mx * 100) / 100);
+    }
+    return out;
+  }
+
+  // ---- recording
+  var mediaRec = null, chunks = [], stream = null, audioCtx = null, analyser = null, rafId = 0;
+  var startedAt = 0, tickId = 0, isRec = false;
+
+  function tickTimer(){
+    var s = (Date.now() - startedAt) / 1000;
+    timerEl.textContent = mmss(s);
+  }
+  function startUI(){
+    isRec = true; recBtn.classList.add("rec"); recBtn.setAttribute("aria-label", "أوقف التسجيل");
+    timerEl.classList.add("on"); hintEl.textContent = "بيسجل دلوقتي… اضغط الزرار تاني عشان توقف وتحفظ.";
+    msg("");
+  }
+  function stopUI(){
+    isRec = false; recBtn.classList.remove("rec"); recBtn.setAttribute("aria-label", "ابدأ التسجيل");
+    timerEl.classList.remove("on"); hintEl.textContent = "اضغط الزرار لبدء التسجيل، واضغط تاني عشان توقف وتحفظ.";
+  }
+
+  function pickMime(){
+    var cands = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg;codecs=opus"];
+    if (!window.MediaRecorder) return "";
+    for (var i = 0; i < cands.length; i++){ if (MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(cands[i])) return cands[i]; }
+    return "";
+  }
+
+  function startRecording(){
+    msg("");
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder){
+      msg("المتصفح ده مش بيدعم التسجيل الصوتي. جرّب Chrome أو Safari حديث.", "err");
+      return;
+    }
+    navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }).then(function(st){
+      stream = st;
+      var mime = pickMime();
+      try { mediaRec = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream); }
+      catch(e){ mediaRec = new MediaRecorder(stream); }
+      chunks = []; levels = []; clearWave();
+      mediaRec.ondataavailable = function(ev){ if (ev.data && ev.data.size) chunks.push(ev.data); };
+      mediaRec.onstop = function(){ finishRecording(); };
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      var src = audioCtx.createMediaStreamSource(stream);
+      analyser = audioCtx.createAnalyser();
+      analyser.fftSize = 1024; analyser.smoothingTimeConstant = 0.75;
+      src.connect(analyser);
+      var buf = new Uint8Array(analyser.fftSize);
+      (function loop(){
+        analyser.getByteTimeDomainData(buf);
+        var peak = 0;
+        for (var i = 0; i < buf.length; i++){ var v = Math.abs(buf[i] - 128) / 128; if (v > peak) peak = v; }
+        drawLive(Math.min(1, peak * 1.8));
+        rafId = requestAnimationFrame(loop);
+      })();
+      mediaRec.start(200);
+      startedAt = Date.now(); timerEl.textContent = "00:00";
+      tickId = setInterval(tickTimer, 200);
+      startUI();
+    }).catch(function(err){
+      var name = err && err.name;
+      if (name === "NotAllowedError" || name === "SecurityError") msg("الميكروفون متقفل. افتح صلاحية الميكروفون للموقع من إعدادات المتصفح وجرّب تاني.", "err");
+      else if (name === "NotFoundError" || name === "DevicesNotFoundError") msg("مفيش ميكروفون متاح على الجهاز ده.", "err");
+      else msg("مش قادر أفتح الميكروفون: " + (err && err.message ? err.message : "خطأ غير معروف"), "err");
+    });
+  }
+
+  function stopRecording(){
+    if (!mediaRec) return;
+    try { mediaRec.stop(); } catch(e){}
+  }
+
+  function finishRecording(){
+    cancelAnimationFrame(rafId);
+    clearInterval(tickId);
+    var dur = Math.max(0.3, (Date.now() - startedAt) / 1000);
+    if (stream) { stream.getTracks().forEach(function(t){ t.stop(); }); stream = null; }
+    stopUI();
+    var blob = new Blob(chunks, { type: (mediaRec && mediaRec.mimeType) || "audio/webm" });
+    chunks = [];
+    if (!blob.size){ msg("التسجيل طلع فاضي، جرّب تاني.", "err"); return; }
+    var n = {
+      id: "n" + Date.now(),
+      blob: blob,
+      dur: dur,
+      created: Date.now(),
+      peaks: peaksOf(levels, 40),
+      name: "تسجيل " + when(Date.now())
+    };
+    putNote(n).then(function(){
+      msg("اتحفظت: " + mmss(dur) + " — موجودة تحت في تسجيلاتك.", "ok");
+      return render();
+    }).catch(function(e){ msg("مش قادر أحفظ التسجيل على الجهاز: " + (e && e.message ? e.message : ""), "err"); });
+  }
+
+  recBtn.addEventListener("click", function(){
+    if (isRec) stopRecording(); else startRecording();
+  });
+
+  // ---- list rendering
+  var current = null; // {id, audio, url}
+  function stopPlayback(){
+    if (current){ try { current.audio.pause(); } catch(e){} URL.revokeObjectURL(current.url); current = null; }
+  }
+  function fmtSize(b){
+    if (b < 1024) return b + " بايت";
+    if (b < 1024 * 1024) return Math.round(b / 1024) + " كيلوبايت";
+    return (b / (1024 * 1024)).toFixed(1) + " ميجا";
+  }
+
+  function render(){
+    return allNotes().then(function(list){
+      list.sort(function(a, b){ return b.created - a.created; });
+      countEl.textContent = String(list.length);
+      emptyEl.style.display = list.length ? "none" : "block";
+      notesEl.innerHTML = "";
+      list.forEach(function(n){
+        var li = document.createElement("li");
+        li.className = "note"; li.setAttribute("data-id", n.id);
+
+        var head = document.createElement("div"); head.className = "note-head";
+        var nm = document.createElement("div"); nm.className = "note-name"; nm.textContent = n.name;
+        var meta = document.createElement("div"); meta.className = "note-meta";
+        meta.innerHTML = '<span class="num">' + mmss(n.dur) + '</span><span>' + fmtSize(n.blob.size) + "</span>";
+        head.appendChild(nm); head.appendChild(meta);
+
+        var bars = document.createElement("div"); bars.className = "bars";
+        var peaks = n.peaks && n.peaks.length ? n.peaks : [0.2,0.35,0.25,0.5,0.3,0.45,0.2,0.4];
+        for (var i = 0; i < peaks.length; i++){
+          var b = document.createElement("i");
+          b.style.height = Math.max(3, Math.round(peaks[i] * 34)) + "px";
+          bars.appendChild(b);
+        }
+        var prog = document.createElement("div"); prog.className = "prog"; var fill = document.createElement("span"); prog.appendChild(fill);
+
+        var acts = document.createElement("div"); acts.className = "note-actions";
+        var play = document.createElement("button"); play.type = "button"; play.className = "ibtn play"; play.setAttribute("aria-label", "تشغيل");
+        play.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
+        var dl = document.createElement("button"); dl.type = "button"; dl.className = "ibtn"; dl.setAttribute("aria-label", "تحميل");
+        dl.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 4v10m0 0 4-4m-4 4-4-4M5 19h14" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+        var del = document.createElement("button"); del.type = "button"; del.className = "ibtn del"; del.setAttribute("aria-label", "حذف");
+        del.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 7h14M9 7V5h6v2m-8 0 1 12h8l1-12" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+        acts.appendChild(play); acts.appendChild(dl); acts.appendChild(del);
+
+        var row = document.createElement("div"); row.className = "note-head";
+        row.appendChild(bars); row.appendChild(acts);
+
+        li.appendChild(head); li.appendChild(row); li.appendChild(prog);
+        notesEl.appendChild(li);
+
+        play.addEventListener("click", function(){
+          if (current && current.id === n.id && !current.audio.paused){ current.audio.pause(); li.classList.remove("playing"); return; }
+          stopPlayback();
+          [].forEach.call(notesEl.children, function(el){ el.classList.remove("playing"); });
+          var url = URL.createObjectURL(n.blob);
+          var audio = new Audio(url);
+          current = { id: n.id, audio: audio, url: url };
+          li.classList.add("playing");
+          audio.addEventListener("timeupdate", function(){
+            var p = audio.duration ? (audio.currentTime / audio.duration) : 0;
+            fill.style.width = Math.round(p * 100) + "%";
+            var barsEls = bars.children, upto = Math.round(p * barsEls.length);
+            [].forEach.call(barsEls, function(el, idx){ el.className = idx < upto ? "done" : ""; });
+          });
+          audio.addEventListener("ended", function(){ li.classList.remove("playing"); fill.style.width = "0%"; [].forEach.call(bars.children, function(el){ el.className = ""; }); URL.revokeObjectURL(url); current = null; });
+          audio.play().catch(function(){ msg("المتصفح منع التشغيل التلقائي — اضغط تشغيل تاني.", "err"); });
+        });
+
+        dl.addEventListener("click", function(){
+          var url = URL.createObjectURL(n.blob);
+          var a = document.createElement("a");
+          var ext = (n.blob.type.indexOf("mp4") >= 0) ? "m4a" : "webm";
+          a.href = url; a.download = "voice-note-" + n.id + "." + ext;
+          document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+        });
+
+        del.addEventListener("click", function(){
+          if (!window.confirm("أمسح التسجيل ده نهائيًا؟")) return;
+          if (current && current.id === n.id) stopPlayback();
+          delNote(n.id).then(render);
+        });
+      });
+    });
+  }
+
+  render();
+  window.addEventListener("beforeunload", function(){ stopPlayback(); });
+})();
+</script>
+</body>
+</html>
