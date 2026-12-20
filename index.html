@@ -47,9 +47,9 @@
 </script>
 <style id="motion-v2">
 @media (prefers-reduced-motion: no-preference){
-  .reveal{opacity:0}
-  .reveal.is-in{opacity:1;animation:rise .7s cubic-bezier(.2,.7,.3,1) both;animation-delay:var(--d,0ms)}
-  .card.reveal.is-in{animation-name:riseCard}
+  html.motion-ready .reveal{opacity:0}
+  html.motion-ready .reveal.is-in{opacity:1;animation:rise .7s cubic-bezier(.2,.7,.3,1) both;animation-delay:var(--d,0ms)}
+  html.motion-ready .card.reveal.is-in{animation-name:riseCard}
   @keyframes rise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
   @keyframes riseCard{from{opacity:0;transform:translateY(28px) scale(.96)}to{opacity:1;transform:none}}
   .hero__art .phone img{animation:heroSwap 8s ease-in-out infinite}
@@ -81,6 +81,7 @@
 @media (prefers-reduced-motion: reduce){.marquee{overflow-x:auto}.marquee__track{animation:none}}
 </style>
 <style>.sim-note{font-size:11.5px;color:#8b8b97;margin:8px 0 0;text-align:center;line-height:1.5}</style>
+<script id="motion-ready">document.documentElement.classList.add("motion-ready");</script>
 </head>
 <body>
 
@@ -638,6 +639,26 @@
     }
     requestAnimationFrame(frame);
   }
+  // 1) حرّك العناصر اللي في الشاشة، و2) شبكة أمان: أي عنصر في الشاشة لسه مخفي بعد 1200ms يظهر فورًا
+  var reveals = document.querySelectorAll(".reveal");
+  if (reveals.length && "IntersectionObserver" in window) {
+    var ro = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if (en.isIntersecting){ en.target.classList.add("is-in"); ro.unobserve(en.target); }
+      });
+    }, { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
+    Array.prototype.forEach.call(reveals, function(el){ ro.observe(el); });
+  } else {
+    Array.prototype.forEach.call(reveals, function(el){ el.classList.add("is-in"); });
+  }
+  setTimeout(function(){
+    var els = document.querySelectorAll(".reveal:not(.is-in)");
+    for (var i = 0; i < els.length; i++) {
+      var r = els[i].getBoundingClientRect();
+      if (r.top < window.innerHeight && r.bottom > 0) els[i].classList.add("is-in");
+    }
+  }, 1200);
+
   var stats = document.querySelectorAll(".stat b");
   if (!stats.length) return;
   if (!("IntersectionObserver" in window)) {
