@@ -767,23 +767,30 @@
   }
   if (reduce) return;
   var PERIOD = 5000;
-  var step = 1, loop = 1;
+  var cum = [0], copyW = 1;
   function measure(){
     var cs = getComputedStyle(track);
     var gap = parseFloat(cs.columnGap || cs.gap) || 12;
-    step = items[0].getBoundingClientRect().width + gap;
-    loop = step * N;
+    var base = items[0].offsetLeft;
+    cum = [];
+    for (var i = 0; i < N; i++) cum.push(items[i].offsetLeft - base);
+    var dup = track.querySelectorAll(".marquee__item")[N];
+    copyW = dup ? (dup.offsetLeft - base) : (cum[N-1] + items[N-1].offsetWidth + gap);
+    if (!(copyW > 0)) copyW = 1;
   }
   measure();
   window.addEventListener("resize", measure);
   var t0 = performance.now();
   var lastIdx = -1;
   function tick(now){
-    var elapsed = now - t0;
-    var x = (elapsed / PERIOD * step) % loop;
+    var p = (now - t0) / PERIOD;              // position measured in cards
+    var k = Math.floor(p);
+    var frac = p - k;
+    var i = k % N;
+    var seg = (i === N - 1) ? (copyW - cum[i]) : (cum[i + 1] - cum[i]);
+    var x = (cum[i] + frac * seg) % copyW;    // wraps exactly one full copy -> no gap
     track.style.transform = "translate3d(" + (-x).toFixed(2) + "px,0,0)";
-    var idx = Math.floor(elapsed / PERIOD) % N;
-    if (idx !== lastIdx){ lastIdx = idx; setHero(idx); }
+    if (i !== lastIdx){ lastIdx = i; setHero(i); }
     requestAnimationFrame(tick);
   }
   requestAnimationFrame(tick);
