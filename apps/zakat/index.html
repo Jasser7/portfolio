@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>حاسبة الزكاة — جاسر رمضان</title>
+<meta name="description" content="حاسبة زكاة بسيطة تعمل بدون إنترنت: نقد، ذهب، فضة، عروض تجارة، ديون — والنصاب بسعر الجرام اللي تكتبه.">
+<meta name="theme-color" content="#0d0f12">
+<style>
+  :root{
+    --bg:#0d0f12; --surface:#15181d; --surface-2:#1b1f26; --line:rgba(245,242,234,.10);
+    --ink:#f5f2ea; --muted:#9a958c; --accent:#e3a857; --accent-soft:rgba(227,168,87,.14);
+    --ok:#5ec98a; --font:'PlexAr',-apple-system,'Segoe UI',system-ui,'Noto Sans Arabic',Tahoma,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    background:radial-gradient(70% 50% at 50% 0%, rgba(227,168,87,.10), transparent 70%), var(--bg);
+    color:var(--ink); font-family:var(--font); min-height:100vh; padding:22px 16px 40px;
+    -webkit-text-size-adjust:100%;
+  }
+  .wrap{max-width:520px;margin:0 auto}
+  header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:22px}
+  .mark{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-weight:700;font-size:13px;
+        color:var(--accent);border:1px solid rgba(227,168,87,.4);background:linear-gradient(150deg,rgba(227,168,87,.22),rgba(227,168,87,.05))}
+  h1{font-size:1.45rem;margin:0;letter-spacing:-.2px}
+  .sub{color:var(--muted);font-size:.85rem;margin:6px 0 0}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px;margin-top:16px}
+  label{display:block;font-size:.82rem;color:var(--muted);margin-bottom:7px}
+  .field{margin-bottom:14px}
+  .field:last-child{margin-bottom:0}
+  input[type=number]{
+    width:100%;padding:13px 14px;border-radius:12px;border:1px solid var(--line);
+    background:var(--surface-2);color:var(--ink);font-size:1.05rem;font-family:inherit;
+    -moz-appearance:textfield;
+  }
+  input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  input:focus{outline:2px solid rgba(227,168,87,.45);outline-offset:1px}
+  .hint{font-size:.75rem;color:var(--muted);margin-top:6px;line-height:1.7}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .result{
+    margin-top:18px;border-radius:18px;padding:20px;border:1px solid rgba(227,168,87,.28);
+    background:linear-gradient(160deg, var(--accent-soft), rgba(227,168,87,.02));
+  }
+  .result .label{font-size:.8rem;color:var(--muted)}
+  .result .amount{font-size:2rem;font-weight:700;color:var(--accent);margin:6px 0 2px;letter-spacing:-.5px}
+  .result .meta{font-size:.8rem;color:var(--muted)}
+  .result.below{border-color:var(--line);background:var(--surface)}
+  .result.below .amount{color:var(--muted)}
+  .bar{height:8px;border-radius:99px;background:var(--surface-2);overflow:hidden;margin-top:14px}
+  .bar i{display:block;height:100%;background:var(--accent);width:0;transition:width .35s cubic-bezier(.2,.7,.3,1)}
+  .foot{margin-top:22px;font-size:.75rem;color:var(--muted);line-height:1.8;text-align:center}
+  .foot a{color:var(--muted)}
+  .reset{margin-top:14px;width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:transparent;
+         color:var(--muted);font-family:inherit;font-size:.9rem;cursor:pointer}
+  .reset:hover{color:var(--ink);border-color:rgba(245,242,234,.22)}
+  @media (max-width:380px){ .row{grid-template-columns:1fr} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div style="display:flex;align-items:center;gap:10px">
+      <div class="mark">JR</div>
+      <div>
+        <h1>حاسبة الزكاة</h1>
+        <p class="sub">تعمل بدون إنترنت · بياناتك على جهازك بس</p>
+      </div>
+    </div>
+  </header>
+
+  <div class="card">
+    <div class="field">
+      <label for="cash">النقد والحسابات البنكية</label>
+      <input id="cash" type="number" inputmode="decimal" min="0" step="any" placeholder="0">
+    </div>
+    <div class="row">
+      <div class="field">
+        <label for="gold">ذهب (بالجرام)</label>
+        <input id="gold" type="number" inputmode="decimal" min="0" step="any" placeholder="0">
+      </div>
+      <div class="field">
+        <label for="silver">فضة (بالجرام)</label>
+        <input id="silver" type="number" inputmode="decimal" min="0" step="any" placeholder="0">
+      </div>
+    </div>
+    <div class="field">
+      <label for="trade">عروض تجارة (قيمة البضاعة)</label>
+      <input id="trade" type="number" inputmode="decimal" min="0" step="any" placeholder="0">
+    </div>
+    <div class="field">
+      <label for="debt">ديون عليك</label>
+      <input id="debt" type="number" inputmode="decimal" min="0" step="any" placeholder="0">
+    </div>
+    <div class="row">
+      <div class="field">
+        <label for="gprice">سعر جرام الذهب (٢٤)</label>
+        <input id="gprice" type="number" inputmode="decimal" min="0" step="any" placeholder="0">
+        <p class="hint">النصاب = ٨٥ جرام ذهب × سعر الجرام.</p>
+      </div>
+      <div class="field">
+        <label for="sprice">سعر جرام الفضة</label>
+        <input id="sprice" type="number" inputmode="decimal" min="0" step="any" placeholder="0">
+        <p class="hint">النصاب = ٥٩٥ جرام فضة × سعر الجرام.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="result below" id="result">
+    <div class="label">الزكاة المستحقة</div>
+    <div class="amount" id="amount">—</div>
+    <div class="meta" id="meta">اكتب المبالغ فوق عشان تبدأ.</div>
+    <div class="bar"><i id="bar"></i></div>
+  </div>
+
+  <button class="reset" type="button" id="reset">تصفير الحقول</button>
+
+  <p class="foot">
+    الحساب: (النقد + قيمة الذهب والفضة + عروض التجارة − الديون) × ٢٫٥٪، ويُحسب فقط لو المال بلغ النصاب.
+    <br>الأسعار بتكتبها بنفسك، والحاسبة بتساعدك في الحساب مش بديل عن سؤال أهل العلم.
+  </p>
+</div>
+
+<script>
+(function () {
+  var ids = ['cash','gold','silver','trade','debt','gprice','sprice'];
+  var els = {};
+  ids.forEach(function (id) { els[id] = document.getElementById(id); });
+  var amountEl = document.getElementById('amount');
+  var metaEl = document.getElementById('meta');
+  var resultEl = document.getElementById('result');
+  var barEl = document.getElementById('bar');
+
+  var nf = new Intl.NumberFormat('ar-EG', { maximumFractionDigits: 2 });
+
+  function val(id) {
+    var v = parseFloat(els[id].value);
+    return isFinite(v) && v > 0 ? v : 0;
+  }
+
+  function calc() {
+    var cash = val('cash'), gold = val('gold'), silver = val('silver'),
+        trade = val('trade'), debt = val('debt'),
+        gp = val('gprice'), sp = val('sprice');
+
+    var goldValue = gold * gp;
+    var silverValue = silver * sp;
+    var assets = cash + goldValue + silverValue + trade;
+    var net = assets - debt;
+
+    var nisabGold = gp > 0 ? 85 * gp : null;
+    var nisabSilver = sp > 0 ? 595 * sp : null;
+    var nisab = null;
+    if (nisabGold !== null && nisabSilver !== null) nisab = Math.min(nisabGold, nisabSilver);
+    else if (nisabGold !== null) nisab = nisabGold;
+    else if (nisabSilver !== null) nisab = nisabSilver;
+
+    if (assets <= 0) {
+      resultEl.className = 'result below';
+      amountEl.textContent = '—';
+      metaEl.textContent = 'اكتب المبالغ فوق عشان تبدأ.';
+      barEl.style.width = '0%';
+      return;
+    }
+
+    if (nisab === null) {
+      resultEl.className = 'result below';
+      amountEl.textContent = '—';
+      metaEl.textContent = 'اكتب سعر جرام الذهب أو الفضة عشان نحسب النصاب.';
+      barEl.style.width = '0%';
+      return;
+    }
+
+    if (net < nisab) {
+      resultEl.className = 'result below';
+      amountEl.textContent = 'لا تجب الزكاة';
+      metaEl.textContent = 'صافي مالك ' + nf.format(Math.max(net, 0)) + '، والنصاب ' + nf.format(nisab) + ' — لسه تحت النصاب.';
+      barEl.style.width = Math.max(0, Math.min(100, (Math.max(net, 0) / nisab) * 100)) + '%';
+      return;
+    }
+
+    var zakat = net * 0.025;
+    resultEl.className = 'result';
+    amountEl.textContent = nf.format(zakat);
+    metaEl.textContent = 'صافي المال ' + nf.format(net) + ' · النصاب ' + nf.format(nisab) + ' · النسبة ٢٫٥٪';
+    barEl.style.width = '100%';
+  }
+
+  ids.forEach(function (id) { els[id].addEventListener('input', calc); });
+  document.getElementById('reset').addEventListener('click', function () {
+    ids.forEach(function (id) { els[id].value = ''; });
+    calc();
+    els.cash.focus();
+  });
+
+  calc();
+})();
+</script>
+</body>
+</html>
