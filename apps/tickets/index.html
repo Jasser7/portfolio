@@ -28,7 +28,10 @@
   @media (max-width:860px){.grid{grid-template-columns:1fr}}
   .panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px}
   label{display:block;font-size:12.5px;color:var(--muted);margin:0 0 6px}
-  .field{margin-bottom:12px}
+  .field{margin-bottom:12px;min-width:0}
+  .field small{display:block;color:var(--muted);font-size:11px;margin-top:4px}
+  input[aria-invalid="true"]{border-color:#f39090}
+  .btn:disabled{opacity:.5;cursor:not-allowed}
   input{width:100%;background:#0f0f15;border:1px solid var(--line);border-radius:12px;color:var(--text);
     padding:11px 12px;font-size:14px;font-family:inherit}
   input:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(216,177,58,.12)}
@@ -38,6 +41,7 @@
   .btn:hover{filter:brightness(1.06)}
   .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--text);font-weight:600}
   .ticket-wrap{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:12px}
+  canvas[hidden]{display:none}
   canvas{width:100%;height:auto;display:block;border-radius:12px}
   .hint{color:var(--muted);font-size:12.5px;line-height:1.7;margin:10px 2px 0}
   #payloadHint{direction:ltr;unicode-bidi:isolate;text-align:left;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;word-break:break-all;background:#0f0f15;border:1px solid var(--line);border-radius:10px;padding:8px 10px;color:#8b8a99}
@@ -68,11 +72,13 @@
       <div class="row">
         <div class="field">
           <label for="date">التاريخ</label>
-          <input id="date" type="date">
+          <input id="date" type="text" dir="ltr" placeholder="٢١/١٢/٢٠٢٦" maxlength="10" aria-describedby="date-format" autocomplete="off">
+          <small id="date-format">يوم / شهر / سنة</small>
         </div>
         <div class="field">
           <label for="time">الوقت</label>
-          <input id="time" type="time" value="19:00">
+          <input id="time" type="text" dir="ltr" placeholder="١٩:٠٠" maxlength="5" aria-describedby="time-format" autocomplete="off">
+          <small id="time-format">ساعة : دقيقة (٢٤ ساعة)</small>
         </div>
       </div>
       <div class="field">
@@ -421,7 +427,24 @@
 
   function pad(n){ return (n < 10 ? "0" : "") + n; }
   function todayISO(){ var d = new Date(); return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
-  $("date").value = todayISO();
+  function arabicDigits(s){ return s.replace(/\d/g,function(d){return "٠١٢٣٤٥٦٧٨٩"[d];}); }
+  function latinDigits(s){ return s.trim().replace(/[٠-٩۰-۹]/g,function(d){return String(d.charCodeAt(0) & 15);}); }
+  function setDateTime(){
+    $("date").value = arabicDigits(todayISO().split("-").reverse().join("/"));
+    $("time").value = "١٩:٠٠";
+  }
+  function dateISO(s){
+    var m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(latinDigits(s));
+    if(!m) return null;
+    var d = +m[1], mon = +m[2], y = +m[3];
+    var test = new Date(Date.UTC(y,mon-1,d));
+    return test.getUTCFullYear() === y && test.getUTCMonth() === mon-1 && test.getUTCDate() === d ? m[3]+"-"+pad(mon)+"-"+pad(d) : null;
+  }
+  function timeISO(s){
+    var m = /^(\d{1,2}):(\d{2})$/.exec(latinDigits(s));
+    return m && +m[1] < 24 && +m[2] < 60 ? pad(+m[1])+":"+m[2] : null;
+  }
+  setDateTime();
 
   function hash(str){
     var h = 0x811c9dc5;
@@ -431,8 +454,8 @@
   function fields(){
     return {
       event: $("event").value.trim() || "من غير اسم",
-      date: $("date").value || todayISO(),
-      time: $("time").value || "19:00",
+      date: dateISO($("date").value),
+      time: timeISO($("time").value),
       venue: $("venue").value.trim() || "من غير مكان",
       holder: $("holder").value.trim() || "بدون اسم",
       seat: $("seat").value.trim() || "—"
@@ -490,7 +513,14 @@
 
   function draw(){
     var f = fields();
-    var payload = payloadOf(f);
+    $("date").setAttribute("aria-invalid",String(!f.date));
+    $("time").setAttribute("aria-invalid",String(!f.time));
+    var payload = f.date && f.time ? payloadOf(f) : "";
+    var sizeOK = new TextEncoder().encode(payload).length <= 230;
+    var error = !f.date ? "اكتب تاريخ صحيح بصيغة يوم/شهر/سنة." : !f.time ? "اكتب وقت صحيح من ٠٠:٠٠ لحد ٢٣:٥٩." : !sizeOK ? "البيانات طويلة على كود QR. اختصر اسم الحدث أو المكان أو صاحب التذكرة." : "";
+    $("dl").disabled = Boolean(error);
+    if(error){ cv.hidden = true; $("payloadHint").textContent = error; return false; }
+    cv.hidden = false;
     ctx.setTransform(S, 0, 0, S, 0, 0);
     ctx.clearRect(0, 0, W, H);
     ctx.direction = "rtl";
@@ -543,7 +573,7 @@
 
     var y = 150 + lines * 62 + 10;
     ctx.fillStyle = "#e8cd76"; ctx.font = '700 28px "PlexAr", sans-serif';
-    ctx.fillText(prettyDate(f.date) + " — " + f.time, rx, y + 20);
+    ctx.fillText(arabicDigits(prettyDate(f.date)) + "  |  " + arabicDigits(f.time), rx, y + 20);
 
     ctx.fillStyle = "#b9b7c6"; ctx.font = '400 26px "PlexAr", sans-serif';
     ctx.fillText(f.venue, rx, y + 70);
@@ -560,6 +590,7 @@
     ctx.fillText("بطاقة تذاكر — jasser7.github.io/portfolio", 286, H - 26);
 
     $("payloadHint").textContent = "محتوى الكود: " + payload;
+    return true;
   }
 
   var t = 0;
@@ -569,7 +600,15 @@
     $(id).addEventListener("change", schedule);
   });
 
+  ["date","time"].forEach(function(id){
+    $(id).addEventListener("blur",function(){
+      var value = id === "date" ? dateISO(this.value) : timeISO(this.value);
+      if(value) this.value = arabicDigits(id === "date" ? value.split("-").reverse().join("/") : value);
+    });
+  });
   $("dl").addEventListener("click", function(){
+    clearTimeout(t);
+    if(!draw()) return;
     try {
       cv.toBlob(function(blob){
         if (!blob){ msg("المتصفح مش قادر يطلع الصورة."); return; }
@@ -589,8 +628,7 @@
   }
   $("reset").addEventListener("click", function(){
     $("event").value = "معرض القاهرة للكتاب";
-    $("date").value = todayISO();
-    $("time").value = "19:00";
+    setDateTime();
     $("venue").value = "مركز القاهرة للمؤتمرات";
     $("holder").value = "جاسر رمضان";
     $("seat").value = "A-14";
