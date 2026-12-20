@@ -780,6 +780,9 @@
   }
   measure();
   window.addEventListener("resize", measure);
+  window.addEventListener("load", measure);
+  if (document.fonts && document.fonts.ready && document.fonts.ready.then) document.fonts.ready.then(measure);
+  setTimeout(measure, 800); setTimeout(measure, 2500);
   var t0 = performance.now();
   var lastIdx = -1;
   function tick(now){
