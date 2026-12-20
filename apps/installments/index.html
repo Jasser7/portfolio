@@ -276,8 +276,9 @@
     $("rCost").textContent = money(res.totalInterest);
     $("rMonthlyNote").textContent = res.months + " شهر" + (res.down > 0 ? " + مقدم " + money(res.down) : "");
     $("rTotalNote").textContent = "منهم " + money(res.principal) + " أصل";
+    var rateTxt = "\u2066" + res.rate + "%\u2069";
     $("rCostNote").textContent = res.rate > 0
-      ? (res.method === "flat" ? "فايدة ثابتة <span class='num'>" + res.rate + "%</span> سنويًا" : "فايدة متناقصة <span class='num'>" + res.rate + "%</span> سنويًا")
+      ? (res.method === "flat" ? "فايدة ثابتة " + rateTxt + " سنويًا" : "فايدة متناقصة " + rateTxt + " سنويًا")
       : "بدون فوايد";
 
     $("methodHint").textContent = res.method === "flat"
