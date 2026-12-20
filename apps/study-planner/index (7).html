@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>جدول مذاكرة — وزّع وقتك على موادك</title>
+<meta name="description" content="اعمل جدول مذاكرة أسبوعي على قد وقتك: اكتب موادك وأولوية كل مادة والوقت المتاح كل يوم، والتطبيق يوزّع الساعات عليك. شغال بدون إنترنت.">
+<meta name="theme-color" content="#0b0b0d">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0b0d'/%3E%3Ctext x='32' y='42' font-family='system-ui' font-size='26' font-weight='700' fill='%23c9a227' text-anchor='middle'%3E%D8%AC%3C/text%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#0b0b0d; --panel:#14141a; --panel-2:#1b1b23; --line:#26262f;
+    --text:#f2f2f4; --muted:#a2a2ae; --gold:#c9a227; --gold-soft:#e7c766;
+    --ok:#3ecf8e; --warn:#f0b429; --radius:18px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:radial-gradient(1200px 600px at 80% -10%, #1d1a10 0%, transparent 60%), var(--bg);
+    color:var(--text);
+    font-family:"Segoe UI","Noto Kufi Arabic","Cairo",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+    line-height:1.7; -webkit-text-size-adjust:100%;
+  }
+  a{color:inherit}
+  .wrap{max-width:960px;margin:0 auto;padding:28px 18px 64px}
+  header.top{display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap;margin-bottom:22px}
+  .brand{display:flex;align-items:center;gap:12px;min-width:0}
+  .mark{
+    width:46px;height:46px;border-radius:14px;display:grid;place-items:center;flex:0 0 auto;
+    background:linear-gradient(160deg,#2a2312,#15130c);border:1px solid #3a3116;color:var(--gold-soft);
+    font-weight:800;letter-spacing:.5px
+  }
+  h1{font-size:clamp(22px,4.6vw,30px);margin:0;letter-spacing:-.4px}
+  .sub{color:var(--muted);font-size:14px;margin:2px 0 0}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-bottom:16px}
+  .panel h2{font-size:17px;margin:0 0 4px}
+  .panel p.hint{color:var(--muted);font-size:13.5px;margin:0 0 14px}
+  label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+  input,select,button{font:inherit}
+  input[type=text],input[type=number]{
+    width:100%;background:var(--panel-2);border:1px solid var(--line);color:var(--text);
+    border-radius:12px;padding:11px 13px;outline:none;min-width:0
+  }
+  input[type=number]{-moz-appearance:textfield}
+  input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,162,39,.16)}
+  .row{display:grid;gap:12px}
+  .add-grid{grid-template-columns:1.6fr .9fr .9fr auto;align-items:end}
+  @media (max-width:720px){.add-grid{grid-template-columns:1fr 1fr}.add-grid .name{grid-column:1/-1}.add-grid .go{grid-column:1/-1}}
+  .btn{
+    background:linear-gradient(180deg,#d8b13a,#b8912a);color:#171206;border:0;border-radius:12px;
+    padding:12px 18px;font-weight:700;cursor:pointer
+  }
+  .btn:hover{filter:brightness(1.06)}
+  .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--text);font-weight:600}
+  .btn.small{padding:8px 12px;font-size:13px;border-radius:10px}
+  .list{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px}
+  .item{display:flex;align-items:center;gap:10px;background:var(--panel-2);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+  .item .nm{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:600}
+  .pill{font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:2px 9px;white-space:nowrap}
+  .pill.p3{color:#ffb4a2;border-color:#5a2a22}
+  .pill.p2{color:var(--gold-soft);border-color:#4a3d16}
+  .x{background:transparent;border:1px solid var(--line);color:var(--muted);border-radius:9px;width:30px;height:30px;cursor:pointer;line-height:1;flex:0 0 auto}
+  .x:hover{color:#ff9b8a;border-color:#5a2a22}
+  .days{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+  @media (max-width:720px){.days{grid-template-columns:repeat(4,1fr)}}
+  .day{background:var(--panel-2);border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center}
+  .day span{display:block;font-size:12.5px;color:var(--muted);margin-bottom:6px}
+  .day input{padding:8px 4px;text-align:center;background:#101017}
+  .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:4px}
+  .empty{color:var(--muted);font-size:14px;margin:10px 0 0}
+  /* نتيجة */
+  .result{display:none}
+  .result.on{display:block}
+  .summary{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+  .chip{background:var(--panel-2);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:13px;color:var(--muted)}
+  .chip b{color:var(--text)}
+  .chip.warn{color:#ffd27a;border-color:#4a3d16;background:#1e1a0f}
+  .week{display:grid;gap:10px}
+  .d{background:var(--panel-2);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+  .d h3{margin:0 0 8px;font-size:15px;display:flex;justify-content:space-between;gap:10px}
+  .d h3 small{color:var(--muted);font-weight:500;font-size:12.5px}
+  .blocks{display:flex;flex-wrap:wrap;gap:8px}
+  .blk{display:flex;align-items:center;gap:8px;background:#101017;border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:13.5px;max-width:100%}
+  .blk i{width:8px;height:8px;border-radius:50%;background:var(--gold);flex:0 0 auto}
+  .blk em{font-style:normal;color:var(--muted);font-size:12.5px;white-space:nowrap}
+  .off{color:var(--muted);font-size:13.5px;margin:0}
+  .totals{margin-top:14px;border-top:1px solid var(--line);padding-top:12px;display:grid;gap:8px}
+  .trow{display:flex;align-items:center;gap:10px;font-size:14px}
+  .trow .bar{flex:1;height:8px;background:#101017;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+  .trow .bar i{display:block;height:100%;background:linear-gradient(90deg,#b8912a,#e7c766)}
+  .trow .num{color:var(--muted);font-size:12.5px;white-space:nowrap}
+  footer{color:var(--muted);font-size:12.5px;text-align:center;margin-top:26px}
+  footer a{color:var(--gold-soft);text-decoration:none}
+  @media print{body{background:#fff;color:#000}.panel,.d,.item,.blk{border-color:#ccc;background:#fff}.btn,.actions{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="mark">JR</div>
+      <div>
+        <h1>جدول مذاكرة</h1>
+        <p class="sub">اكتب موادك والوقت اللي عندك، والتطبيق يوزّع الساعات عليك</p>
+      </div>
+    </div>
+    <button class="btn ghost small" id="reset" type="button">تصفير الكل</button>
+  </header>
+
+  <section class="panel">
+    <h2>١) موادك</h2>
+    <p class="hint">الأولوية: ٣ = مادة صعبة أو امتحانها قريب، ١ = مادة سهلة. عدد الساعات = اللي محتاج تخلصه الأسبوع ده.</p>
+    <div class="row add-grid">
+      <div class="name"><label for="sName">اسم المادة</label><input id="sName" type="text" placeholder="مثال: رياضيات" maxlength="40"></div>
+      <div><label for="sHours">عدد الساعات</label><input id="sHours" type="number" min="0.5" max="60" step="0.5" value="4"></div>
+      <div><label for="sPri">الأولوية</label>
+        <select id="sPri" style="width:100%;background:#1b1b23;border:1px solid #26262f;color:#f2f2f4;border-radius:12px;padding:11px 13px">
+          <option value="3">٣ — عالية</option>
+          <option value="2" selected>٢ — متوسطة</option>
+          <option value="1">١ — عادية</option>
+        </select>
+      </div>
+      <div class="go"><button class="btn" id="addSubject" type="button" style="width:100%">ضيف المادة</button></div>
+    </div>
+    <ul class="list" id="subjects"></ul>
+    <p class="empty" id="noSubjects">لسه مفيش مواد. اكتب اسم المادة واضغط «ضيف المادة».</p>
+  </section>
+
+  <section class="panel">
+    <h2>٢) الوقت المتاح كل يوم</h2>
+    <p class="hint">اكتب عدد الساعات الفاضية للمذاكرة في كل يوم. سيب اليوم صفر لو مش متاح.</p>
+    <div class="days" id="days"></div>
+  </section>
+
+  <div class="actions" style="margin-bottom:18px">
+    <button class="btn" id="build" type="button">اعمل الجدول</button>
+    <button class="btn ghost" id="print" type="button">طباعة / PDF</button>
+  </div>
+
+  <section class="panel result" id="result" aria-live="polite">
+    <h2 style="margin-bottom:10px">٣) جدولك للأسبوع</h2>
+    <div class="summary" id="summary"></div>
+    <div class="week" id="week"></div>
+    <div class="totals" id="totals"></div>
+  </section>
+
+  <footer>بياناتك محفوظة على جهازك بس — مفيش سيرفر ومفيش حساب. <a href="https://jasser7.github.io/portfolio/">بورتفوليو جاسر رمضان</a></footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var KEY = "study-planner-v1";
+  var DAYS = ["السبت","الأحد","الاتنين","التلات","الأربع","الخميس","الجمعة"];
+  var state = { subjects: [], hours: [2,2,2,2,2,2,0] };
+
+  var $ = function(id){ return document.getElementById(id); };
+  function fmt(n){
+    n = Math.round(n*10)/10;
+    if (n === 0) return "٠";
+    if (n === 0.5) return "نص ساعة";
+    var whole = Math.floor(n);
+    var half = (n - whole) >= 0.5;
+    var s = String(whole).replace(/[0-9]/g, function(d){ return "٠١٢٣٤٥٦٧٨٩"[d]; });
+    return s + (half ? " ونص" : "") + " ساعة";
+  }
+  function num(n){
+    return String(n).replace(/[0-9]/g, function(d){ return "٠١٢٣٤٥٦٧٨٩"[d]; });
+  }
+
+  function save(){
+    try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){}
+  }
+  function load(){
+    try{
+      var raw = localStorage.getItem(KEY);
+      if(!raw) return;
+      var d = JSON.parse(raw);
+      if (d && Array.isArray(d.subjects)) state.subjects = d.subjects.filter(function(s){ return s && s.name; }).map(function(s){
+        return { name: String(s.name).slice(0,40), hours: Math.max(0.5, Math.min(60, Number(s.hours)||1)), pri: [1,2,3].indexOf(Number(s.pri)) > -1 ? Number(s.pri) : 2 };
+      });
+      if (d && Array.isArray(d.hours) && d.hours.length === 7){
+        state.hours = d.hours.map(function(h){ h = Number(h); return isFinite(h) ? Math.max(0, Math.min(16, h)) : 0; });
+      }
+    }catch(e){}
+  }
+
+  function renderDays(){
+    var host = $("days");
+    host.innerHTML = "";
+    DAYS.forEach(function(name, i){
+      var d = document.createElement("div");
+      d.className = "day";
+      var lab = document.createElement("span");
+      lab.textContent = name;
+      var inp = document.createElement("input");
+      inp.type = "number"; inp.min = "0"; inp.max = "16"; inp.step = "0.5";
+      inp.value = state.hours[i];
+      inp.setAttribute("aria-label", "ساعات " + name);
+      inp.addEventListener("input", function(){
+        var v = Number(inp.value);
+        state.hours[i] = isFinite(v) ? Math.max(0, Math.min(16, v)) : 0;
+        save();
+      });
+      d.appendChild(lab); d.appendChild(inp);
+      host.appendChild(d);
+    });
+  }
+
+  function renderSubjects(){
+    var host = $("subjects");
+    host.innerHTML = "";
+    state.subjects.forEach(function(s, idx){
+      var li = document.createElement("li");
+      li.className = "item";
+      var nm = document.createElement("span"); nm.className = "nm"; nm.textContent = s.name;
+      var hp = document.createElement("span"); hp.className = "pill"; hp.textContent = fmt(s.hours);
+      var pr = document.createElement("span");
+      pr.className = "pill " + (s.pri === 3 ? "p3" : s.pri === 2 ? "p2" : "");
+      pr.textContent = "أولوية " + num(s.pri);
+      var b = document.createElement("button");
+      b.className = "x"; b.type = "button"; b.textContent = "×";
+      b.setAttribute("aria-label", "احذف " + s.name);
+      b.addEventListener("click", function(){
+        state.subjects.splice(idx,1); save(); renderSubjects(); hideResult();
+      });
+      li.appendChild(nm); li.appendChild(hp); li.appendChild(pr); li.appendChild(b);
+      host.appendChild(li);
+    });
+    $("noSubjects").style.display = state.subjects.length ? "none" : "block";
+  }
+
+  function hideResult(){ $("result").classList.remove("on"); }
+
+  function addSubject(){
+    var name = ($("sName").value || "").trim();
+    if (!name){ $("sName").focus(); return; }
+    var hours = Number($("sHours").value);
+    if (!isFinite(hours) || hours <= 0) hours = 1;
+    hours = Math.max(0.5, Math.min(60, hours));
+    var pri = Number($("sPri").value) || 2;
+    state.subjects.push({ name: name.slice(0,40), hours: hours, pri: pri });
+    $("sName").value = "";
+    save(); renderSubjects(); hideResult();
+    $("sName").focus();
+  }
+
+  function build(){
+    var subs = state.subjects.slice();
+    if (!subs.length){
+      $("result").classList.add("on");
+      $("summary").innerHTML = "";
+      $("week").innerHTML = '<p class="off">ضيف مادة واحدة على الأقل الأول.</p>';
+      $("totals").innerHTML = "";
+      return;
+    }
+    var avail = state.hours.map(function(h){ return Math.max(0, Number(h)||0); });
+    var totalAvail = avail.reduce(function(a,b){ return a+b; }, 0);
+    var need = subs.map(function(s){ return s.hours; });
+    var totalNeed = need.reduce(function(a,b){ return a+b; }, 0);
+
+    // توزيع: بلوكات نص ساعة، كل بلوك يروح للمادة اللي لسه محتاجة أكتر،
+    // مع ترجيح بالأولوية ومنع نفس المادة مرتين ورا بعض لو فيه بديل.
+    var remaining = need.slice();
+    var plan = []; // plan[day] = [{i, h}]
+    for (var d = 0; d < 7; d++){
+      var left = avail[d];
+      var blocks = [];
+      var last = -1;
+      var guard = 0;
+      while (left >= 0.5 && guard++ < 200){
+        var pick = -1, bestScore = -1, maxRem = 0;
+        for (var m = 0; m < subs.length; m++){ if (remaining[m] > maxRem) maxRem = remaining[m]; }
+        var step = (left >= 1 && maxRem >= 1) ? 1 : 0.5;
+        for (var i = 0; i < subs.length; i++){
+          if (remaining[i] < step) continue;
+          var score = remaining[i] * (1 + (subs[i].pri - 1) * 0.15);
+          if (i === last) score *= 0.55;
+          if (score > bestScore){ bestScore = score; pick = i; }
+        }
+        if (pick === -1) break;
+        blocks.push({ i: pick, h: step });
+        remaining[pick] = Math.round((remaining[pick] - step) * 10) / 10;
+        left = Math.round((left - step) * 10) / 10;
+        last = pick;
+      }
+      // دمج البلوكات المتتالية لنفس المادة
+      var merged = [];
+      blocks.forEach(function(b){
+        var prev = merged[merged.length-1];
+        if (prev && prev.i === b.i) prev.h = Math.round((prev.h + b.h)*10)/10;
+        else merged.push({ i: b.i, h: b.h });
+      });
+      plan.push(merged);
+    }
+
+    var scheduled = subs.map(function(){ return 0; });
+    plan.forEach(function(blocks){ blocks.forEach(function(b){ scheduled[b.i] = Math.round((scheduled[b.i] + b.h)*10)/10; }); });
+
+    var colors = ["#c9a227","#3ecf8e","#7aa2ff","#ff8fab","#b48cff","#f0b429","#4dd0e1","#ff9b8a"];
+    var week = $("week");
+    week.innerHTML = "";
+    var anyBlock = false;
+    plan.forEach(function(blocks, d){
+      var div = document.createElement("div");
+      div.className = "d";
+      var h3 = document.createElement("h3");
+      var t = document.createElement("span"); t.textContent = DAYS[d];
+      var sm = document.createElement("small");
+      sm.textContent = avail[d] > 0 ? "متاح " + fmt(avail[d]) : "مش متاح";
+      h3.appendChild(t); h3.appendChild(sm);
+      div.appendChild(h3);
+      if (!blocks.length){
+        var p = document.createElement("p"); p.className = "off";
+        p.textContent = avail[d] > 0 ? "مفيش حاجة متبقية تتوزع." : "يوم راحة.";
+        div.appendChild(p);
+      } else {
+        anyBlock = true;
+        var bwrap = document.createElement("div"); bwrap.className = "blocks";
+        blocks.forEach(function(b){
+          var el = document.createElement("span"); el.className = "blk";
+          var dot = document.createElement("i"); dot.style.background = colors[b.i % colors.length];
+          var nm = document.createElement("span"); nm.textContent = subs[b.i].name;
+          var em = document.createElement("em"); em.textContent = fmt(b.h);
+          el.appendChild(dot); el.appendChild(nm); el.appendChild(em);
+          bwrap.appendChild(el);
+        });
+        div.appendChild(bwrap);
+      }
+      week.appendChild(div);
+    });
+
+    // ملخص
+    var sum = $("summary");
+    sum.innerHTML = "";
+    function chip(text, cls){
+      var c = document.createElement("span"); c.className = "chip" + (cls ? " " + cls : "");
+      c.innerHTML = text; sum.appendChild(c);
+    }
+    chip("الوقت المتاح: <b>" + fmt(totalAvail) + "</b>");
+    chip("المطلوب: <b>" + fmt(totalNeed) + "</b>");
+    if (totalNeed > totalAvail){
+      chip("ناقصك <b>" + fmt(totalNeed - totalAvail) + "</b> — قلل الساعات المطلوبة أو زوّد وقت يوم", "warn");
+    } else if (anyBlock){
+      chip("فاضل من وقتك <b>" + fmt(totalAvail - totalNeed) + "</b>", "");
+    }
+
+    // إجمالي كل مادة
+    var tot = $("totals");
+    tot.innerHTML = "";
+    subs.forEach(function(s, i){
+      var row = document.createElement("div"); row.className = "trow";
+      var nm = document.createElement("span"); nm.style.minWidth = "96px"; nm.style.fontWeight = "600";
+      nm.textContent = s.name;
+      var bar = document.createElement("span"); bar.className = "bar";
+      var fill = document.createElement("i");
+      var pct = s.hours > 0 ? Math.min(100, (scheduled[i] / s.hours) * 100) : 100;
+      fill.style.width = pct + "%";
+      if (scheduled[i] < s.hours) fill.style.background = "linear-gradient(90deg,#8a6a1f,#b8912a)";
+      bar.appendChild(fill);
+      var nu = document.createElement("span"); nu.className = "num";
+      nu.textContent = fmt(scheduled[i]) + " من " + fmt(s.hours);
+      row.appendChild(nm); row.appendChild(bar); row.appendChild(nu);
+      tot.appendChild(row);
+    });
+
+    $("result").classList.add("on");
+    if (window.matchMedia && window.matchMedia("(max-width:720px)").matches){
+      $("result").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }
+
+  $("addSubject").addEventListener("click", addSubject);
+  $("sName").addEventListener("keydown", function(e){ if (e.key === "Enter"){ e.preventDefault(); addSubject(); } });
+  $("build").addEventListener("click", build);
+  $("print").addEventListener("click", function(){ window.print(); });
+  $("reset").addEventListener("click", function(){
+    if (!window.confirm("هتمسح كل المواد والوقت المتاح. متأكد؟")) return;
+    state = { subjects: [], hours: [2,2,2,2,2,2,0] };
+    try{ localStorage.removeItem(KEY); }catch(e){}
+    renderDays(); renderSubjects(); hideResult();
+    $("sName").focus();
+  });
+
+  load();
+  renderDays();
+  renderSubjects();
+})();
+</script>
+</body>
+</html>
