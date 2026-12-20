@@ -1,43 +1,74 @@
+/* Small, dependency-free behaviour: header state, mobile menu,
+   scroll reveals, and the desktop-screenshot lightbox. */
 (function () {
-  var html = document.documentElement;
-  var toggle = document.getElementById('langToggle');
-  var metaDesc = document.querySelector('meta[name="description"]');
-  var titleAr = 'جاسر رمضان — مطوّر تطبيقات فلاتر | Jasser Ramadan';
-  var titleEn = 'Jasser Ramadan — Flutter Developer';
-  var descAr = metaDesc ? metaDesc.getAttribute('content') : '';
-  var descEn = 'Jasser Ramadan, Flutter developer: complete Arabic apps that work offline, from idea to release. Work, CV and services.';
+  'use strict';
 
-  // Remember the Arabic text of every translatable node the first time.
-  var nodes = Array.prototype.slice.call(document.querySelectorAll('[data-en]'));
-  nodes.forEach(function (node) {
-    if (!node.hasAttribute('data-ar')) node.setAttribute('data-ar', node.textContent);
-  });
+  var header = document.querySelector('.site-header');
+  if (header) {
+    var onScroll = function () {
+      header.classList.toggle('is-scrolled', window.scrollY > 8);
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+  }
 
-  function apply(lang) {
-    var en = lang === 'en';
-    html.setAttribute('lang', en ? 'en' : 'ar');
-    html.setAttribute('dir', en ? 'ltr' : 'rtl');
-    nodes.forEach(function (node) {
-      node.textContent = node.getAttribute(en ? 'data-en' : 'data-ar');
+  var menuBtn = document.querySelector('.menu-btn');
+  var mobileNav = document.querySelector('.mobile-nav');
+  if (menuBtn && mobileNav) {
+    menuBtn.addEventListener('click', function () {
+      var open = mobileNav.getAttribute('data-open') === 'true';
+      mobileNav.setAttribute('data-open', open ? 'false' : 'true');
+      menuBtn.setAttribute('aria-expanded', open ? 'false' : 'true');
     });
-    document.title = en ? titleEn : titleAr;
-    if (metaDesc) metaDesc.setAttribute('content', en ? descEn : descAr);
-    if (toggle) {
-      toggle.querySelector('.lang__current').textContent = en ? 'ع' : 'EN';
-      toggle.setAttribute('aria-label', en ? 'التبديل إلى العربية' : 'Switch to English');
+    mobileNav.addEventListener('click', function (e) {
+      if (e.target.tagName === 'A') {
+        mobileNav.setAttribute('data-open', 'false');
+        menuBtn.setAttribute('aria-expanded', 'false');
+      }
+    });
+  }
+
+  var items = document.querySelectorAll('.reveal');
+  if (items.length) {
+    if (!('IntersectionObserver' in window) ||
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      Array.prototype.forEach.call(items, function (el) { el.classList.add('is-in'); });
+    } else {
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-in');
+            io.unobserve(entry.target);
+          }
+        });
+      }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+      Array.prototype.forEach.call(items, function (el) { io.observe(el); });
     }
-    try { localStorage.setItem('portfolio-lang', en ? 'en' : 'ar'); } catch (e) {}
   }
 
-  var stored = 'ar';
-  try {
-    stored = new URLSearchParams(location.search).get('lang') || localStorage.getItem('portfolio-lang') || 'ar';
-  } catch (e) {}
-  apply(stored);
+  var dialog = document.querySelector('dialog.lightbox');
+  if (dialog) {
+    var shot = dialog.querySelector('img');
+    var caption = dialog.querySelector('[data-caption]');
 
-  if (toggle) {
-    toggle.addEventListener('click', function () {
-      apply(html.getAttribute('lang') === 'en' ? 'ar' : 'en');
+    document.addEventListener('click', function (e) {
+      var trigger = e.target.closest('[data-desktop]');
+      if (!trigger) return;
+      e.preventDefault();
+      shot.src = trigger.getAttribute('data-desktop');
+      shot.alt = trigger.getAttribute('data-alt') || '';
+      if (caption) caption.textContent = trigger.getAttribute('data-caption') || '';
+      if (typeof dialog.showModal === 'function') dialog.showModal();
+      else dialog.setAttribute('open', '');
     });
+
+    dialog.addEventListener('click', function (e) {
+      if (e.target === dialog) dialog.close();
+    });
+    var closeBtn = dialog.querySelector('[data-close]');
+    if (closeBtn) closeBtn.addEventListener('click', function () { dialog.close(); });
   }
+
+  var year = document.querySelector('[data-year]');
+  if (year) year.textContent = new Date().getFullYear();
 })();
