@@ -62,7 +62,7 @@
 </style>
 <noscript><style>.reveal{opacity:1!important}</style></noscript>
 <style id="marquee-css">
-.marquee{position:relative;overflow:hidden;padding:18px 0;border-block:1px solid var(--line);background:linear-gradient(180deg,rgba(255,255,255,.022),transparent)}
+.marquee{position:relative;overflow:hidden;padding:18px 0;min-height:132px;border-block:1px solid var(--line);background:linear-gradient(180deg,rgba(255,255,255,.022),transparent)}
 .marquee::before,.marquee::after{content:"";position:absolute;top:0;bottom:0;width:64px;z-index:2;pointer-events:none}
 .marquee::before{right:0;background:linear-gradient(270deg,var(--bg),transparent)}
 .marquee::after{left:0;background:linear-gradient(90deg,var(--bg),transparent)}
@@ -79,6 +79,19 @@
 </style>
 <style>.sim-note{font-size:11.5px;color:#8b8b97;margin:8px 0 0;text-align:center;line-height:1.5}</style>
 <script id="motion-ready">document.documentElement.classList.add("motion-ready");</script>
+<style id="hero-frame-css">
+.hero__art .phone.phone--main{width:min(52%,232px);padding:7px;border-radius:34px;z-index:2;transform:rotate(4deg);
+  box-shadow:0 0 0 1px rgba(255,255,255,.10),0 30px 64px -28px rgba(0,0,0,.95),0 2px 8px rgba(0,0,0,.5)}
+.hero__art .phone.phone--peek{width:min(44%,196px);margin-inline-end:-12%;padding:6px;z-index:1;
+  transform:rotate(-7deg) translateY(-10px);opacity:.95;filter:saturate(.9) brightness(.8)}
+.hero__art .phone{overflow:hidden}
+.hero__art .phone img{display:block;width:100%;border-radius:inherit}
+@media (max-width:699px){
+  .hero__art{gap:8px}
+  .hero__art .phone.phone--main{width:min(60%,252px);transform:rotate(3deg);padding:6px;border-radius:30px}
+  .hero__art .phone.phone--peek{width:min(34%,138px);margin-inline-end:-8%;transform:rotate(-6deg) translateY(-6px)}
+}
+</style>
 </head>
 <body>
 
@@ -152,10 +165,10 @@
 
       <div class="hero__art reveal" style="--d:140ms">
         <div class="hero__glow" aria-hidden="true"></div>
-        <div class="phone">
+        <div class="phone phone--main">
           <img src="assets/shots/shot-masareefi-m.webp" width="390" height="844" alt="تطبيق مصاريفي: رصيد الشهر ورسوم الميزانية" fetchpriority="low" decoding="async">
         </div>
-        <div class="phone">
+        <div class="phone phone--peek">
           <img src="assets/shots/shot-wardi-m.webp" width="390" height="844" alt="تطبيق وردي: الصلاة القادمة ومواقيت اليوم" fetchpriority="high" decoding="async">
         </div>
       </div>
@@ -679,8 +692,8 @@
   var items = [].slice.call(track.querySelectorAll(".marquee__item")).filter(function(a){ return !a.hasAttribute("aria-hidden"); });
   var N = items.length;
   if (!N) return;
-  var front = phones[phones.length - 1].querySelector("img");
-  var back = phones.length > 1 ? phones[0].querySelector("img") : null;
+  var front = document.querySelector(".hero__art .phone--main img");
+  var back = document.querySelector(".hero__art .phone--peek img");
   function srcOf(i){ var im = items[(i % N + N) % N].querySelector("img"); return im ? im.getAttribute("src") : ""; }
   function labelOf(i){ var sp = items[(i % N + N) % N].querySelector("span"); return sp ? sp.textContent : ""; }
   function swap(img, i){
@@ -697,7 +710,7 @@
   swap(front, 0);
   if (back) swap(back, 1);
   if (reduce) { track.style.transform = "none"; return; }
-  var PERIOD = 3000;
+  var PERIOD = 5000;
   var step = 1, loop = 1;
   function measure(){
     var cs = getComputedStyle(track);
