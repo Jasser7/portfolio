@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>بطاقة تذاكر — بطاقة دخول بكود QR من المتصفح</title>
+<meta property="og:type" content="website">
+<meta property="og:title" content="بطاقة تذاكر — بطاقة دخول بكود QR من المتصفح">
+<meta property="og:description" content="اعمل بطاقة تذكرة دخول في المتصفح: اسم الحدث والتاريخ والمكان ورقم المقعد، مع كود QR حقيقي بيتولد على جهازك، وتنزيل البطاقة كصورة. بدون سيرفر وبدون حساب.">
+<meta property="og:image" content="https://jasser7.github.io/portfolio/assets/shots/shot-tickets-d.webp">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:url" content="https://jasser7.github.io/portfolio/apps/tickets/">
 <meta name="description" content="اعمل بطاقة تذكرة دخول في المتصفح: اسم الحدث والتاريخ والمكان ورقم المقعد، مع كود QR حقيقي بيتولد على جهازك، وتنزيل البطاقة كصورة. بدون سيرفر وبدون حساب.">
 <meta name="theme-color" content="#0b0b0f">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b0b0f'/%3E%3Crect x='7' y='10' width='18' height='12' rx='2' fill='none' stroke='%23d8b13a' stroke-width='1.6'/%3E%3Cpath d='M13 10v12M19 10v12' stroke='%23d8b13a' stroke-width='1.2' stroke-dasharray='2 2'/%3E%3C/svg%3E">
@@ -639,6 +645,9 @@
   draw();
   window.addEventListener("resize", schedule);
 })();
+</script>
+<script>
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('../offline-worker.js').catch(() => {});
 </script>
 </body>
 </html>
