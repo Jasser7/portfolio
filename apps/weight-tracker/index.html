@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>متابع وزن — سجّل وزنك وشوف اتجاهك</title>
+<meta property="og:type" content="website">
+<meta property="og:title" content="متابع وزن — سجّل وزنك وشوف اتجاهك">
+<meta property="og:description" content="متابع وزن بسيط: سجّل وزنك كل يوم أو كل أسبوع، شوف التغيير من أول قياس وآخر ٣٠ يوم، رسم بياني لاتجاهك، وهدفك فاضل عليه كام. شغال بدون إنترنت وبياناتك على جهازك.">
+<meta property="og:image" content="https://jasser7.github.io/portfolio/assets/shots/shot-weight-tracker-d.webp">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:url" content="https://jasser7.github.io/portfolio/apps/weight-tracker/">
 <meta name="description" content="متابع وزن بسيط: سجّل وزنك كل يوم أو كل أسبوع، شوف التغيير من أول قياس وآخر ٣٠ يوم، رسم بياني لاتجاهك، وهدفك فاضل عليه كام. شغال بدون إنترنت وبياناتك على جهازك.">
 <meta name="theme-color" content="#0b0b0d">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0b0d'/%3E%3Ctext x='32' y='42' font-family='system-ui' font-size='26' font-weight='700' fill='%23c9a227' text-anchor='middle'%3E%D9%88%3C/text%3E%3C/svg%3E">
@@ -14,6 +20,9 @@
     --ok:#3ecf8e; --warn:#f0b429; --down:#5ec8ff; --radius:18px;
   }
   *{box-sizing:border-box}
+  .local-entry{direction:ltr;text-align:left;font-variant-numeric:tabular-nums}
+  [aria-invalid="true"]{outline:1px solid #f39090}
+  .format-note{display:block;font-size:.72rem;opacity:.82;margin-top:4px}
   html,body{margin:0;padding:0}
   body{
     background:radial-gradient(1200px 600px at 80% -10%, #1d1a10 0%, transparent 60%), var(--bg);
@@ -114,7 +123,8 @@
     <form id="add" class="row add-grid" novalidate>
       <div>
         <label for="date">التاريخ</label>
-        <input type="date" id="date" required>
+        <input type="text" dir="ltr" maxlength="10" class="local-entry" autocomplete="off" placeholder="يوم/شهر/سنة" id="date" aria-describedby="date-format" required>
+        <small class="format-note" id="date-format">يوم / شهر / سنة</small>
       </div>
       <div>
         <label for="kg">الوزن (كجم)</label>
@@ -178,6 +188,17 @@
     var p = iso.split("-");
     return p[2] + "/" + p[1] + "/" + p[0];
   };
+  function localDigits(s){ return String(s).replace(/[0-9]/g,d=>"٠١٢٣٤٥٦٧٨٩"[d]); }
+  function asciiDigits(s){ return s.trim().replace(/[٠-٩۰-۹]/g,d=>String(d.charCodeAt(0)&15)); }
+  function uiDate(iso){ return localDigits(iso.split("-").reverse().join("/")); }
+  function isoDate(s){
+    const m=/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(asciiDigits(s)); if(!m)return "";
+    const [day,month,year]=m.slice(1).map(Number); if(year<1900||year>9999)return "";
+    const date=new Date(Date.UTC(year,month-1,day));
+    if(date.getUTCFullYear()!==year||date.getUTCMonth()!==month-1||date.getUTCDate()!==day)return "";
+    return `${year}-${String(month).padStart(2,"0")}-${String(day).padStart(2,"0")}`;
+  }
+  $("date").addEventListener("blur",function(){const v=isoDate(this.value);if(v)this.value=uiDate(v);});
   var todayISO = function(){
     var d = new Date();
     var m = String(d.getMonth()+1).padStart(2,"0");
@@ -363,7 +384,8 @@
 
   $("add").addEventListener("submit", function(ev){
     ev.preventDefault();
-    var date = $("date").value || todayISO();
+    var date = isoDate($("date").value);
+    $("date").setAttribute("aria-invalid", String(!date));
     var kg = parseFloat($("kg").value);
     var note = $("note").value.trim();
     if(!/^\d{4}-\d{2}-\d{2}$/.test(date)){ flash("اختار تاريخ صحيح.", true); return; }
@@ -429,10 +451,12 @@
   });
 
   load();
-  $("date").value = todayISO();
-  $("date").max = todayISO();
+  $("date").value = uiDate(todayISO());
   renderAll();
 })();
+</script>
+<script>
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('../offline-worker.js').catch(() => {});
 </script>
 </body>
 </html>
