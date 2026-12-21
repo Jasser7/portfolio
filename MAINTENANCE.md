@@ -22,11 +22,13 @@ When a published app gets a card, these move together in `index.html` and `en/in
 
 ## Direction
 
-- As of 21 December the site stops growing by small apps: the portfolio already carries 21, and the next effort goes into «محفوظ» and into making existing apps deeper rather than adding more counters and trackers.
+- As of 21 December the site stops growing by small apps: the portfolio already carries 23, and the next effort goes into «محفوظ» and into making existing apps deeper rather than adding more counters and trackers. Listing an app that is already published and verified is not a new small app.
 - حاسبة السعرات (#20) and متابع مياه (#21) were the last small apps added.
 - الروشتة (roshtha-ai) went back on the site on 21 December as #22, after it was verified opening on his phone and in a fresh Android Chrome profile. Its card, marquee entry and screenshots come from that verified build.
+- عقاري (aqary-real-estate-crm) went on as #23 on 21 December, after it was opened on its live URL at phone and desktop width. Its screenshots are real captures of the live build.
 
 ## Open items
 
-- BoneScan, DentaScan and Roshtha load Firebase from gstatic.com (external scripts)
-- aqary-real-estate-crm and arabity-demo are live but not listed on this site yet
+- BoneScan and DentaScan write each scan's result (class probabilities and confidence, never the image) to Firestore in the Firebase project `jasser-medical-apps`, under an anonymous uid. Their cards say so. The Firebase SDK files are served from each app's own `vendor/` folder, not gstatic; the only gstatic requests are Flutter's canvaskit engine and its fonts.
+- dentascan-ai `lib/main.dart:24` still has the Arabic title «بونزكان» in the source. The deployed build and the page title both read DentaScan AI, so a rebuild would bring the wrong name back.
+- arabity-demo (عربيتي) is live and works on phone and desktop, but its build loads Firebase and keeps sync and push metadata, so its data path and account requirement have to be checked before a card can describe it truthfully.
