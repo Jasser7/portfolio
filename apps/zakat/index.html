@@ -4,7 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>حاسبة الزكاة — جاسر رمضان</title>
+<meta property="og:type" content="website">
+<meta property="og:title" content="حاسبة الزكاة — جاسر رمضان">
+<meta property="og:description" content="حاسبة زكاة بسيطة تعمل بدون إنترنت: نقد، ذهب، فضة، عروض تجارة، ديون — والنصاب بسعر الجرام اللي تكتبه.">
+<meta property="og:image" content="https://jasser7.github.io/portfolio/assets/shots/shot-zakat-d.webp">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:url" content="https://jasser7.github.io/portfolio/apps/zakat/">
 <meta name="description" content="حاسبة زكاة بسيطة تعمل بدون إنترنت: نقد، ذهب، فضة، عروض تجارة، ديون — والنصاب بسعر الجرام اللي تكتبه.">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#0d0f12">
 <style>
   :root{
@@ -195,6 +202,9 @@
 
   calc();
 })();
+</script>
+<script>
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('../offline-worker.js').catch(() => {});
 </script>
 </body>
 </html>
