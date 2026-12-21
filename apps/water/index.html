@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>متابع مياه | كام كوباية شربت النهاردة</title>
+<meta name="description" content="متابع مياه بسيط: حدد هدفك اليومي، دوس على الكوباية مع كل كوباية بتشربها، وشوف نسبة إنجازك النهاردة وسلسلة الأيام اللي كمّلت فيها هدفك. بياناتك على جهازك، بدون سيرفر وبدون حساب.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="متابع مياه | كام كوباية شربت النهاردة">
+<meta property="og:description" content="حدد هدفك اليومي من المياه، سجّل كل كوباية، وشوف نسبة إنجازك وسلسلة أيامك.">
+<meta property="og:url" content="https://jasser7.github.io/portfolio/apps/water/">
+<meta property="og:image" content="https://jasser7.github.io/portfolio/assets/shots/shot-water-d.webp">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0b0b0f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b0b0f'/%3E%3Cpath d='M16 5c5 5.6 7 9 7 12a7 7 0 1 1-14 0c0-3 2-6.4 7-12z' fill='none' stroke='%236f9dff' stroke-width='2.4' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+  @font-face{font-family:"PlexAr";src:url("../../assets/fonts/plex-400-ar.woff2") format("woff2");font-weight:400;font-display:swap}
+  @font-face{font-family:"PlexAr";src:url("../../assets/fonts/plex-600-ar.woff2") format("woff2");font-weight:600;font-display:swap}
+  @font-face{font-family:"PlexAr";src:url("../../assets/fonts/plex-700-ar.woff2") format("woff2");font-weight:700;font-display:swap}
+  :root{--bg:#0b0b0f;--panel:#121218;--panel-2:#17171f;--line:#26262f;--text:#eceaf3;--muted:#9a99a8;--gold:#d8b13a;--gold-soft:#e8cd76;--blue:#6f9dff;--green:#4fbf8b}
+  *{box-sizing:border-box}
+  .num{direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
+  html,body{margin:0;padding:0}
+  body{background:radial-gradient(1100px 600px at 70% -10%,#161a26 0%,transparent 60%),var(--bg);color:var(--text);font-family:"PlexAr",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;min-height:100dvh;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:760px;margin:0 auto;padding:22px 16px 48px}
+  .top{display:flex;align-items:center;gap:12px;margin-bottom:20px}
+  .mark{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(160deg,#141c30,#101420);border:1px solid #22304a;color:var(--blue);font-weight:800;font-size:15px}
+  h1{font-size:20px;margin:0}
+  .sub{color:var(--muted);font-size:13px;margin:3px 0 0}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:16px}
+  .panel h2{font-size:14px;margin:0 0 14px;color:var(--muted);font-weight:600}
+  .today{text-align:center}
+  .count{display:flex;align-items:baseline;justify-content:center;gap:8px;margin:2px 0 0}
+  .count b{font-size:46px;font-weight:800;letter-spacing:-1px}
+  .count span{color:var(--muted);font-size:15px}
+  .bar{height:12px;border-radius:99px;background:#0f0f15;border:1px solid var(--line);overflow:hidden;margin:14px 0 6px}
+  .bar i{display:block;height:100%;width:0%;background:linear-gradient(90deg,var(--blue),#9fc0ff);transition:width .35s ease}
+  .pct{font-size:12.5px;color:var(--muted)}
+  .row-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+  button{font-family:inherit;cursor:pointer;border-radius:14px;font-size:15px}
+  .add{background:linear-gradient(160deg,#9fc0ff,var(--blue));color:#0b1220;border:0;padding:14px;font-weight:700}
+  .undo{background:#0f0f15;border:1px solid var(--line);color:var(--muted);padding:14px}
+  .add:active,.undo:active{transform:translateY(1px)}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+  @media (max-width:520px){.stats{grid-template-columns:1fr 1fr}.stats .stat:first-child{grid-column:1 / -1}}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+  .stat b{display:block;font-size:22px;font-weight:800;letter-spacing:-.4px}
+  .stat span{display:block;font-size:12px;color:var(--muted);margin-top:4px}
+  label{display:block;font-size:12.5px;color:var(--muted);margin:0 0 6px}
+  input{width:100%;background:#0f0f15;border:1px solid var(--line);border-radius:12px;color:var(--text);padding:11px 12px;font-size:15px;font-family:inherit}
+  input:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(111,157,255,.12)}
+  .goal{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:end}
+  .goal button{background:#0f0f15;border:1px solid var(--line);color:var(--text);padding:11px 18px}
+  .week{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+  .day{background:var(--panel-2);border:1px solid var(--line);border-radius:12px;padding:10px 4px;text-align:center}
+  .day span{display:block;font-size:11.5px;color:var(--muted);margin-bottom:6px}
+  .day b{display:block;font-size:15px;font-weight:700}
+  .day.done{border-color:#2f5a45;background:#12211a}
+  .day.done b{color:var(--green)}
+  .note{color:var(--muted);font-size:12.5px;line-height:1.7;margin:16px 0 0}
+  footer{margin-top:26px;text-align:center;color:var(--muted);font-size:12.5px}
+  footer a{color:var(--gold-soft);text-decoration:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="mark">JR</div>
+    <div>
+      <h1>متابع مياه</h1>
+      <p class="sub">سجّل كل كوباية وشوف إنجازك النهاردة</p>
+    </div>
+  </header>
+
+  <section class="stats" id="stats" aria-live="polite"></section>
+
+  <section class="panel today">
+    <h2>النهاردة</h2>
+    <div class="count"><b class="num" id="today">٠</b><span>من <b class="num" id="goalNum">٨</b> كوباية</span></div>
+    <div class="bar"><i id="bar"></i></div>
+    <div class="pct" id="pct">٠٪ من هدفك</div>
+    <div class="row-btns">
+      <button type="button" class="add" id="addBtn">شربت كوباية</button>
+      <button type="button" class="undo" id="undoBtn">ارجّع كوباية</button>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>آخر سبعة أيام</h2>
+    <div class="week" id="week"></div>
+  </section>
+
+  <section class="panel">
+    <h2>هدفك اليومي</h2>
+    <div class="goal">
+      <div>
+        <label for="goalInput">عدد الكوبايات في اليوم</label>
+        <input id="goalInput" type="number" inputmode="numeric" min="1" max="20" step="1" value="8">
+      </div>
+      <button type="button" id="goalBtn">حفظ الهدف</button>
+    </div>
+  </section>
+
+  <p class="note">
+    كل حاجة بتتحفظ على جهازك في المتصفح، والعداد بيبدأ من جديد كل يوم. مفيش سيرفر ومفيش حساب.
+  </p>
+
+  <footer>من <a href="https://jasser7.github.io/portfolio/">بورتفوليو جاسر رمضان</a></footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var KEY = "jr-water-v1";
+  var $ = function(id){ return document.getElementById(id); };
+  var AR = "٠١٢٣٤٥٦٧٨٩";
+  var WEEKDAYS = ["أحد","اتنين","تلات","أربع","خميس","جمعة","سبت"];
+
+  function ar(n){ return String(n).replace(/[0-9]/g, function(d){ return AR[d]; }); }
+  function pad(n){ return (n < 10 ? "0" : "") + n; }
+  function key(d){ return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+  function today(){ var d = new Date(); d.setHours(0,0,0,0); return d; }
+  function shift(d, days){ var x = new Date(d.getTime()); x.setDate(x.getDate() + days); x.setHours(0,0,0,0); return x; }
+
+  function load(){
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (!raw) return {goal: 8, days: {}};
+      var s = JSON.parse(raw);
+      if (!s || typeof s !== "object") return {goal: 8, days: {}};
+      if (!s.days || typeof s.days !== "object") s.days = {};
+      if (!(s.goal >= 1 && s.goal <= 20)) s.goal = 8;
+      return s;
+    } catch (e) { return {goal: 8, days: {}}; }
+  }
+  function save(){ try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+
+  var state = load();
+  var k = key(today());
+
+  function countOn(d){ return state.days[key(d)] || 0; }
+
+  function streak(){
+    var n = 0, d = today();
+    if (countOn(d) < state.goal) d = shift(d, -1);
+    while (countOn(d) >= state.goal){ n++; d = shift(d, -1); }
+    return n;
+  }
+
+  function render(){
+    var c = countOn(today());
+    var pct = Math.min(100, Math.round((c / state.goal) * 100));
+    $("today").textContent = ar(c);
+    $("goalNum").textContent = ar(state.goal);
+    $("bar").style.width = pct + "%";
+    $("pct").textContent = ar(pct) + "٪ من هدفك" + (c >= state.goal ? " — كمّلت الهدف النهاردة" : "");
+    $("goalInput").value = state.goal;
+
+    var total = 0, doneDays = 0;
+    for (var kk in state.days){ if (Object.prototype.hasOwnProperty.call(state.days, kk)){ total += state.days[kk]; if (state.days[kk] >= state.goal) doneDays++; } }
+    $("stats").innerHTML =
+      '<div class="stat"><b class="num">' + ar(streak()) + '</b><span>أيام متتالية كمّلت فيها</span></div>' +
+      '<div class="stat"><b class="num">' + ar(doneDays) + '</b><span>أيام كمّلت فيها الهدف</span></div>' +
+      '<div class="stat"><b class="num">' + ar(total) + '</b><span>إجمالي الكوبايات</span></div>';
+
+    var html = "";
+    for (var i = 6; i >= 0; i--){
+      var d = shift(today(), -i);
+      var v = countOn(d);
+      html += '<div class="day' + (v >= state.goal ? " done" : "") + '"><span>' + WEEKDAYS[d.getDay()] + '</span><b class="num">' + ar(v) + '</b></div>';
+    }
+    $("week").innerHTML = html;
+  }
+
+  $("addBtn").addEventListener("click", function(){
+    var c = countOn(today());
+    if (c >= 30) return;
+    state.days[k] = c + 1;
+    save(); render();
+  });
+
+  $("undoBtn").addEventListener("click", function(){
+    var c = countOn(today());
+    if (c <= 0) return;
+    if (c === 1) delete state.days[k]; else state.days[k] = c - 1;
+    save(); render();
+  });
+
+  $("goalBtn").addEventListener("click", function(){
+    var v = parseInt($("goalInput").value, 10);
+    if (!(v >= 1 && v <= 20)) { $("goalInput").value = state.goal; return; }
+    state.goal = v;
+    save(); render();
+  });
+
+  render();
+
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('../offline-worker.js').catch(function(){});
+})();
+</script>
+</body>
+</html>
