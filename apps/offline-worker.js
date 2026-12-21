@@ -1,7 +1,7 @@
 'use strict';
-const BUILD = 'jr-portfolio-apps-v1';
+const BUILD = 'jr-portfolio-apps-v2';
 const BASE = new URL(self.registration.scope);
-const PAGES = ['zakat','study-planner','weight-tracker','installments','voice-notes','tickets','sleep'].map(s => new URL(s+'/', BASE).href);
+const PAGES = ['zakat','study-planner','weight-tracker','installments','voice-notes','tickets','sleep','habits'].map(s => new URL(s+'/', BASE).href);
 const ASSETS = [400,600,700].map(w => new URL('../assets/fonts/plex-'+w+'-ar.woff2', BASE).href);
 const ALLOWED = new Set([...PAGES, ...ASSETS]);
 self.addEventListener('install', event => event.waitUntil((async () => {
