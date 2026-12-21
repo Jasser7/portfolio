@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>حاسبة السعرات | احتياجك اليومي والماكروز</title>
+<meta name="description" content="حاسبة سعرات بسيطة: اكتب وزنك وطولك وعمرك ومستوى نشاطك، وتطلع لك سعراتك اليومية والبروتين والكارب والدهون، مع سجل لكل حساب. بياناتك على جهازك، بدون سيرفر وبدون حساب.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="حاسبة السعرات | احتياجك اليومي والماكروز">
+<meta property="og:description" content="احسب سعراتك اليومية والماكروز من وزنك وطولك وعمرك ونشاطك، واحفظ كل حساب في سجل على جهازك.">
+<meta property="og:url" content="https://jasser7.github.io/portfolio/apps/calories/">
+<meta property="og:image" content="https://jasser7.github.io/portfolio/assets/shots/shot-calories-d.webp">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0b0b0f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b0b0f'/%3E%3Cpath d='M16 6c4 4 6 7 6 10a6 6 0 1 1-12 0c0-3 2-6 6-10z' fill='none' stroke='%23d8b13a' stroke-width='2.4' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+  @font-face{font-family:"PlexAr";src:url("../../assets/fonts/plex-400-ar.woff2") format("woff2");font-weight:400;font-display:swap}
+  @font-face{font-family:"PlexAr";src:url("../../assets/fonts/plex-600-ar.woff2") format("woff2");font-weight:600;font-display:swap}
+  @font-face{font-family:"PlexAr";src:url("../../assets/fonts/plex-700-ar.woff2") format("woff2");font-weight:700;font-display:swap}
+  :root{--bg:#0b0b0f;--panel:#121218;--panel-2:#17171f;--line:#26262f;--line-strong:#3a3a46;--text:#eceaf3;--muted:#9a99a8;--gold:#d8b13a;--gold-soft:#e8cd76;--green:#4fbf8b;--blue:#6f9dff;--red:#e08a8a}
+  *{box-sizing:border-box}
+  .num{direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
+  html,body{margin:0;padding:0}
+  body{background:radial-gradient(1100px 600px at 70% -10%,#1b1a24 0%,transparent 60%),var(--bg);color:var(--text);font-family:"PlexAr",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;min-height:100dvh;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:760px;margin:0 auto;padding:22px 16px 48px}
+  .top{display:flex;align-items:center;gap:12px;margin-bottom:20px}
+  .mark{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(160deg,#2a2410,#171610);border:1px solid #3a3116;color:var(--gold-soft);font-weight:800;font-size:15px}
+  h1{font-size:20px;margin:0}
+  .sub{color:var(--muted);font-size:13px;margin:3px 0 0}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:16px}
+  .panel h2{font-size:14px;margin:0 0 14px;color:var(--muted);font-weight:600}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+  @media (max-width:520px){.stats{grid-template-columns:1fr 1fr}.stats .stat:first-child{grid-column:1 / -1}}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+  .stat b{display:block;font-size:22px;font-weight:800;letter-spacing:-.4px}
+  .stat span{display:block;font-size:12px;color:var(--muted);margin-top:4px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .grid .full{grid-column:1 / -1}
+  @media (max-width:520px){.grid{grid-template-columns:1fr}}
+  label{display:block;font-size:12.5px;color:var(--muted);margin:0 0 6px}
+  input,select{width:100%;background:#0f0f15;border:1px solid var(--line);border-radius:12px;color:var(--text);padding:11px 12px;font-size:15px;font-family:inherit}
+  input:focus,select:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(216,177,58,.12)}
+  .seg{display:flex;gap:8px}
+  .seg button{flex:1;background:#0f0f15;border:1px solid var(--line);color:var(--muted);border-radius:12px;padding:11px 10px;font-family:inherit;font-size:14px;cursor:pointer}
+  .seg button[aria-pressed="true"]{border-color:var(--gold);color:var(--gold-soft);background:#1b1810}
+  button.primary{background:linear-gradient(160deg,var(--gold-soft),var(--gold));color:#191505;border:0;border-radius:14px;padding:13px 18px;font-family:inherit;font-size:15px;font-weight:700;cursor:pointer;width:100%;margin-top:14px}
+  button.primary:active{transform:translateY(1px)}
+  .result{display:none}
+  .result.on{display:block}
+  .big{display:flex;align-items:baseline;gap:8px;justify-content:center;margin:6px 0 2px}
+  .big b{font-size:44px;font-weight:800;letter-spacing:-1px}
+  .big span{color:var(--muted);font-size:14px}
+  .macros{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+  .macro{background:var(--panel-2);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+  .macro b{display:block;font-size:19px;font-weight:800}
+  .macro span{display:block;font-size:12px;color:var(--muted);margin-top:3px}
+  .macro.p b{color:var(--gold-soft)}
+  .macro.c b{color:var(--blue)}
+  .macro.f b{color:var(--green)}
+  .list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+  .row{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .row .meta{font-size:12.5px;color:var(--muted);margin-top:4px}
+  .row b{font-size:16px}
+  .del{background:transparent;border:1px solid var(--line);color:var(--muted);border-radius:10px;padding:7px 10px;font-family:inherit;font-size:12.5px;cursor:pointer}
+  .del:hover{border-color:var(--red);color:var(--red)}
+  .note{color:var(--muted);font-size:12.5px;line-height:1.7;margin:16px 0 0}
+  footer{margin-top:26px;text-align:center;color:var(--muted);font-size:12.5px}
+  footer a{color:var(--gold-soft);text-decoration:none}
+  .empty{color:var(--muted);font-size:13px;text-align:center;padding:14px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="mark">JR</div>
+    <div>
+      <h1>حاسبة السعرات</h1>
+      <p class="sub">احتياجك اليومي من السعرات والماكروز</p>
+    </div>
+  </header>
+
+  <section class="stats" id="stats" aria-live="polite"></section>
+
+  <section class="panel">
+    <h2>بياناتك</h2>
+    <div class="grid">
+      <div class="full">
+        <label>الجنس</label>
+        <div class="seg" id="sexSeg" role="group" aria-label="الجنس">
+          <button type="button" data-sex="m" aria-pressed="true">راجل</button>
+          <button type="button" data-sex="f" aria-pressed="false">ست</button>
+        </div>
+      </div>
+      <div>
+        <label for="age">العمر (سنة)</label>
+        <input id="age" type="number" inputmode="numeric" min="12" max="100" step="1" value="24">
+      </div>
+      <div>
+        <label for="height">الطول (سم)</label>
+        <input id="height" type="number" inputmode="numeric" min="120" max="220" step="1" value="175">
+      </div>
+      <div>
+        <label for="weight">الوزن (كجم)</label>
+        <input id="weight" type="number" inputmode="decimal" min="35" max="250" step="0.5" value="80">
+      </div>
+      <div>
+        <label for="activity">مستوى النشاط</label>
+        <select id="activity">
+          <option value="1.2">قاعد أغلب اليوم</option>
+          <option value="1.375" selected>رياضة خفيفة ١-٣ أيام</option>
+          <option value="1.55">رياضة ٣-٥ أيام</option>
+          <option value="1.725">رياضة ٦-٧ أيام</option>
+          <option value="1.9">شغل بدني أو تمرين يومي</option>
+        </select>
+      </div>
+      <div class="full">
+        <label for="goal">الهدف</label>
+        <select id="goal">
+          <option value="lose">تخسيس</option>
+          <option value="keep" selected>ثبات الوزن</option>
+          <option value="gain">زيادة وزن</option>
+        </select>
+      </div>
+    </div>
+    <button type="button" class="primary" id="calcBtn">احسب واحفظ</button>
+    <p class="note" id="formNote" hidden></p>
+  </section>
+
+  <section class="panel result" id="result" aria-live="polite">
+    <h2>النتيجة</h2>
+    <div class="big"><b class="num" id="kcal">٠</b><span>سعرة في اليوم</span></div>
+    <div class="macros">
+      <div class="macro p"><b class="num" id="prot">٠</b><span>بروتين (جم)</span></div>
+      <div class="macro c"><b class="num" id="carb">٠</b><span>كارب (جم)</span></div>
+      <div class="macro f"><b class="num" id="fat">٠</b><span>دهون (جم)</span></div>
+    </div>
+    <p class="note" id="detail"></p>
+  </section>
+
+  <section class="panel">
+    <h2>السجل</h2>
+    <ul class="list" id="list"></ul>
+  </section>
+
+  <p class="note">
+    الأرقام تقديرية ومحسوبة بمعادلة Mifflin-St Jeor، ومش بديل عن استشارة دكتور تغذية.
+    كل حاجة بتتحفظ على جهازك في المتصفح، مفيش سيرفر ومفيش حساب.
+  </p>
+
+  <footer>من <a href="https://jasser7.github.io/portfolio/">بورتفوليو جاسر رمضان</a></footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var KEY = "jr-calories-v1";
+  var $ = function(id){ return document.getElementById(id); };
+  var AR = "٠١٢٣٤٥٦٧٨٩";
+
+  function ar(n){ return String(n).replace(/[0-9]/g, function(d){ return AR[d]; }); }
+  function pad(n){ return (n < 10 ? "0" : "") + n; }
+  function stamp(d){ return ar(d.getFullYear()) + "/" + ar(pad(d.getMonth()+1)) + "/" + ar(pad(d.getDate())) + " - " + ar(pad(d.getHours())) + ":" + ar(pad(d.getMinutes())); }
+
+  function load(){
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (!raw) return {entries: [], form: null};
+      var s = JSON.parse(raw);
+      if (!s || typeof s !== "object") return {entries: [], form: null};
+      if (!Array.isArray(s.entries)) s.entries = [];
+      return s;
+    } catch (e) { return {entries: [], form: null}; }
+  }
+  function save(state){
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+  }
+
+  var state = load();
+  var sex = "m";
+
+  function num(id, fallback){
+    var v = parseFloat($(id).value);
+    return isFinite(v) ? v : fallback;
+  }
+
+  function applyForm(f){
+    if (!f) return;
+    if (f.sex === "f" || f.sex === "m") setSex(f.sex);
+    if (isFinite(f.age)) $("age").value = f.age;
+    if (isFinite(f.height)) $("height").value = f.height;
+    if (isFinite(f.weight)) $("weight").value = f.weight;
+    if (f.activity) $("activity").value = f.activity;
+    if (f.goal) $("goal").value = f.goal;
+  }
+
+  function setSex(s){
+    sex = s;
+    var btns = $("sexSeg").querySelectorAll("button");
+    for (var i = 0; i < btns.length; i++){
+      btns[i].setAttribute("aria-pressed", btns[i].getAttribute("data-sex") === s ? "true" : "false");
+    }
+  }
+
+  function currentForm(){
+    return {
+      sex: sex,
+      age: num("age", 24),
+      height: num("height", 175),
+      weight: num("weight", 80),
+      activity: $("activity").value,
+      goal: $("goal").value
+    };
+  }
+
+  function compute(f){
+    var bmr = 10 * f.weight + 6.25 * f.height - 5 * f.age + (f.sex === "m" ? 5 : -161);
+    var tdee = bmr * parseFloat(f.activity);
+    var delta = f.goal === "lose" ? -500 : (f.goal === "gain" ? 300 : 0);
+    var target = Math.max(1200, Math.round((tdee + delta) / 10) * 10);
+    var protein = Math.round(1.8 * f.weight);
+    var fat = Math.round((target * 0.27) / 9);
+    var carb = Math.round(Math.max(0, target - protein * 4 - fat * 9) / 4);
+    return {bmr: Math.round(bmr), tdee: Math.round(tdee), target: target, protein: protein, carb: carb, fat: fat};
+  }
+
+  function renderStats(){
+    var last = state.entries[0];
+    $("stats").innerHTML =
+      '<div class="stat"><b class="num">' + (last ? ar(last.r.target) : "—") + '</b><span>آخر هدف سعرات</span></div>' +
+      '<div class="stat"><b class="num">' + ar(state.entries.length) + '</b><span>عدد الحسابات</span></div>' +
+      '<div class="stat"><b class="num">' + ar(num("weight", 80)) + '</b><span>الوزن الحالي (كجم)</span></div>';
+  }
+
+  function renderResult(r, f){
+    $("kcal").textContent = ar(r.target);
+    $("prot").textContent = ar(r.protein);
+    $("carb").textContent = ar(r.carb);
+    $("fat").textContent = ar(r.fat);
+    var goalAr = f.goal === "lose" ? "تخسيس" : (f.goal === "gain" ? "زيادة وزن" : "ثبات");
+    $("detail").textContent = "معدل الحرق الأساسي " + ar(r.bmr) + " سعرة، واحتياجك مع نشاطك " + ar(r.tdee) +
+      " سعرة. الهدف " + goalAr + " بيبني على " + ar(r.target) + " سعرة في اليوم.";
+    $("result").classList.add("on");
+  }
+
+  function renderList(){
+    var list = $("list");
+    if (!state.entries.length){
+      list.innerHTML = '<li class="empty">مفيش حسابات محفوظة لسه. املأ بياناتك واضغط «احسب واحفظ».</li>';
+      return;
+    }
+    list.innerHTML = state.entries.map(function(e){
+      return '<li class="row"><div><b class="num">' + ar(e.r.target) + ' سعرة</b>' +
+        '<div class="meta">' + stamp(new Date(e.at)) + ' · ' + ar(e.f.weight) + ' كجم · ' +
+        (e.f.goal === "lose" ? "تخسيس" : (e.f.goal === "gain" ? "زيادة" : "ثبات")) + '</div></div>' +
+        '<button type="button" class="del" data-id="' + e.id + '">امسح</button></li>';
+    }).join("");
+  }
+
+  function renderAll(){
+    renderStats();
+    renderList();
+    if (state.entries.length){
+      var e = state.entries[0];
+      renderResult(e.r, e.f);
+    }
+  }
+
+  $("sexSeg").addEventListener("click", function(ev){
+    var b = ev.target.closest("button[data-sex]");
+    if (!b) return;
+    setSex(b.getAttribute("data-sex"));
+    renderStats();
+  });
+
+  $("calcBtn").addEventListener("click", function(){
+    var f = currentForm();
+    var note = $("formNote");
+    if (!(f.age >= 12 && f.age <= 100) || !(f.height >= 120 && f.height <= 220) || !(f.weight >= 35 && f.weight <= 250)){
+      note.hidden = false;
+      note.textContent = "راجع الأرقام: العمر ١٢-١٠٠، الطول ١٢٠-٢٢٠ سم، الوزن ٣٥-٢٥٠ كجم.";
+      return;
+    }
+    note.hidden = true;
+    var r = compute(f);
+    state.entries.unshift({id: String(Date.now()), at: new Date().toISOString(), f: f, r: r});
+    if (state.entries.length > 20) state.entries.length = 20;
+    state.form = f;
+    save(state);
+    renderAll();
+  });
+
+  $("list").addEventListener("click", function(ev){
+    var b = ev.target.closest("button.del");
+    if (!b) return;
+    var id = b.getAttribute("data-id");
+    state.entries = state.entries.filter(function(e){ return e.id !== id; });
+    save(state);
+    renderAll();
+  });
+
+  ["weight"].forEach(function(id){
+    $(id).addEventListener("input", function(){ renderStats(); });
+  });
+
+  applyForm(state.form);
+  renderAll();
+
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('../offline-worker.js').catch(function(){});
+})();
+</script>
+</body>
+</html>
