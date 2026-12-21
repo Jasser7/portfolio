@@ -24,7 +24,7 @@ When a published app gets a card, these move together in `index.html` and `en/in
 
 - As of 21 December the site stops growing by small apps: the portfolio already carries 21, and the next effort goes into «محفوظ» and into making existing apps deeper rather than adding more counters and trackers.
 - حاسبة السعرات (#20) and متابع مياه (#21) were the last small apps added.
-- الروشتة (roshtha-ai) is off the site until it opens on his phone; the card, the marquee entries and the screenshots are kept so it can go back quickly. Do not show it as available before that.
+- الروشتة (roshtha-ai) went back on the site on 21 December as #22, after it was verified opening on his phone and in a fresh Android Chrome profile. Its card, marquee entry and screenshots come from that verified build.
 
 ## Open items
 
