@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>جدول مذاكرة — وزّع وقتك على موادك</title>
+<meta property="og:type" content="website">
+<meta property="og:title" content="جدول مذاكرة — وزّع وقتك على موادك">
+<meta property="og:description" content="اعمل جدول مذاكرة أسبوعي على قد وقتك: اكتب موادك وأولوية كل مادة والوقت المتاح كل يوم، والتطبيق يوزّع الساعات عليك. شغال بدون إنترنت.">
+<meta property="og:image" content="https://jasser7.github.io/portfolio/assets/shots/shot-study-planner-d.webp">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:url" content="https://jasser7.github.io/portfolio/apps/study-planner/">
 <meta name="description" content="اعمل جدول مذاكرة أسبوعي على قد وقتك: اكتب موادك وأولوية كل مادة والوقت المتاح كل يوم، والتطبيق يوزّع الساعات عليك. شغال بدون إنترنت.">
 <meta name="theme-color" content="#0b0b0d">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0b0d'/%3E%3Ctext x='32' y='42' font-family='system-ui' font-size='26' font-weight='700' fill='%23c9a227' text-anchor='middle'%3E%D8%AC%3C/text%3E%3C/svg%3E">
@@ -386,6 +392,9 @@
   renderDays();
   renderSubjects();
 })();
+</script>
+<script>
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('../offline-worker.js').catch(() => {});
 </script>
 </body>
 </html>
