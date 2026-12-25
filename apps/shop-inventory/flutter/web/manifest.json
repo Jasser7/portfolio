@@ -1,0 +1,12 @@
+{
+  "name": "مخزون محلي",
+  "short_name": "مخزون محلي",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#0e1116",
+  "theme_color": "#fbbf24",
+  "description": "مخزون محلي — تطبيق Flutter عربي",
+  "orientation": "portrait-primary",
+  "prefer_related_applications": false,
+  "icons": []
+}

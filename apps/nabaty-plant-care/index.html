@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>نباتي — ديمو ويب</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,'Segoe UI',Tahoma,Arial,sans-serif;background:#0f1115;color:#f2f4f8}
+.wrap{max-width:720px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:28px;margin:8px 0 4px}.sub{color:#9aa3b2;margin:0 0 18px}
+.card{background:#171b23;border:1px solid #262c38;border-radius:16px;padding:16px;margin-bottom:12px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.stat b{font-size:22px;display:block}.stat span{color:#9aa3b2;font-size:13px}
+input,select{background:#0f1115;border:1px solid #2c3342;color:#f2f4f8;border-radius:10px;padding:10px;width:100%}
+label{font-size:13px;color:#9aa3b2;display:block;margin:10px 0 4px}
+button{background:#2E7D32;color:#fff;border:0;border-radius:10px;padding:10px 16px;cursor:pointer;font-weight:bold}
+button.ghost{background:transparent;border:1px solid #2c3342;color:#f2f4f8;padding:6px 12px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.badge{background:#2E7D32;color:#fff;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:bold;white-space:nowrap}
+.badge.warn{background:#c62828}.muted{color:#9aa3b2;font-size:13px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.note{border:1px dashed #2c3342;border-radius:12px;padding:10px 14px;color:#9aa3b2;font-size:13px;margin-bottom:16px}
+a{color:#2E7D32}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>نباتي</h1>
+<p class="sub">جداول ري وتسميد محسوبة تلقائيًا، وقائمة عناية اليوم، وسجل عناية كامل.</p>
+<div class="note">ديمو ويب تفاعلي للوظيفة الأساسية من تطبيق Flutter «نباتي». البيانات بتتحفظ في متصفحك (localStorage) ومش بتتبعت لأي مكان. البيانات اللي بتبدأ بيها بيانات مثال موسومة، امسحها وابدأ ببياناتك.</div>
+<div id="app"></div>
+</div>
+<script>
+
+const KEY='nabaty-plant-care-demo-v1';
+function daysAgo(d){const t=new Date();t.setDate(t.getDate()-d);return t.toISOString().slice(0,10)}
+let data=JSON.parse(localStorage.getItem(KEY)||'null');
+if(!data){data={plants:[
+ {id:'s1',name:'مونستيرا (مثال)',species:'Monstera',location:'الصالة',waterEvery:7,fertEvery:30,lastWater:daysAgo(7),lastFert:daysAgo(10),sample:true},
+ {id:'s2',name:'نعناع (مثال)',species:'نعناع بلدي',location:'البلكونة',waterEvery:2,fertEvery:30,lastWater:daysAgo(1),lastFert:daysAgo(20),sample:true},
+ {id:'s3',name:'ريحان (مثال)',species:'ريحان',location:'المطبخ',waterEvery:3,fertEvery:21,lastWater:daysAgo(1),lastFert:daysAgo(25),sample:true},
+ {id:'s4',name:'بوتس (مثال)',species:'Pothos',location:'المكتب',waterEvery:10,fertEvery:45,lastWater:daysAgo(4),lastFert:daysAgo(15),sample:true}],
+ log:[]};save()}
+function save(){localStorage.setItem(KEY,JSON.stringify(data))}
+function dueIn(last,every){const d=new Date(last);d.setDate(d.getDate()+every);
+ return Math.round((d-new Date(new Date().toDateString()))/864e5)}
+const label=d=>d<0?'متأخر '+(-d)+' يوم':d===0?'النهاردة':'بعد '+d+' يوم';
+function render(){
+ const today=data.plants.filter(p=>dueIn(p.lastWater,p.waterEvery)<=0||dueIn(p.lastFert,p.fertEvery)<=0);
+ const q=(document.getElementById('q')?.value||'').trim();
+ const visible=data.plants.filter(p=>!q||p.name.includes(q)||p.species.includes(q)||p.location.includes(q));
+ document.getElementById('app').innerHTML=`
+ <div class="stats">
+  <div class="card stat"><b>${data.plants.length}</b><span>نباتاتي</span></div>
+  <div class="card stat"><b>${today.length}</b><span>محتاجة عناية النهاردة</span></div>
+  <div class="card stat"><b>${data.log.length}</b><span>مرات عناية مسجلة</span></div>
+ </div>
+ ${today.length?`<div class="card" style="border-color:#2E7D32">🌿 عناية النهاردة: ${today.map(p=>p.name).join('، ')}</div>`
+  :'<div class="card">كله تمام النهاردة، مفيش عناية مطلوبة 🌿</div>'}
+ <div class="card"><input id="q" placeholder="ابحث بالاسم أو النوع أو المكان…" value="${q.replace(/"/g,'&quot;')}" oninput="render()"></div>
+ ${visible.map(p=>{const w=dueIn(p.lastWater,p.waterEvery),f=dueIn(p.lastFert,p.fertEvery);
+  return `<div class="card"><div class="row"><div>
+   <b>${p.name}</b> ${p.sample?'<span class="badge">بيانات مثال</span>':''}
+   <div class="muted">${p.species} • ${p.location}<br>
+   💧 الري الجاي: ${label(w)} (كل ${p.waterEvery} يوم) •
+   🌱 التسميد الجاي: ${label(f)} (كل ${p.fertEvery} يوم)</div></div>
+   <div>${w<=0?'<span class="badge warn">ري اليوم</span>':''}${f<=0?' <span class="badge warn">تسميد</span>':''}</div></div>
+   <p style="margin:10px 0 0"><button class="ghost" onclick="care('${p.id}','ري')">سقيتها 💧</button>
+   <button class="ghost" onclick="care('${p.id}','تسميد')">سمّدتها 🌱</button>
+   <button class="ghost" onclick="del('${p.id}')">حذف</button></p></div>`}).join('')
+  ||'<div class="card muted">مفيش نباتات مطابقة.</div>'}
+ <div class="card"><h3 style="margin-top:0">نبات جديد</h3>
+  <label>الاسم</label><input id="f-name">
+  <div class="grid2"><div><label>النوع</label><input id="f-species"></div>
+  <div><label>المكان</label><input id="f-loc" value="الصالة"></div></div>
+  <div class="grid2"><div><label>ري كل (يوم)</label><input id="f-water" type="number" min="1" value="7"></div>
+  <div><label>تسميد كل (يوم)</label><input id="f-fert" type="number" min="1" value="30"></div></div>
+  <p><button onclick="add()">إضافة</button></p></div>
+ <h3>سجل العناية</h3>
+ ${data.log.length?data.log.slice(0,10).map(l=>`<div class="card"><div class="row">
+   <span>${l.type==='ري'?'💧':'🌱'} ${l.type} — ${l.plant}</span>
+   <span class="muted">${l.date}</span></div></div>`).join('')
+  :'<div class="card muted">لسه مفيش عناية مسجلة.</div>'}`;
+ const qEl=document.getElementById('q'); if(q&&document.activeElement!==qEl){qEl.focus();qEl.setSelectionRange(q.length,q.length)}
+}
+function care(id,type){const p=data.plants.find(x=>x.id===id);
+ if(type==='ري')p.lastWater=daysAgo(0);else p.lastFert=daysAgo(0);
+ data.log.unshift({plant:p.name,type,date:daysAgo(0)});save();render()}
+function add(){const name=document.getElementById('f-name').value.trim();
+ const waterEvery=parseInt(document.getElementById('f-water').value);
+ const fertEvery=parseInt(document.getElementById('f-fert').value);
+ if(!name||!(waterEvery>0)||!(fertEvery>0)){alert('اكتب الاسم وفترات ري وتسميد صحيحة');return}
+ data.plants.unshift({id:Date.now()+'',name,
+  species:document.getElementById('f-species').value.trim()||'—',
+  location:document.getElementById('f-loc').value.trim()||'—',
+  waterEvery,fertEvery,lastWater:daysAgo(0),lastFert:daysAgo(0)});save();render()}
+function del(id){if(confirm('حذف النبات ده؟')){data.plants=data.plants.filter(p=>p.id!==id);save();render()}}
+render();
+
+</script>
+</body>
+</html>

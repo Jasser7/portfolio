@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="640" viewBox="0 0 400 640" font-family="Segoe UI, Tahoma, Arial, sans-serif">
+  <rect width="400" height="640" fill="#0f1115"/>
+  <rect x="50" y="30" width="300" height="540" rx="36" fill="#14171e" stroke="#2a2f3a" stroke-width="2"/>
+  <rect x="165" y="44" width="70" height="8" rx="4" fill="#2a2f3a"/>
+  <text x="322" y="105" fill="#f2f4f8" font-size="26" font-weight="bold" text-anchor="end">صيانة بيتي</text>
+  <text x="322" y="132" fill="#9aa3b2" font-size="13" text-anchor="end">مهام متكررة بموعد قادم وأولوية وتكلفة تقديرية</text>
+  <rect x="70" y="148" width="260" height="44" rx="22" fill="#1b1f27" stroke="#2a2f3a"/>
+  <text x="306" y="176" fill="#9aa3b2" font-size="13" text-anchor="end">ابحث…</text>
+    <rect x="70" y="210" width="260" height="64" rx="14" fill="#1b1f27" stroke="#2a2f3a"/>
+    <circle cx="298" cy="242" r="16" fill="#E65100" opacity="0.25"/>
+    <circle cx="298" cy="242" r="7" fill="#E65100"/>
+    <text x="272" y="238" fill="#f2f4f8" font-size="16" font-weight="bold" text-anchor="end">تنضيف فلتر التكييف (مثال)</text>
+    <text x="272" y="260" fill="#9aa3b2" font-size="12" text-anchor="end">تكييف • كل شهر • متأخرة 8 يوم</text>
+    <rect x="84" y="228" width="62" height="26" rx="13" fill="#E65100"/>
+    <text x="115" y="246" fill="#ffffff" font-size="12" font-weight="bold" text-anchor="middle">متأخرة</text>
+    <rect x="70" y="288" width="260" height="64" rx="14" fill="#1b1f27" stroke="#2a2f3a"/>
+    <circle cx="298" cy="320" r="16" fill="#E65100" opacity="0.25"/>
+    <circle cx="298" cy="320" r="7" fill="#E65100"/>
+    <text x="272" y="316" fill="#f2f4f8" font-size="16" font-weight="bold" text-anchor="end">تغيير فلتر المياه (مثال)</text>
+    <text x="272" y="338" fill="#9aa3b2" font-size="12" text-anchor="end">مطبخ • كل ٣ شهور • بعد 5 يوم</text>
+    <rect x="84" y="306" width="62" height="26" rx="13" fill="#E65100"/>
+    <text x="115" y="324" fill="#ffffff" font-size="12" font-weight="bold" text-anchor="middle">قربت</text>
+    <rect x="70" y="366" width="260" height="64" rx="14" fill="#1b1f27" stroke="#2a2f3a"/>
+    <circle cx="298" cy="398" r="16" fill="#E65100" opacity="0.25"/>
+    <circle cx="298" cy="398" r="7" fill="#E65100"/>
+    <text x="272" y="394" fill="#f2f4f8" font-size="16" font-weight="bold" text-anchor="end">مراجعة سخان المياه (مثال)</text>
+    <text x="272" y="416" fill="#9aa3b2" font-size="12" text-anchor="end">حمام • كل ٦ شهور • أولوية عالية</text>
+    <rect x="84" y="384" width="62" height="26" rx="13" fill="#E65100"/>
+    <text x="115" y="402" fill="#ffffff" font-size="12" font-weight="bold" text-anchor="middle">قادمة</text>
+    <rect x="70" y="444" width="260" height="64" rx="14" fill="#1b1f27" stroke="#2a2f3a"/>
+    <circle cx="298" cy="476" r="16" fill="#E65100" opacity="0.25"/>
+    <circle cx="298" cy="476" r="7" fill="#E65100"/>
+    <text x="272" y="472" fill="#f2f4f8" font-size="16" font-weight="bold" text-anchor="end">تشحيم مفصلات الأبواب (مثال)</text>
+    <text x="272" y="494" fill="#9aa3b2" font-size="12" text-anchor="end">عام • كل سنة • أولوية منخفضة</text>
+    <rect x="84" y="462" width="62" height="26" rx="13" fill="#E65100"/>
+    <text x="115" y="480" fill="#ffffff" font-size="12" font-weight="bold" text-anchor="middle">قادمة</text>
+  <circle cx="200" cy="528" r="24" fill="#E65100"/>
+  <text x="200" y="538" fill="#ffffff" font-size="26" font-weight="bold" text-anchor="middle">+</text>
+  <text x="200" y="605" fill="#9aa3b2" font-size="13" text-anchor="middle">معاينة تصميم توضيحية — ليست لقطة شاشة فعلية</text>
+</svg>

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مخزون محلي — ديمو</title>
+<style>:root{--accent:#fbbf24}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;background:#0e1116;color:#f2f5f9}
+header{padding:20px;max-width:980px;margin:auto}h1{margin:0 0 4px;font-size:30px}.sub{color:#9aa7b8;margin:0}
+main{max-width:980px;margin:auto;padding:0 20px 40px}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:16px 0}
+.stat,.card{background:#171c24;border:1px solid #2a323f;border-radius:16px;padding:16px}.stat b{font-size:24px;display:block}.stat span{color:#9aa7b8;font-size:14px}
+form.card{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px}
+input,select,button{padding:11px;border-radius:12px;border:1px solid #2a323f;background:#11161f;color:#f2f5f9;font:inherit}
+button{cursor:pointer;background:var(--accent);color:#0e1116;font-weight:700;border:none}
+button.ghost{background:#232b38;color:#f2f5f9;font-weight:400;padding:7px 12px;font-size:14px}
+.item{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
+.item h3{margin:0 0 4px;font-size:18px}.meta{color:#9aa7b8;font-size:14px}.chip{background:#232b38;border-radius:999px;padding:3px 12px;font-size:13px;color:var(--accent)}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.toolbar{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap}.toolbar input{flex:1;min-width:180px}
+.note{background:#1d1710;border:1px solid #4a3a1a;color:#e8c98a;border-radius:12px;padding:12px 16px;margin:14px 0;font-size:14px}
+.empty{color:#9aa7b8;text-align:center;padding:36px}.err{color:#ff8a80;min-height:20px;margin:0 0 10px}
+</style>
+</head>
+<body>
+<header><h1>مخزون محلي</h1><p class="sub">منتجات وحركات دخول وخروج وتنبيه نقص — ديمو ويب، البيانات بتتحفظ في متصفحك (localStorage) وبيانات المثال موسومة.</p></header>
+<main>
+
+<div class="stats" id="stats"></div>
+<p class="err" id="err"></p>
+<form class="card" id="form">
+  <input id="name" placeholder="اسم المنتج" required>
+  <input id="sku" placeholder="SKU" required>
+  <input id="buy" type="number" min="0" step="any" placeholder="سعر الشراء" required>
+  <input id="sell" type="number" min="0" step="any" placeholder="سعر البيع" required>
+  <input id="qty" type="number" min="0" value="0" placeholder="الكمية">
+  <input id="threshold" type="number" min="0" value="5" placeholder="حد التنبيه">
+  <button>إضافة منتج</button>
+</form>
+<div class="toolbar"><input id="q" placeholder="بحث بالاسم أو SKU"><label><input type="checkbox" id="low"> الناقص بس</label></div>
+<div id="list"></div>
+
+</main>
+<script>
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money=v=>Number(v||0).toLocaleString("en-US");
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const todayStr=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+function load(key,seed){try{const raw=localStorage.getItem(key);if(raw)return JSON.parse(raw)}catch(e){}return seed}
+function save(key,data){localStorage.setItem(key,JSON.stringify(data))}
+
+const KEY="shop-demo-v1";
+let data=load(KEY,null);
+if(!data){data=[
+ {id:uid(),name:"سكر أبيض 1 كجم (مثال)",sku:"GR-001",buy:32,sell:40,qty:48,threshold:10},
+ {id:uid(),name:"زيت عباد الشمس 1 لتر (مثال)",sku:"GR-002",buy:85,sell:105,qty:6,threshold:8},
+ {id:uid(),name:"شامبو 400 مل (مثال)",sku:"PC-020",buy:95,sell:130,qty:0,threshold:5}];save(KEY,data)}
+function render(){
+ const q=$("#q").value.trim().toLowerCase(),onlyLow=$("#low").checked;
+ const value=data.reduce((s,p)=>s+p.buy*p.qty,0),profit=data.reduce((s,p)=>s+(p.sell-p.buy)*p.qty,0);
+ const low=data.filter(p=>p.qty<=p.threshold);
+ $("#stats").innerHTML=[["قيمة المخزون (شراء)",money(value)+" ج"],["ربح متوقع",money(profit)+" ج"],["منتجات ناقصة",low.length]].map(x=>`<div class="stat"><b>${x[1]}</b><span>${x[0]}</span></div>`).join("");
+ const list=data.filter(p=>(!q||p.name.toLowerCase().includes(q)||p.sku.toLowerCase().includes(q))&&(!onlyLow||p.qty<=p.threshold));
+ $("#list").innerHTML=list.length?list.map(p=>`<div class="card item"><div><h3>${esc(p.name)} ${p.qty<=p.threshold?'<span class="chip">ناقص</span>':""}</h3><div class="meta">SKU: ${esc(p.sku)} · شراء ${money(p.buy)} ج · بيع ${money(p.sell)} ج · المتاح ${p.qty}</div></div><div class="actions"><button class="ghost" data-in="${p.id}">+ دخول</button><button class="ghost" data-out="${p.id}">− خروج/بيع</button><button class="ghost" data-del="${p.id}">حذف</button></div></div>`).join(""):'<div class="empty">مفيش منتجات مطابقة</div>';
+ const move=(id,dir)=>{const p=data.find(x=>x.id===id);const n=parseInt(prompt(dir>0?"كمية الدخول:":"كمية الخروج:","1"));if(!n||n<=0)return;
+   if(dir<0&&n>p.qty){$("#err").textContent="الخروج أكبر من المتاح ("+p.qty+") — المخزون ما ينفعش يبقى سالب";return}
+   $("#err").textContent="";p.qty+=dir*n;save(KEY,data);render()};
+ document.querySelectorAll("[data-in]").forEach(b=>b.onclick=()=>move(b.dataset.in,1));
+ document.querySelectorAll("[data-out]").forEach(b=>b.onclick=()=>move(b.dataset.out,-1));
+ document.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{data=data.filter(x=>x.id!==b.dataset.del);save(KEY,data);render()});
+}
+$("#form").onsubmit=e=>{e.preventDefault();const sku=$("#sku").value.trim();
+ if(data.some(p=>p.sku.toLowerCase()===sku.toLowerCase())){$("#err").textContent="الـ SKU ده مستخدم قبل كده";return}
+ $("#err").textContent="";
+ data.push({id:uid(),name:$("#name").value.trim(),sku,buy:+$("#buy").value,sell:+$("#sell").value,qty:+$("#qty").value||0,threshold:+$("#threshold").value||0});
+ save(KEY,data);e.target.reset();$("#qty").value=0;$("#threshold").value=5;render()};
+$("#q").oninput=render;$("#low").onchange=render;render();
+
+</script>
+</body>
+</html>

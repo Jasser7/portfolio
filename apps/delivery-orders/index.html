@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>طلبات توصيل — ديمو</title>
+<style>:root{--accent:#fb923c}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;background:#0e1116;color:#f2f5f9}
+header{padding:20px;max-width:980px;margin:auto}h1{margin:0 0 4px;font-size:30px}.sub{color:#9aa7b8;margin:0}
+main{max-width:980px;margin:auto;padding:0 20px 40px}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:16px 0}
+.stat,.card{background:#171c24;border:1px solid #2a323f;border-radius:16px;padding:16px}.stat b{font-size:24px;display:block}.stat span{color:#9aa7b8;font-size:14px}
+form.card{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px}
+input,select,button{padding:11px;border-radius:12px;border:1px solid #2a323f;background:#11161f;color:#f2f5f9;font:inherit}
+button{cursor:pointer;background:var(--accent);color:#0e1116;font-weight:700;border:none}
+button.ghost{background:#232b38;color:#f2f5f9;font-weight:400;padding:7px 12px;font-size:14px}
+.item{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
+.item h3{margin:0 0 4px;font-size:18px}.meta{color:#9aa7b8;font-size:14px}.chip{background:#232b38;border-radius:999px;padding:3px 12px;font-size:13px;color:var(--accent)}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.toolbar{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap}.toolbar input{flex:1;min-width:180px}
+.note{background:#1d1710;border:1px solid #4a3a1a;color:#e8c98a;border-radius:12px;padding:12px 16px;margin:14px 0;font-size:14px}
+.empty{color:#9aa7b8;text-align:center;padding:36px}.err{color:#ff8a80;min-height:20px;margin:0 0 10px}
+</style>
+</head>
+<body>
+<header><h1>طلبات توصيل</h1><p class="sub">طلبات وحالات ومناديب وملخص يوم — ديمو ويب، البيانات بتتحفظ في متصفحك (localStorage) وبيانات المثال موسومة.</p></header>
+<main>
+
+<div class="stats" id="stats"></div>
+<form class="card" id="form">
+  <input id="customer" placeholder="اسم العميل" required>
+  <input id="address" placeholder="العنوان" required>
+  <input id="zone" placeholder="المنطقة" required>
+  <input id="items" placeholder="محتوى الطلب">
+  <input id="value" type="number" min="0" step="any" placeholder="قيمة الطلب" required>
+  <input id="fee" type="number" min="0" step="any" value="35" placeholder="رسوم التوصيل">
+  <input id="courier" placeholder="المندوب (اختياري)">
+  <button>طلب جديد</button>
+</form>
+<div class="toolbar"><input id="q" placeholder="بحث بالعميل أو المنطقة أو المندوب">
+<select id="status"><option value="">كل الحالات</option><option>جديد</option><option>بيتجهز</option><option>في الطريق</option><option>اتسلّم</option><option>ملغي</option></select></div>
+<div id="list"></div>
+
+</main>
+<script>
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money=v=>Number(v||0).toLocaleString("en-US");
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const todayStr=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+function load(key,seed){try{const raw=localStorage.getItem(key);if(raw)return JSON.parse(raw)}catch(e){}return seed}
+function save(key,data){localStorage.setItem(key,JSON.stringify(data))}
+
+const KEY="delivery-demo-v1";
+let data=load(KEY,null);
+if(!data){const t=todayStr();data=[
+ {id:uid(),customer:"أحمد محمود (مثال)",address:"شارع التحرير (مثال)",zone:"وسط البلد",items:"2 بيتزا (مثال)",value:420,fee:35,courier:"كريم (مثال)",status:"اتسلّم",date:t},
+ {id:uid(),customer:"نورهان علي (مثال)",address:"شارع التسعين (مثال)",zone:"التجمع",items:"وجبة عائلية (مثال)",value:650,fee:50,courier:"كريم (مثال)",status:"في الطريق",date:t},
+ {id:uid(),customer:"عمر فاروق (مثال)",address:"شارع مصدق (مثال)",zone:"الدقي",items:"3 سندويتش (مثال)",value:240,fee:30,courier:"",status:"جديد",date:t}];save(KEY,data)}
+const NEXT={"جديد":"بيتجهز","بيتجهز":"في الطريق","في الطريق":"اتسلّم"};
+function render(){
+ const t=todayStr(),today=data.filter(o=>o.date===t);
+ const delivered=today.filter(o=>o.status==="اتسلّم");
+ const rev=delivered.reduce((s,o)=>s+o.value,0),fees=delivered.reduce((s,o)=>s+o.fee,0);
+ const active=today.filter(o=>o.status!=="اتسلّم"&&o.status!=="ملغي").length;
+ $("#stats").innerHTML=[["طلبات شغالة النهاردة",active],["إيراد الطلبات",money(rev)+" ج"],["رسوم التوصيل",money(fees)+" ج"]].map(x=>`<div class="stat"><b>${x[1]}</b><span>${x[0]}</span></div>`).join("");
+ const q=$("#q").value.trim(),st=$("#status").value;
+ const list=data.filter(o=>(!st||o.status===st)&&(!q||o.customer.includes(q)||o.zone.includes(q)||o.courier.includes(q)));
+ $("#list").innerHTML=list.length?list.map(o=>`<div class="card item"><div><h3>${esc(o.customer)}</h3><div class="meta">${esc(o.zone)} · ${esc(o.address)} · ${esc(o.items)}${o.courier?" · المندوب: "+esc(o.courier):""}</div><div class="meta">الإجمالي ${money(o.value+o.fee)} ج (طلب ${money(o.value)} + توصيل ${money(o.fee)})</div></div><div class="actions"><span class="chip">${esc(o.status)}</span>${NEXT[o.status]?`<button class="ghost" data-next="${o.id}">نقل لـ: ${NEXT[o.status]}</button>`:""}${o.status!=="اتسلّم"&&o.status!=="ملغي"?`<button class="ghost" data-cancel="${o.id}">إلغاء</button>`:""}</div></div>`).join(""):'<div class="empty">مفيش طلبات مطابقة</div>';
+ document.querySelectorAll("[data-next]").forEach(b=>b.onclick=()=>{const o=data.find(x=>x.id===b.dataset.next);o.status=NEXT[o.status];save(KEY,data);render()});
+ document.querySelectorAll("[data-cancel]").forEach(b=>b.onclick=()=>{const o=data.find(x=>x.id===b.dataset.cancel);o.status="ملغي";save(KEY,data);render()});
+}
+$("#form").onsubmit=e=>{e.preventDefault();
+ data.unshift({id:uid(),customer:$("#customer").value.trim(),address:$("#address").value.trim(),zone:$("#zone").value.trim(),items:$("#items").value.trim(),value:+$("#value").value,fee:+$("#fee").value||0,courier:$("#courier").value.trim(),status:"جديد",date:todayStr()});
+ save(KEY,data);e.target.reset();$("#fee").value=35;render()};
+$("#q").oninput=render;$("#status").onchange=render;render();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="520" viewBox="0 0 800 520" font-family="Segoe UI, Tahoma, Arial, sans-serif">
+<rect width="800" height="520" fill="#0d0f12"/>
+<circle cx="120" cy="80" r="90" fill="#f2b544" opacity="0.14"/>
+<circle cx="700" cy="450" r="110" fill="#f2b544" opacity="0.10"/>
+<text x="740" y="92" font-size="42" font-weight="bold" fill="#f5f2ea" text-anchor="end">تقسيم فاتورة</text>
+<text x="740" y="128" font-size="17" fill="#b9b3a6" text-anchor="end">تطبيق Flutter عربي RTL</text>
+<rect x="600" y="150" width="140" height="30" rx="15" fill="#f2b544"/><text x="670" y="171" font-size="14" font-weight="bold" fill="#0d0f12" text-anchor="middle">preview • معاينة</text>
+<rect x="265" y="70" width="270" height="420" rx="34" fill="#101318" stroke="#2a3038" stroke-width="2"/>
+<rect x="360" y="86" width="80" height="8" rx="4" fill="#2a3038"/>
+<text x="400" y="150" font-size="24" font-weight="bold" fill="#f5f2ea" text-anchor="middle">تقسيم فاتورة</text>
+<rect x="360" y="166" width="80" height="5" rx="2.5" fill="#f2b544"/>
+<text x="400" y="205" font-size="14" fill="#b9b3a6" text-anchor="middle">واجهة داكنة بسيطة وسريعة</text>
+<rect x="285" y="224" width="230" height="44" rx="12" fill="#15181d" stroke="#262b33"/><circle cx="492" cy="246" r="7" fill="#f2b544"/><text x="475" y="252" font-size="16" fill="#f5f2ea" text-anchor="end">الفاتورة 450 جنيه</text>
+<rect x="285" y="282" width="230" height="44" rx="12" fill="#15181d" stroke="#262b33"/><circle cx="492" cy="304" r="7" fill="#f2b544"/><text x="475" y="310" font-size="16" fill="#f5f2ea" text-anchor="end">البقشيش 10٪</text>
+<rect x="285" y="340" width="230" height="44" rx="12" fill="#15181d" stroke="#262b33"/><circle cx="492" cy="362" r="7" fill="#f2b544"/><text x="475" y="368" font-size="16" fill="#f5f2ea" text-anchor="end">3 أفراد</text>
+<rect x="285" y="398" width="230" height="44" rx="12" fill="#15181d" stroke="#262b33"/><circle cx="492" cy="420" r="7" fill="#f2b544"/><text x="475" y="426" font-size="16" fill="#f5f2ea" text-anchor="end">كل فرد: 165 جنيه</text>
+
+<rect x="300" y="440" width="200" height="34" rx="17" fill="#f2b544"/><text x="400" y="462" font-size="15" font-weight="bold" fill="#0d0f12" text-anchor="middle">ابدأ الآن</text>
+<text x="60" y="480" font-size="13" fill="#8a8578">design preview — not a screenshot</text>
+</svg>

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>إدارة عيادة — ديمو</title>
+<style>:root{--accent:#2dd4bf}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;background:#0e1116;color:#f2f5f9}
+header{padding:20px;max-width:980px;margin:auto}h1{margin:0 0 4px;font-size:30px}.sub{color:#9aa7b8;margin:0}
+main{max-width:980px;margin:auto;padding:0 20px 40px}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:16px 0}
+.stat,.card{background:#171c24;border:1px solid #2a323f;border-radius:16px;padding:16px}.stat b{font-size:24px;display:block}.stat span{color:#9aa7b8;font-size:14px}
+form.card{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px}
+input,select,button{padding:11px;border-radius:12px;border:1px solid #2a323f;background:#11161f;color:#f2f5f9;font:inherit}
+button{cursor:pointer;background:var(--accent);color:#0e1116;font-weight:700;border:none}
+button.ghost{background:#232b38;color:#f2f5f9;font-weight:400;padding:7px 12px;font-size:14px}
+.item{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
+.item h3{margin:0 0 4px;font-size:18px}.meta{color:#9aa7b8;font-size:14px}.chip{background:#232b38;border-radius:999px;padding:3px 12px;font-size:13px;color:var(--accent)}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.toolbar{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap}.toolbar input{flex:1;min-width:180px}
+.note{background:#1d1710;border:1px solid #4a3a1a;color:#e8c98a;border-radius:12px;padding:12px 16px;margin:14px 0;font-size:14px}
+.empty{color:#9aa7b8;text-align:center;padding:36px}.err{color:#ff8a80;min-height:20px;margin:0 0 10px}
+</style>
+</head>
+<body>
+<header><h1>إدارة عيادة</h1><p class="sub">مرضى ومواعيد أطباء من غير تعارض — ديمو ويب، البيانات بتتحفظ في متصفحك (localStorage) وبيانات المثال موسومة.</p><div class="note">تنبيه: ده نموذج محلي للتنظيم والتجربة، مش نظام طبي معتمد.</div></header>
+<main>
+
+<div class="stats" id="stats"></div>
+<p class="err" id="err"></p>
+<form class="card" id="form">
+  <input id="patient" placeholder="اسم المريض" required>
+  <select id="doctor"><option>د. أحمد سامي (مثال)</option><option>د. منى خالد (مثال)</option></select>
+  <select id="service"><option value="300|30">كشف عام — 300 ج · 30 د</option><option value="150|15">استشارة متابعة — 150 ج · 15 د</option><option value="250|30">كشف أطفال — 250 ج · 30 د</option></select>
+  <input id="date" type="date" required>
+  <input id="time" type="time" value="10:00" required>
+  <button>حجز موعد</button>
+</form>
+<div class="toolbar"><input id="q" placeholder="بحث باسم المريض أو الطبيب"><input id="day" type="date"></div>
+<div id="list"></div>
+
+</main>
+<script>
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money=v=>Number(v||0).toLocaleString("en-US");
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const todayStr=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+function load(key,seed){try{const raw=localStorage.getItem(key);if(raw)return JSON.parse(raw)}catch(e){}return seed}
+function save(key,data){localStorage.setItem(key,JSON.stringify(data))}
+
+const KEY="clinic-demo-v1";
+let data=load(KEY,null);
+if(!data){const t=todayStr();data=[
+ {id:uid(),patient:"محمود علي (مثال)",doctor:"د. أحمد سامي (مثال)",service:"كشف عام",price:300,date:t,start:600,dur:30,status:"انتهى"},
+ {id:uid(),patient:"سارة حسن (مثال)",doctor:"د. أحمد سامي (مثال)",service:"استشارة متابعة",price:150,date:t,start:630,dur:15,status:"في الكشف"},
+ {id:uid(),patient:"يوسف عمر (مثال)",doctor:"د. منى خالد (مثال)",service:"كشف أطفال",price:250,date:t,start:660,dur:30,status:"في الانتظار"}];save(KEY,data)}
+$("#date").value=todayStr();$("#day").value=todayStr();
+const fmt=m=>{let h=Math.floor(m/60),mm=String(m%60).padStart(2,"0");const s=h<12?"ص":"م";h=h%12||12;return h+":"+mm+" "+s};
+function render(){
+ const day=$("#day").value,q=$("#q").value.trim();
+ const dayList=data.filter(a=>a.date===day).sort((a,b)=>a.start-b.start);
+ const rev=dayList.filter(a=>a.status==="انتهى").reduce((s,a)=>s+a.price,0);
+ const waiting=dayList.filter(a=>a.status==="في الانتظار").length;
+ $("#stats").innerHTML=[["مواعيد اليوم",dayList.filter(a=>a.status!=="ملغي").length],["في الانتظار",waiting],["إيراد اليوم (منتهي)",money(rev)+" ج"]].map(x=>`<div class="stat"><b>${x[1]}</b><span>${x[0]}</span></div>`).join("");
+ const list=dayList.filter(a=>!q||a.patient.includes(q)||a.doctor.includes(q));
+ $("#list").innerHTML=list.length?list.map(a=>`<div class="card item"><div><h3>${esc(a.patient)}</h3><div class="meta">${fmt(a.start)} – ${fmt(a.start+a.dur)} · ${esc(a.doctor)} · ${esc(a.service)} · ${money(a.price)} ج</div></div><div class="actions"><span class="chip">${esc(a.status)}</span>${["في الانتظار","في الكشف","انتهى","ملغي"].filter(s=>s!==a.status).map(s=>`<button class="ghost" data-id="${a.id}" data-s="${s}">${s}</button>`).join("")}</div></div>`).join(""):'<div class="empty">مفيش مواعيد في اليوم ده</div>';
+ document.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{const a=data.find(x=>x.id===b.dataset.id);a.status=b.dataset.s;save(KEY,data);render()});
+}
+$("#form").onsubmit=e=>{e.preventDefault();$("#err").textContent="";
+ const [price,dur]=$("#service").value.split("|").map(Number);
+ const [h,m]=$("#time").value.split(":").map(Number);const start=h*60+m;
+ const cand={doctor:$("#doctor").value,date:$("#date").value,start,dur};
+ const conflict=data.find(a=>a.status!=="ملغي"&&a.doctor===cand.doctor&&a.date===cand.date&&start<a.start+a.dur&&a.start<start+dur);
+ if(conflict){$("#err").textContent="تعارض: الطبيب عنده موعد "+fmt(conflict.start)+" – "+fmt(conflict.start+conflict.dur)+" مع "+conflict.patient;return}
+ data.push({id:uid(),patient:$("#patient").value.trim(),doctor:cand.doctor,service:$("#service").selectedOptions[0].text.split(" — ")[0],price,date:cand.date,start,dur,status:"في الانتظار"});
+ save(KEY,data);$("#day").value=cand.date;e.target.reset();$("#date").value=cand.date;$("#time").value="10:00";render()};
+$("#q").oninput=render;$("#day").onchange=render;render();
+
+</script>
+</body>
+</html>

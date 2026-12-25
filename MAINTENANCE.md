@@ -33,3 +33,5 @@ When a published app gets a card, these move together in `index.html` and `en/in
 
 - BoneScan and DentaScan write each scan's result (class probabilities and confidence, never the image) to Firestore in the Firebase project `jasser-medical-apps`, under an anonymous uid. Their cards say so. The Firebase SDK files are served from each app's own `vendor/` folder, not gstatic; the only gstatic requests are Flutter's canvaskit engine and its fonts.
 - dentascan-ai `lib/main.dart:24` had the Arabic title «بونزكان» in the source. Fixed on 21 December (commit 36fe519); the deployed build already read دنتاسكان and the page title DentaScan AI, so no rebuild was needed.
+
+- 2026-12-25: 15 Flutter apps added (#26-40: 5 simple, 5 medium, 5 hard) at Jasser request, each with web demo in `apps/<slug>/`, Flutter source in `apps/<slug>/flutter/`, and labelled SVG design previews in `assets/shots/shot-<slug>-{m,d}.svg`. Count is now 40.

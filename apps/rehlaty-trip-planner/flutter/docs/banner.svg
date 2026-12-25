@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="400" viewBox="0 0 1280 400">
+  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#0277BD"/><stop offset="1" stop-color="#29B6F6"/>
+  </linearGradient></defs>
+  <rect width="1280" height="400" fill="url(#g)"/>
+  <circle cx="1150" cy="40" r="180" fill="#ffffff" opacity="0.10"/>
+  <circle cx="120" cy="380" r="150" fill="#ffffff" opacity="0.08"/>
+  <circle cx="1080" cy="330" r="70" fill="#ffffff" opacity="0.12"/>
+  <text x="640" y="175" text-anchor="middle" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="110" font-weight="bold" fill="#ffffff">رحلتي</text>
+  <text x="640" y="245" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif" font-size="40" letter-spacing="3" fill="#ffffff" opacity="0.92">REHLATY - TRIP PLANNER</text>
+  <text x="640" y="315" text-anchor="middle" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="34" fill="#ffffff" opacity="0.85">خطط لرحلتك يوم بيوم: برنامج وميزانية وشنطة</text>
+</svg>

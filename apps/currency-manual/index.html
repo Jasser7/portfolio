@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>محول عملات — ديمو ويب</title>
+<style>:root{--accent:#2fbf71}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,'Segoe UI',Tahoma,Arial,sans-serif;background:#0d0f12;color:#f5f2ea}
+main{max-width:560px;margin:0 auto;padding:28px 18px 60px}
+h1{margin:0 0 6px;font-size:30px}.sub{color:#b9b3a6;margin:0 0 22px;line-height:1.7}
+.card{background:#15181d;border:1px solid #262b33;border-radius:18px;padding:20px;margin-bottom:16px}
+label{display:block;margin:14px 0 6px;color:#d8d2c4}input,select{width:100%;padding:12px;border-radius:12px;border:1px solid #333a44;background:#0d0f12;color:#f5f2ea;font-size:16px}
+input[type=range]{padding:0;accent-color:var(--accent)}
+button{background:var(--accent);color:#0d0f12;border:0;border-radius:999px;padding:12px 20px;font-weight:700;font-size:15px;cursor:pointer}
+button.ghost{background:transparent;color:#f5f2ea;border:1px solid #333a44}
+button.small{padding:7px 14px}.row{display:flex;gap:10px;align-items:center}.row>*{flex:1}
+.big{font-size:36px;font-weight:800;color:var(--accent);text-align:center;margin:8px 0}
+.center{text-align:center}.muted{color:#b9b3a6}.warn{background:#2a2113;border:1px solid #6b5518;border-radius:14px;padding:14px;line-height:1.7;margin-bottom:16px}
+.chip{display:inline-block;padding:3px 10px;border-radius:999px;background:#3a2a12;color:#ffc46b;font-size:13px;margin-inline-end:6px}
+.chip.red{background:#3a1414;color:#ff9a9a}.item{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.bar{height:9px;background:#ffffff1f;border-radius:99px;overflow:hidden}.bar>i{display:block;height:100%;background:var(--accent);transition:width .3s}
+.done{background:#1e5a2e!important;animation:flash 1s infinite alternate}@keyframes flash{from{filter:brightness(.8)}to{filter:brightness(1.25)}}
+.pw{direction:ltr;font-family:ui-monospace,monospace;font-size:20px;word-break:break-all;text-align:center}
+footer{color:#8a8578;font-size:13px;text-align:center;margin-top:24px;line-height:1.7}
+</style>
+</head>
+<body>
+<main>
+<h1>محول عملات</h1>
+<p class="sub">تحويل بين EGP وUSD وEUR وSAR وAED بسعر صرف يدوي تكتبه بنفسك، وبيتحفظ في متصفحك.</p>
+
+<div class="warn">⚠️ تنبيه: سعر الصرف هنا <b>يدوي</b> — إنت اللي بتكتبه. الديمو مش بيجيب أسعار سوق مباشرة، فاتأكد من السعر من مصدرك قبل أي قرار مالي.</div>
+<div class="card">
+<label>المبلغ</label><input id="amount" type="number" min="0" step="any" value="100">
+<div class="row">
+<div><label>من</label><select id="from"></select></div>
+<button class="ghost small" id="swap" style="flex:0 0 auto;margin-top:34px" title="عكس الاتجاه">⇄ عكس</button>
+<div><label>إلى</label><select id="to"></select></div>
+</div>
+<label id="rateLabel">سعر الصرف اليدوي</label><input id="rate" type="number" min="0" step="any" value="48.5">
+</div>
+<div class="card center"><div id="eq" class="muted"></div><div class="big" id="result">—</div><div class="muted" id="inverse"></div></div>
+
+<footer>ديمو ويب بنفس الوظيفة الأساسية لتطبيق Flutter.<br>البيانات بتتحفظ في متصفحك بس (localStorage) عند الحاجة.</footer>
+</main>
+<script>
+
+const $=id=>document.getElementById(id);
+const CUR=[['EGP','جنيه مصري'],['USD','دولار أمريكي'],['EUR','يورو'],['SAR','ريال سعودي'],['AED','درهم إماراتي']];
+for(const sel of [$('from'),$('to')]) for(const [c,n] of CUR){const o=document.createElement('option');o.value=c;o.textContent=c+' — '+n;sel.appendChild(o);}
+$('from').value='USD';$('to').value='EGP';
+const saved=JSON.parse(localStorage.getItem('currency-manual')||'{}');
+for(const k of ['amount','rate','from','to']) if(saved[k]!=null) $(k).value=saved[k];
+function fmt(v){return v>=100?v.toFixed(2):v>=1?v.toFixed(4):v.toFixed(6);}
+function calc(){
+ const amount=parseFloat($('amount').value)||0,rate=parseFloat($('rate').value)||0;
+ $('rateLabel').textContent=`سعر الصرف اليدوي (1 ${$('from').value} = كم ${$('to').value}؟)`;
+ $('eq').textContent=`${fmt(amount)} ${$('from').value} =`;
+ if(amount>=0&&rate>0){$('result').textContent=fmt(amount*rate)+' '+$('to').value;
+  $('inverse').textContent=`1 ${$('from').value} = ${fmt(rate)} ${$('to').value} • 1 ${$('to').value} = ${fmt(1/rate)} ${$('from').value}`;}
+ else{$('result').textContent='اكتب سعر صرف صحيح';$('inverse').textContent='';}
+ localStorage.setItem('currency-manual',JSON.stringify({amount:$('amount').value,rate:$('rate').value,from:$('from').value,to:$('to').value}));
+}
+$('swap').onclick=()=>{const t=$('from').value;$('from').value=$('to').value;$('to').value=t;
+ const r=parseFloat($('rate').value);if(r>0)$('rate').value=fmt(1/r);calc();};
+for(const k of ['amount','rate','from','to']) $(k).addEventListener('input',calc);
+calc();
+
+</script>
+</body>
+</html>

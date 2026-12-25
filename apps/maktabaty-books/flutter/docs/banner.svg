@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="360" viewBox="0 0 1200 360">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#92400E"/><stop offset="1" stop-color="#D97706"/></linearGradient></defs>
+<rect width="1200" height="360" fill="url(#g)"/>
+<circle cx="1050" cy="60" r="180" fill="#ffffff" opacity="0.12"/><circle cx="120" cy="330" r="140" fill="#ffffff" opacity="0.10"/>
+<text x="600" y="150" text-anchor="middle" font-family="sans-serif" font-size="92" font-weight="bold" fill="#ffffff">مكتبتي</text>
+<text x="600" y="220" text-anchor="middle" font-family="sans-serif" font-size="34" fill="#ffffff" opacity="0.92">Maktabaty — Personal Book Library & Reading Progress</text>
+<text x="600" y="285" text-anchor="middle" font-family="sans-serif" font-size="24" fill="#ffffff" opacity="0.8">Flutter · Dart · Material 3 · RTL</text>
+</svg>

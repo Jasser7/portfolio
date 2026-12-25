@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مكتبتي — ديمو ويب</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,'Segoe UI',Tahoma,Arial,sans-serif;background:#0f1115;color:#f2f4f8}
+.wrap{max-width:720px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:28px;margin:8px 0 4px}.sub{color:#9aa3b2;margin:0 0 18px}
+.card{background:#171b23;border:1px solid #262c38;border-radius:16px;padding:16px;margin-bottom:12px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.stat b{font-size:22px;display:block}.stat span{color:#9aa3b2;font-size:13px}
+input,select{background:#0f1115;border:1px solid #2c3342;color:#f2f4f8;border-radius:10px;padding:10px;width:100%}
+label{font-size:13px;color:#9aa3b2;display:block;margin:10px 0 4px}
+button{background:#B45309;color:#fff;border:0;border-radius:10px;padding:10px 16px;cursor:pointer;font-weight:bold}
+button.ghost{background:transparent;border:1px solid #2c3342;color:#f2f4f8;padding:6px 12px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.badge{background:#B45309;color:#fff;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:bold;white-space:nowrap}
+.badge.warn{background:#c62828}.muted{color:#9aa3b2;font-size:13px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.note{border:1px dashed #2c3342;border-radius:12px;padding:10px 14px;color:#9aa3b2;font-size:13px;margin-bottom:16px}
+a{color:#B45309}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>مكتبتي</h1>
+<p class="sub">مكتبتك الشخصية: كتب وتقدم صفحات وحالة قراءة وتقييم بالنجوم وإحصائيات.</p>
+<div class="note">ديمو ويب تفاعلي للوظيفة الأساسية من تطبيق Flutter «مكتبتي». البيانات بتتحفظ في متصفحك (localStorage) ومش بتتبعت لأي مكان. البيانات اللي بتبدأ بيها بيانات مثال موسومة، امسحها وابدأ ببياناتك.</div>
+<div id="app"></div>
+</div>
+<script>
+
+const KEY='maktabaty-books-demo-v1';
+const statuses=['أريد قراءته','أقرأه الآن','انتهيت منه'];
+let books=JSON.parse(localStorage.getItem(KEY)||'null');
+if(!books){books=[
+ {id:'s1',title:'أولاد حارتنا (مثال)',author:'نجيب محفوظ',pages:552,current:210,genre:'رواية',status:'أقرأه الآن',rating:5,sample:true},
+ {id:'s2',title:'رجال في الشمس (مثال)',author:'غسان كنفاني',pages:112,current:112,genre:'رواية قصيرة',status:'انتهيت منه',rating:5,sample:true},
+ {id:'s3',title:'ثلاثية غرناطة (مثال)',author:'رضوى عاشور',pages:502,current:0,genre:'رواية تاريخية',status:'أريد قراءته',rating:0,sample:true},
+ {id:'s4',title:'موسم الهجرة إلى الشمال (مثال)',author:'الطيب صالح',pages:171,current:60,genre:'رواية',status:'أقرأه الآن',rating:4,sample:true}];save()}
+function save(){localStorage.setItem(KEY,JSON.stringify(books))}
+function render(){
+ const finished=books.filter(b=>b.status==='انتهيت منه').length;
+ const readPages=books.reduce((a,b)=>a+b.current,0);
+ const rated=books.filter(b=>b.rating>0);
+ const avg=rated.length?(rated.reduce((a,b)=>a+b.rating,0)/rated.length).toFixed(1):'—';
+ const q=(document.getElementById('q')?.value||'').trim();
+ const visible=books.filter(b=>!q||b.title.includes(q)||b.author.includes(q));
+ document.getElementById('app').innerHTML=`
+ <div class="stats">
+  <div class="card stat"><b>${books.length}</b><span>إجمالي الكتب</span></div>
+  <div class="card stat"><b>${finished}</b><span>انتهيت منها</span></div>
+  <div class="card stat"><b>${readPages}</b><span>صفحات مقروءة</span></div>
+  <div class="card stat"><b>${avg} ★</b><span>متوسط التقييم</span></div>
+ </div>
+ <div class="card"><input id="q" placeholder="ابحث بالعنوان أو المؤلف…" value="${q.replace(/"/g,'&quot;')}" oninput="render()"></div>
+ ${visible.map(b=>{const pct=b.pages?Math.round(b.current/b.pages*100):0;return `<div class="card">
+   <div class="row"><div><b>${b.title}</b> ${b.sample?'<span class="badge">بيانات مثال</span>':''}
+   <div class="muted">${b.author} • ${b.genre} • ${b.pages} صفحة<br>
+   ${b.rating?'★'.repeat(b.rating)+'☆'.repeat(5-b.rating):'من غير تقييم'}</div></div>
+   <span class="badge">${b.status}</span></div>
+   <div style="background:#262c38;border-radius:999px;height:10px;margin:12px 0 6px">
+     <div style="background:#B45309;height:10px;border-radius:999px;width:${pct}%"></div></div>
+   <div class="row"><span class="muted">صفحة ${b.current} من ${b.pages} (${pct}%)</span>
+   <span><button class="ghost" onclick="page('${b.id}',-10)">−10</button>
+   <button class="ghost" onclick="page('${b.id}',10)">+10 صفحة</button>
+   <button class="ghost" onclick="rate('${b.id}')">قيّم ★</button>
+   <button class="ghost" onclick="del('${b.id}')">حذف</button></span></div></div>`}).join('')
+  ||'<div class="card muted">مفيش كتب مطابقة.</div>'}
+ <div class="card"><h3 style="margin-top:0">كتاب جديد</h3>
+  <label>العنوان</label><input id="f-title">
+  <div class="grid2"><div><label>المؤلف</label><input id="f-author"></div>
+  <div><label>عدد الصفحات</label><input id="f-pages" type="number" min="1"></div></div>
+  <div class="grid2"><div><label>التصنيف</label><input id="f-genre" value="رواية"></div>
+  <div><label>الحالة</label><select id="f-status">${statuses.map(s=>`<option>${s}</option>`).join('')}</select></div></div>
+  <p><button onclick="add()">إضافة</button></p></div>`;
+ const qEl=document.getElementById('q'); if(q&&document.activeElement!==qEl){qEl.focus();qEl.setSelectionRange(q.length,q.length)}
+}
+function sync(b){b.current=Math.max(0,Math.min(b.pages,b.current));
+ b.status=b.current>=b.pages?'انتهيت منه':b.current>0?'أقرأه الآن':'أريد قراءته'}
+function page(id,d){const b=books.find(x=>x.id===id);b.current+=d;sync(b);save();render()}
+function rate(id){const b=books.find(x=>x.id===id);
+ const r=parseInt(prompt('التقييم من 1 لـ 5 نجوم',b.rating||''),10);
+ if(r>=1&&r<=5){b.rating=r;save();render()}}
+function add(){const title=document.getElementById('f-title').value.trim();
+ const pages=parseInt(document.getElementById('f-pages').value);
+ if(!title||!(pages>0)){alert('اكتب العنوان وعدد الصفحات');return}
+ const status=document.getElementById('f-status').value;
+ books.unshift({id:Date.now()+'',title,author:document.getElementById('f-author').value.trim()||'—',
+  pages,current:status==='انتهيت منه'?pages:0,genre:document.getElementById('f-genre').value.trim()||'عام',
+  status,rating:0});save();render()}
+function del(id){if(confirm('حذف الكتاب ده؟')){books=books.filter(b=>b.id!==id);save();render()}}
+render();
+
+</script>
+</body>
+</html>

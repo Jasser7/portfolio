@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>حجوزات خدمات — ديمو</title>
+<style>:root{--accent:#a78bfa}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;background:#0e1116;color:#f2f5f9}
+header{padding:20px;max-width:980px;margin:auto}h1{margin:0 0 4px;font-size:30px}.sub{color:#9aa7b8;margin:0}
+main{max-width:980px;margin:auto;padding:0 20px 40px}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:16px 0}
+.stat,.card{background:#171c24;border:1px solid #2a323f;border-radius:16px;padding:16px}.stat b{font-size:24px;display:block}.stat span{color:#9aa7b8;font-size:14px}
+form.card{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px}
+input,select,button{padding:11px;border-radius:12px;border:1px solid #2a323f;background:#11161f;color:#f2f5f9;font:inherit}
+button{cursor:pointer;background:var(--accent);color:#0e1116;font-weight:700;border:none}
+button.ghost{background:#232b38;color:#f2f5f9;font-weight:400;padding:7px 12px;font-size:14px}
+.item{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
+.item h3{margin:0 0 4px;font-size:18px}.meta{color:#9aa7b8;font-size:14px}.chip{background:#232b38;border-radius:999px;padding:3px 12px;font-size:13px;color:var(--accent)}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.toolbar{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap}.toolbar input{flex:1;min-width:180px}
+.note{background:#1d1710;border:1px solid #4a3a1a;color:#e8c98a;border-radius:12px;padding:12px 16px;margin:14px 0;font-size:14px}
+.empty{color:#9aa7b8;text-align:center;padding:36px}.err{color:#ff8a80;min-height:20px;margin:0 0 10px}
+</style>
+</head>
+<body>
+<header><h1>حجوزات خدمات</h1><p class="sub">خدمات وموظفون وحجوزات بعربون من غير تعارض — ديمو ويب، البيانات بتتحفظ في متصفحك (localStorage) وبيانات المثال موسومة.</p></header>
+<main>
+
+<div class="stats" id="stats"></div>
+<p class="err" id="err"></p>
+<form class="card" id="form">
+  <input id="customer" placeholder="اسم العميل" required>
+  <select id="service"><option value="200|45">قص شعر — 200 ج · 45 د</option><option value="600|120">صبغة — 600 ج · 120 د</option><option value="450|60">تنظيف بشرة — 450 ج · 60 د</option></select>
+  <select id="employee"><option>أستاذ سامح (مثال)</option><option>أستاذة رنا (مثال)</option></select>
+  <input id="date" type="date" required>
+  <input id="time" type="time" value="12:00" required>
+  <input id="deposit" type="number" min="0" step="any" value="0" placeholder="العربون">
+  <button>حجز</button>
+</form>
+<div class="toolbar"><input id="day" type="date"></div>
+<div id="list"></div>
+
+</main>
+<script>
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money=v=>Number(v||0).toLocaleString("en-US");
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const todayStr=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+function load(key,seed){try{const raw=localStorage.getItem(key);if(raw)return JSON.parse(raw)}catch(e){}return seed}
+function save(key,data){localStorage.setItem(key,JSON.stringify(data))}
+
+const KEY="booking-demo-v1";
+let data=load(KEY,null);
+if(!data){const t=todayStr();data=[
+ {id:uid(),customer:"محمد رضا (مثال)",service:"قص شعر",employee:"أستاذ سامح (مثال)",date:t,start:720,dur:45,price:200,deposit:100,status:"اكتمل"},
+ {id:uid(),customer:"ليلى حسن (مثال)",service:"صبغة",employee:"أستاذ سامح (مثال)",date:t,start:840,dur:120,price:600,deposit:200,status:"مؤكد"},
+ {id:uid(),customer:"دينا عمر (مثال)",service:"تنظيف بشرة",employee:"أستاذة رنا (مثال)",date:t,start:840,dur:60,price:450,deposit:0,status:"قيد التأكيد"}];save(KEY,data)}
+$("#date").value=todayStr();$("#day").value=todayStr();
+const fmt=m=>{let h=Math.floor(m/60),mm=String(m%60).padStart(2,"0");const s=h<12?"ص":"م";h=h%12||12;return h+":"+mm+" "+s};
+function render(){
+ const day=$("#day").value;
+ const list=data.filter(b=>b.date===day).sort((a,b)=>a.start-b.start);
+ const rev=list.filter(b=>b.status==="اكتمل").reduce((s,b)=>s+b.price,0);
+ const due=list.filter(b=>b.status==="مؤكد"||b.status==="قيد التأكيد").reduce((s,b)=>s+Math.max(0,b.price-b.deposit),0);
+ $("#stats").innerHTML=[["حجوزات اليوم",list.filter(b=>b.status!=="ملغي").length],["إيراد اليوم",money(rev)+" ج"],["متبقي مستحق",money(due)+" ج"]].map(x=>`<div class="stat"><b>${x[1]}</b><span>${x[0]}</span></div>`).join("");
+ $("#list").innerHTML=list.length?list.map(b=>`<div class="card item"><div><h3>${esc(b.customer)}</h3><div class="meta">${fmt(b.start)} – ${fmt(b.start+b.dur)} · ${esc(b.service)} · ${esc(b.employee)}</div><div class="meta">السعر ${money(b.price)} ج · عربون ${money(b.deposit)} ج · متبقي ${money(Math.max(0,b.price-b.deposit))} ج</div></div><div class="actions"><span class="chip">${esc(b.status)}</span>${["قيد التأكيد","مؤكد","اكتمل","ملغي"].filter(s=>s!==b.status).map(s=>`<button class="ghost" data-id="${b.id}" data-s="${s}">${s}</button>`).join("")}</div></div>`).join(""):'<div class="empty">مفيش حجوزات في اليوم ده</div>';
+ document.querySelectorAll("[data-s]").forEach(btn=>btn.onclick=()=>{const b=data.find(x=>x.id===btn.dataset.id);b.status=btn.dataset.s;save(KEY,data);render()});
+}
+$("#form").onsubmit=e=>{e.preventDefault();$("#err").textContent="";
+ const [price,dur]=$("#service").value.split("|").map(Number);
+ const [h,m]=$("#time").value.split(":").map(Number);const start=h*60+m;
+ const employee=$("#employee").value,date=$("#date").value;
+ const conflict=data.find(b=>b.status!=="ملغي"&&b.employee===employee&&b.date===date&&start<b.start+b.dur&&b.start<start+dur);
+ if(conflict){$("#err").textContent="تعارض: الموظف عنده حجز "+fmt(conflict.start)+" – "+fmt(conflict.start+conflict.dur)+" مع "+conflict.customer;return}
+ data.push({id:uid(),customer:$("#customer").value.trim(),service:$("#service").selectedOptions[0].text.split(" — ")[0],employee,date,start,dur,price,deposit:+$("#deposit").value||0,status:"مؤكد"});
+ save(KEY,data);$("#day").value=date;e.target.reset();$("#date").value=date;$("#time").value="12:00";$("#deposit").value=0;render()};
+$("#day").onchange=render;render();
+
+</script>
+</body>
+</html>

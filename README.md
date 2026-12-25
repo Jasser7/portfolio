@@ -1,6 +1,6 @@
 # Portfolio — Jasser Ramadan
 
-My portfolio site: nine apps I built and published, each one with a real screenshot taken from the app itself, a short description, the stack, a link to the live app and a link to the code.
+My portfolio site: forty apps I built and published, each one with a real screenshot taken from the app itself, a short description, the stack, a link to the live app and a link to the code.
 
 - **Arabic (default):** https://jasser7.github.io/portfolio/
 - **English:** https://jasser7.github.io/portfolio/en/
@@ -24,3 +24,7 @@ assets/og.png       social preview image
 ```
 
 Published with GitHub Pages from the `main` branch.
+
+## Added 2026-12-25
+
+Fifteen Flutter apps (5 simple, 5 medium, 5 hard) live under `apps/<slug>/` with a working web demo at `apps/<slug>/index.html` and Flutter/Dart source in `apps/<slug>/flutter/`. Card previews for these are labelled design previews (SVG), not screenshots.

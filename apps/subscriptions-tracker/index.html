@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>اشتراكاتي — ديمو ويب</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,'Segoe UI',Tahoma,Arial,sans-serif;background:#0f1115;color:#f2f4f8}
+.wrap{max-width:720px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:28px;margin:8px 0 4px}.sub{color:#9aa3b2;margin:0 0 18px}
+.card{background:#171b23;border:1px solid #262c38;border-radius:16px;padding:16px;margin-bottom:12px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.stat b{font-size:22px;display:block}.stat span{color:#9aa3b2;font-size:13px}
+input,select{background:#0f1115;border:1px solid #2c3342;color:#f2f4f8;border-radius:10px;padding:10px;width:100%}
+label{font-size:13px;color:#9aa3b2;display:block;margin:10px 0 4px}
+button{background:#7C4DFF;color:#fff;border:0;border-radius:10px;padding:10px 16px;cursor:pointer;font-weight:bold}
+button.ghost{background:transparent;border:1px solid #2c3342;color:#f2f4f8;padding:6px 12px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.badge{background:#7C4DFF;color:#fff;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:bold;white-space:nowrap}
+.badge.warn{background:#c62828}.muted{color:#9aa3b2;font-size:13px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.note{border:1px dashed #2c3342;border-radius:12px;padding:10px 14px;color:#9aa3b2;font-size:13px;margin-bottom:16px}
+a{color:#7C4DFF}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>اشتراكاتي</h1>
+<p class="sub">كل اشتراكاتك الشهرية والسنوية في مكان واحد، مع إجمالي شهري وسنوي وتنبيه قبل التجديد.</p>
+<div class="note">ديمو ويب تفاعلي للوظيفة الأساسية من تطبيق Flutter «اشتراكاتي». البيانات بتتحفظ في متصفحك (localStorage) ومش بتتبعت لأي مكان. البيانات اللي بتبدأ بيها بيانات مثال موسومة، امسحها وابدأ ببياناتك.</div>
+<div id="app"></div>
+</div>
+<script>
+
+const KEY='subscriptions-tracker-demo-v1';
+const cats=['ترفيه','موسيقى','برامج','تخزين سحابي','رياضة','تعليم','أخرى'];
+function inDays(d){const t=new Date();t.setDate(t.getDate()+d);return t.toISOString().slice(0,10)}
+let subs=JSON.parse(localStorage.getItem(KEY)||'null');
+if(!subs){subs=[
+ {id:'s1',name:'نتفليكس (مثال)',price:170,cycle:'monthly',renewal:inDays(3),category:'ترفيه',sample:true},
+ {id:'s2',name:'سبوتيفاي (مثال)',price:60,cycle:'monthly',renewal:inDays(12),category:'موسيقى',sample:true},
+ {id:'s3',name:'تخزين سحابي (مثال)',price:600,cycle:'yearly',renewal:inDays(40),category:'تخزين سحابي',sample:true},
+ {id:'s4',name:'جيم (مثال)',price:3000,cycle:'yearly',renewal:inDays(6),category:'رياضة',sample:true}];save()}
+function save(){localStorage.setItem(KEY,JSON.stringify(subs))}
+const money=v=>Math.round(v*100)/100+' ج.م';
+const daysUntil=d=>Math.round((new Date(d)-new Date(new Date().toDateString()))/864e5);
+function render(){
+ const monthly=subs.reduce((a,s)=>a+(s.cycle==='monthly'?s.price:s.price/12),0);
+ const yearly=subs.reduce((a,s)=>a+(s.cycle==='yearly'?s.price:s.price*12),0);
+ const soon=subs.filter(s=>daysUntil(s.renewal)<=7).length;
+ const q=(document.getElementById('q')?.value||'').trim();
+ const visible=subs.filter(s=>!q||s.name.includes(q)||s.category.includes(q))
+   .sort((a,b)=>a.renewal.localeCompare(b.renewal));
+ document.getElementById('app').innerHTML=`
+ <div class="stats">
+  <div class="card stat"><b>${money(monthly)}</b><span>إجمالي شهري مكافئ</span></div>
+  <div class="card stat"><b>${money(yearly)}</b><span>إجمالي سنوي</span></div>
+  <div class="card stat"><b>${subs.length}</b><span>عدد الاشتراكات</span></div>
+  <div class="card stat"><b>${soon}</b><span>قرب يتجدد (خلال أسبوع)</span></div>
+ </div>
+ ${soon?`<div class="card" style="border-color:#c62828">⚠️ ${soon} اشتراك قرب يتجدد — راجعهم قبل الخصم.</div>`:''}
+ <div class="card"><input id="q" placeholder="ابحث بالاسم أو الفئة…" value="${q.replace(/"/g,'&quot;')}" oninput="render()"></div>
+ ${visible.map(s=>{const d=daysUntil(s.renewal);return `<div class="card"><div class="row">
+   <div><b>${s.name}</b> ${s.sample?'<span class="badge">بيانات مثال</span>':''}
+   <div class="muted">${s.category} • ${money(s.price)} / ${s.cycle==='monthly'?'شهري':'سنوي'}<br>
+   التجديد: ${s.renewal} — ${d<0?'فات من '+(-d)+' يوم':d===0?'النهاردة':'بعد '+d+' يوم'}</div></div>
+   <div>${d<=7?'<span class="badge warn">قرب يتجدد</span>':''}
+   <button class="ghost" onclick="renew('${s.id}')">اتجدد</button>
+   <button class="ghost" onclick="del('${s.id}')">حذف</button></div></div></div>`}).join('')
+   ||'<div class="card muted">مفيش اشتراكات مطابقة.</div>'}
+ <div class="card"><h3 style="margin-top:0">اشتراك جديد</h3>
+  <label>الاسم</label><input id="f-name">
+  <div class="grid2"><div><label>السعر (ج.م)</label><input id="f-price" type="number" min="0" step="any"></div>
+  <div><label>الدورة</label><select id="f-cycle"><option value="monthly">شهري</option><option value="yearly">سنوي</option></select></div></div>
+  <div class="grid2"><div><label>الفئة</label><select id="f-cat">${cats.map(c=>`<option>${c}</option>`).join('')}</select></div>
+  <div><label>تاريخ التجديد</label><input id="f-date" type="date" value="${inDays(30)}"></div></div>
+  <p><button onclick="add()">إضافة</button></p></div>`;
+ const qEl=document.getElementById('q'); if(document.activeElement!==qEl&&q){qEl.focus();qEl.setSelectionRange(q.length,q.length)}
+}
+function add(){const name=document.getElementById('f-name').value.trim();
+ const price=parseFloat(document.getElementById('f-price').value);
+ if(!name||!(price>0)){alert('اكتب الاسم وسعر صحيح');return}
+ subs.push({id:Date.now()+'',name,price,cycle:document.getElementById('f-cycle').value,
+  category:document.getElementById('f-cat').value,renewal:document.getElementById('f-date').value});
+ save();render()}
+function del(id){if(confirm('حذف الاشتراك ده؟')){subs=subs.filter(s=>s.id!==id);save();render()}}
+function renew(id){const s=subs.find(x=>x.id===id);const d=new Date(s.renewal);
+ if(s.cycle==='monthly')d.setMonth(d.getMonth()+1);else d.setFullYear(d.getFullYear()+1);
+ s.renewal=d.toISOString().slice(0,10);save();render()}
+render();
+
+</script>
+</body>
+</html>

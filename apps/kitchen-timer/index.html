@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مؤقت مطبخ — ديمو ويب</title>
+<style>:root{--accent:#38b6ff}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,'Segoe UI',Tahoma,Arial,sans-serif;background:#0d0f12;color:#f5f2ea}
+main{max-width:560px;margin:0 auto;padding:28px 18px 60px}
+h1{margin:0 0 6px;font-size:30px}.sub{color:#b9b3a6;margin:0 0 22px;line-height:1.7}
+.card{background:#15181d;border:1px solid #262b33;border-radius:18px;padding:20px;margin-bottom:16px}
+label{display:block;margin:14px 0 6px;color:#d8d2c4}input,select{width:100%;padding:12px;border-radius:12px;border:1px solid #333a44;background:#0d0f12;color:#f5f2ea;font-size:16px}
+input[type=range]{padding:0;accent-color:var(--accent)}
+button{background:var(--accent);color:#0d0f12;border:0;border-radius:999px;padding:12px 20px;font-weight:700;font-size:15px;cursor:pointer}
+button.ghost{background:transparent;color:#f5f2ea;border:1px solid #333a44}
+button.small{padding:7px 14px}.row{display:flex;gap:10px;align-items:center}.row>*{flex:1}
+.big{font-size:36px;font-weight:800;color:var(--accent);text-align:center;margin:8px 0}
+.center{text-align:center}.muted{color:#b9b3a6}.warn{background:#2a2113;border:1px solid #6b5518;border-radius:14px;padding:14px;line-height:1.7;margin-bottom:16px}
+.chip{display:inline-block;padding:3px 10px;border-radius:999px;background:#3a2a12;color:#ffc46b;font-size:13px;margin-inline-end:6px}
+.chip.red{background:#3a1414;color:#ff9a9a}.item{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.bar{height:9px;background:#ffffff1f;border-radius:99px;overflow:hidden}.bar>i{display:block;height:100%;background:var(--accent);transition:width .3s}
+.done{background:#1e5a2e!important;animation:flash 1s infinite alternate}@keyframes flash{from{filter:brightness(.8)}to{filter:brightness(1.25)}}
+.pw{direction:ltr;font-family:ui-monospace,monospace;font-size:20px;word-break:break-all;text-align:center}
+footer{color:#8a8578;font-size:13px;text-align:center;margin-top:24px;line-height:1.7}
+</style>
+</head>
+<body>
+<main>
+<h1>مؤقت مطبخ</h1>
+<p class="sub">مؤقتات متعددة شغالة مع بعض، عدّ تنازلي فعلي وتنبيه بصري عند الانتهاء. القائمة بتتحفظ في متصفحك.</p>
+
+<div class="card">
+<div class="row"><div style="flex:2"><label>الاسم</label><input id="name" placeholder="مثال: مكرونة"></div>
+<div><label>دقائق</label><input id="minutes" type="number" min="0" value="10"></div>
+<div><label>ثواني</label><input id="seconds" type="number" min="0" max="59" value="0"></div></div>
+<button id="add" style="margin-top:16px">مؤقت جديد</button>
+</div>
+<div id="banner"></div>
+<div id="list"></div>
+
+<footer>ديمو ويب بنفس الوظيفة الأساسية لتطبيق Flutter.<br>البيانات بتتحفظ في متصفحك بس (localStorage) عند الحاجة.</footer>
+</main>
+<script>
+
+const $=id=>document.getElementById(id);
+let timers=JSON.parse(localStorage.getItem('kitchen-timer')||'null');
+if(!timers){timers=[{id:'1',name:'بيض مسلوق',total:480,remaining:480,done:false},
+ {id:'2',name:'أرز',total:1200,remaining:1200,done:false}];save();}
+for(const t of timers)t.running=false;
+function save(){localStorage.setItem('kitchen-timer',JSON.stringify(timers.map(({running,...r})=>r)));}
+function fmt(s){const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;
+ const two=v=>String(v).padStart(2,'0');return h?`${h}:${two(m)}:${two(x)}`:`${two(m)}:${two(x)}`;}
+function render(){
+ const done=timers.filter(t=>t.done);
+ $('banner').innerHTML=done.length?`<div class="card done center"><b>🔔 خلّص: </b><span></span></div>`:'';
+ if(done.length)$('banner').querySelector('span').textContent=done.map(t=>t.name).join('، ');
+ $('list').innerHTML=timers.length?'':'<p class="muted center">لا توجد مؤقتات.</p>';
+ for(const t of timers){
+  const div=document.createElement('div');div.className='card'+(t.done?' done':'');
+  div.innerHTML=`<div class="item"><b></b>${t.done?'<span class="chip">انتهى ✓</span>':''}</div>
+   <div class="big" dir="ltr">${fmt(t.remaining)}</div>
+   <p class="muted center">من أصل ${fmt(t.total)}</p>
+   <div class="bar"><i style="width:${t.total?(1-t.remaining/t.total)*100:100}%"></i></div>
+   <div class="row" style="margin-top:14px"><button class="small">${t.running?'⏸ إيقاف مؤقت':t.done?'▶ تشغيل من جديد':'▶ بدء'}</button>
+   <button class="ghost small">↺ إعادة</button><button class="ghost small">حذف</button></div>`;
+  div.querySelector('b').textContent=t.name;
+  const [toggle,reset,del]=div.querySelectorAll('button');
+  toggle.onclick=()=>{if(t.done){t.remaining=t.total;t.done=false;}t.running=!t.running;save();render();};
+  reset.onclick=()=>{t.remaining=t.total;t.running=false;t.done=false;save();render();};
+  del.onclick=()=>{timers=timers.filter(x=>x.id!==t.id);save();render();};
+  $('list').appendChild(div);
+ }
+}
+$('add').onclick=()=>{const total=(parseInt($('minutes').value)||0)*60+(parseInt($('seconds').value)||0);
+ if(total<=0)return;
+ timers.push({id:Date.now()+'',name:$('name').value.trim()||'مؤقت',total,remaining:total,done:false,running:false});
+ $('name').value='';save();render();};
+setInterval(()=>{let changed=false;
+ for(const t of timers)if(t.running&&!t.done){t.remaining--;changed=true;
+  if(t.remaining<=0){t.remaining=0;t.running=false;t.done=true;}}
+ if(changed){save();render();}},1000);
+render();
+
+</script>
+</body>
+</html>

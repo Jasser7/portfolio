@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>رحلتي — ديمو</title>
+<style>:root{--accent:#38bdf8}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;background:#0e1116;color:#f2f5f9}
+header{padding:20px;max-width:980px;margin:auto}h1{margin:0 0 4px;font-size:30px}.sub{color:#9aa7b8;margin:0}
+main{max-width:980px;margin:auto;padding:0 20px 40px}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:16px 0}
+.stat,.card{background:#171c24;border:1px solid #2a323f;border-radius:16px;padding:16px}.stat b{font-size:24px;display:block}.stat span{color:#9aa7b8;font-size:14px}
+form.card{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px}
+input,select,button{padding:11px;border-radius:12px;border:1px solid #2a323f;background:#11161f;color:#f2f5f9;font:inherit}
+button{cursor:pointer;background:var(--accent);color:#0e1116;font-weight:700;border:none}
+button.ghost{background:#232b38;color:#f2f5f9;font-weight:400;padding:7px 12px;font-size:14px}
+.item{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
+.item h3{margin:0 0 4px;font-size:18px}.meta{color:#9aa7b8;font-size:14px}.chip{background:#232b38;border-radius:999px;padding:3px 12px;font-size:13px;color:var(--accent)}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.toolbar{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap}.toolbar input{flex:1;min-width:180px}
+.note{background:#1d1710;border:1px solid #4a3a1a;color:#e8c98a;border-radius:12px;padding:12px 16px;margin:14px 0;font-size:14px}
+.empty{color:#9aa7b8;text-align:center;padding:36px}.err{color:#ff8a80;min-height:20px;margin:0 0 10px}
+</style>
+</head>
+<body>
+<header><h1>رحلتي</h1><p class="sub">مخطط رحلات: ميزانية وحالة حجز ومصروفات — ديمو ويب، البيانات بتتحفظ في متصفحك (localStorage) وبيانات المثال موسومة.</p></header>
+<main>
+
+<div class="stats" id="stats"></div>
+<form class="card" id="form">
+  <input id="title" placeholder="اسم الرحلة" required>
+  <input id="dest" placeholder="الوجهة" required>
+  <input id="start" type="date" required>
+  <input id="end" type="date" required>
+  <input id="budget" type="number" min="0" step="any" placeholder="الميزانية (جنيه)" required>
+  <select id="booking"><option>قيد التخطيط</option><option>حجز جزئي</option><option>مؤكدة بالكامل</option></select>
+  <button>إضافة رحلة</button>
+</form>
+<div id="list"></div>
+
+</main>
+<script>
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money=v=>Number(v||0).toLocaleString("en-US");
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const todayStr=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+function load(key,seed){try{const raw=localStorage.getItem(key);if(raw)return JSON.parse(raw)}catch(e){}return seed}
+function save(key,data){localStorage.setItem(key,JSON.stringify(data))}
+
+const KEY="rehlaty-demo-v1";
+let data=load(KEY,null);
+if(!data){const d=n=>{const x=new Date();x.setDate(x.getDate()+n);return x.toISOString().slice(0,10)};
+ data=[
+  {id:uid(),title:"إجازة على البحر (مثال)",dest:"الغردقة",start:d(18),end:d(22),budget:14000,spent:6500,booking:"مؤكدة بالكامل"},
+  {id:uid(),title:"رحلة النيل والتاريخ (مثال)",dest:"الأقصر وأسوان",start:d(52),end:d(57),budget:20000,spent:0,booking:"قيد التخطيط"}];save(KEY,data)}
+function render(){
+ const totalBudget=data.reduce((s,t)=>s+t.budget,0),totalSpent=data.reduce((s,t)=>s+t.spent,0);
+ $("#stats").innerHTML=[["رحلاتي",data.length],["إجمالي الميزانية",money(totalBudget)+" ج"],["إجمالي المصروف",money(totalSpent)+" ج"]].map(x=>`<div class="stat"><b>${x[1]}</b><span>${x[0]}</span></div>`).join("");
+ $("#list").innerHTML=data.length?data.map(t=>{const pct=t.budget?Math.min(100,Math.round(t.spent/t.budget*100)):0;
+  return `<div class="card item"><div style="flex:1;min-width:240px"><h3>${esc(t.title)}</h3><div class="meta">${esc(t.dest)} · ${t.start} ← ${t.end}</div><div class="meta">الميزانية ${money(t.budget)} ج · مصروف ${money(t.spent)} ج · متبقي ${money(t.budget-t.spent)} ج (${pct}%)</div><div style="background:#232b38;border-radius:999px;height:8px;margin-top:8px"><div style="background:var(--accent);height:8px;border-radius:999px;width:${pct}%"></div></div></div><div class="actions"><span class="chip">${esc(t.booking)}</span><button class="ghost" data-exp="${t.id}">+ مصروف</button><button class="ghost" data-del="${t.id}">حذف</button></div></div>`}).join(""):'<div class="empty">لسه مفيش رحلات — ضيف أول رحلة</div>';
+ document.querySelectorAll("[data-exp]").forEach(b=>b.onclick=()=>{const t=data.find(x=>x.id===b.dataset.exp);const n=parseFloat(prompt("قيمة المصروف (جنيه):",""));if(!n||n<=0)return;t.spent+=n;save(KEY,data);render()});
+ document.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{data=data.filter(x=>x.id!==b.dataset.del);save(KEY,data);render()});
+}
+$("#form").onsubmit=e=>{e.preventDefault();
+ if($("#end").value<$("#start").value){alert("تاريخ العودة لازم يكون بعد تاريخ السفر");return}
+ data.push({id:uid(),title:$("#title").value.trim(),dest:$("#dest").value.trim(),start:$("#start").value,end:$("#end").value,budget:+$("#budget").value,spent:0,booking:$("#booking").value});
+ save(KEY,data);e.target.reset();render()};
+render();
+
+</script>
+</body>
+</html>

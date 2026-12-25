@@ -1,0 +1,12 @@
+{
+  "name": "إدارة عيادة",
+  "short_name": "إدارة عيادة",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#0e1116",
+  "theme_color": "#2dd4bf",
+  "description": "إدارة عيادة — تطبيق Flutter عربي",
+  "orientation": "portrait-primary",
+  "prefer_related_applications": false,
+  "icons": []
+}

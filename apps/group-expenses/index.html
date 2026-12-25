@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مصاريف جماعية — ديمو ويب</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,'Segoe UI',Tahoma,Arial,sans-serif;background:#0f1115;color:#f2f4f8}
+.wrap{max-width:720px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:28px;margin:8px 0 4px}.sub{color:#9aa3b2;margin:0 0 18px}
+.card{background:#171b23;border:1px solid #262c38;border-radius:16px;padding:16px;margin-bottom:12px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.stat b{font-size:22px;display:block}.stat span{color:#9aa3b2;font-size:13px}
+input,select{background:#0f1115;border:1px solid #2c3342;color:#f2f4f8;border-radius:10px;padding:10px;width:100%}
+label{font-size:13px;color:#9aa3b2;display:block;margin:10px 0 4px}
+button{background:#00897B;color:#fff;border:0;border-radius:10px;padding:10px 16px;cursor:pointer;font-weight:bold}
+button.ghost{background:transparent;border:1px solid #2c3342;color:#f2f4f8;padding:6px 12px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.badge{background:#00897B;color:#fff;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:bold;white-space:nowrap}
+.badge.warn{background:#c62828}.muted{color:#9aa3b2;font-size:13px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.note{border:1px dashed #2c3342;border-radius:12px;padding:10px 14px;color:#9aa3b2;font-size:13px;margin-bottom:16px}
+a{color:#00897B}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>مصاريف جماعية</h1>
+<p class="sub">قسّم المصروفات بين الأعضاء، وشوف رصيد كل واحد والتسويات بأقل عدد تحويلات.</p>
+<div class="note">ديمو ويب تفاعلي للوظيفة الأساسية من تطبيق Flutter «مصاريف جماعية». البيانات بتتحفظ في متصفحك (localStorage) ومش بتتبعت لأي مكان. البيانات اللي بتبدأ بيها بيانات مثال موسومة، امسحها وابدأ ببياناتك.</div>
+<div id="app"></div>
+</div>
+<script>
+
+const KEY='group-expenses-demo-v1';
+let data=JSON.parse(localStorage.getItem(KEY)||'null');
+if(!data){data={members:[{id:'m1',name:'أحمد (مثال)'},{id:'m2',name:'سارة (مثال)'},
+ {id:'m3',name:'عمر (مثال)'},{id:'m4',name:'منى (مثال)'}],
+ expenses:[{id:'e1',title:'عشا (مثال)',amount:800,payer:'m1',parts:['m1','m2','m3','m4'],sample:true},
+ {id:'e2',title:'تاكسي (مثال)',amount:150,payer:'m2',parts:['m1','m2','m3'],sample:true},
+ {id:'e3',title:'قهوة وحلويات (مثال)',amount:240,payer:'m3',parts:['m1','m2','m3','m4'],sample:true}]};save()}
+function save(){localStorage.setItem(KEY,JSON.stringify(data))}
+const name=id=>(data.members.find(m=>m.id===id)||{}).name||'عضو محذوف';
+const money=v=>(Math.round(v*100)/100)+' ج.م';
+function balances(){const b={};data.members.forEach(m=>b[m.id]=0);
+ data.expenses.forEach(e=>{if(!(e.payer in b)||!e.parts.length)return;
+  b[e.payer]+=e.amount;const share=e.amount/e.parts.length;
+  e.parts.forEach(p=>{if(p in b)b[p]-=share})});return b}
+function settlements(b){const debt=[],cred=[];
+ Object.entries(b).forEach(([id,v])=>{if(v<-0.01)debt.push([id,-v]);if(v>0.01)cred.push([id,v])});
+ debt.sort((x,y)=>y[1]-x[1]);cred.sort((x,y)=>y[1]-x[1]);
+ const out=[];let i=0,j=0,dl=debt[0]?.[1]||0,cl=cred[0]?.[1]||0;
+ while(i<debt.length&&j<cred.length){const amt=Math.min(dl,cl);
+  if(amt>0.01)out.push({from:debt[i][0],to:cred[j][0],amount:amt});
+  dl-=amt;cl-=amt;
+  if(dl<=0.01){i++;dl=debt[i]?.[1]||0} if(cl<=0.01){j++;cl=cred[j]?.[1]||0}}
+ return out}
+function render(){const b=balances(),st=settlements(b);
+ const total=data.expenses.reduce((a,e)=>a+e.amount,0);
+ document.getElementById('app').innerHTML=`
+ <div class="stats">
+  <div class="card stat"><b>${money(total)}</b><span>إجمالي المصروفات</span></div>
+  <div class="card stat"><b>${data.members.length}</b><span>عدد الأعضاء</span></div>
+  <div class="card stat"><b>${st.length}</b><span>تحويلات للتسوية</span></div>
+ </div>
+ <h3>الأرصدة</h3>
+ ${data.members.map(m=>{const v=b[m.id];return `<div class="card"><div class="row">
+   <b>${m.name}</b><span>${Math.abs(v)<0.01?'خالص ✓':v>0?'ليه '+money(v):'عليه '+money(-v)}</span>
+   <button class="ghost" onclick="delMember('${m.id}')">حذف</button></div></div>`}).join('')}
+ <h3>التسويات المقترحة (أقل تحويلات)</h3>
+ ${st.length?st.map(s=>`<div class="card"><div class="row">
+   <span>${name(s.from)} يدفع لـ ${name(s.to)}</span><b>${money(s.amount)}</b></div></div>`).join('')
+  :'<div class="card">كله خالص! مفيش تحويلات مطلوبة 🎉</div>'}
+ <h3>المصروفات</h3>
+ ${data.expenses.map(e=>`<div class="card"><div class="row"><div>
+   <b>${e.title}</b> ${e.sample?'<span class="badge">بيانات مثال</span>':''}
+   <div class="muted">${money(e.amount)} — دفعها ${name(e.payer)}<br>
+   على: ${e.parts.map(name).join('، ')} (نصيب الفرد ${money(e.amount/e.parts.length)})</div></div>
+   <button class="ghost" onclick="delExp('${e.id}')">حذف</button></div></div>`).join('')
+  ||'<div class="card muted">مفيش مصروفات لسه.</div>'}
+ <div class="card"><h3 style="margin-top:0">مصروف جديد</h3>
+  <label>العنوان</label><input id="f-title">
+  <div class="grid2"><div><label>المبلغ (ج.م)</label><input id="f-amount" type="number" min="0" step="any"></div>
+  <div><label>مين دفع؟</label><select id="f-payer">${data.members.map(m=>`<option value="${m.id}">${m.name}</option>`).join('')}</select></div></div>
+  <label>المصروف على مين؟ (تقسيم بالتساوي)</label>
+  ${data.members.map(m=>`<label style="color:#f2f4f8"><input type="checkbox" class="part" value="${m.id}" checked style="width:auto"> ${m.name}</label>`).join('')}
+  <p><button onclick="addExp()">إضافة مصروف</button></p></div>
+ <div class="card"><h3 style="margin-top:0">عضو جديد</h3>
+  <label>الاسم</label><input id="f-member">
+  <p><button onclick="addMember()">إضافة عضو</button></p></div>`;
+}
+function addExp(){const title=document.getElementById('f-title').value.trim();
+ const amount=parseFloat(document.getElementById('f-amount').value);
+ const parts=[...document.querySelectorAll('.part:checked')].map(c=>c.value);
+ if(!title||!(amount>0)||!parts.length){alert('اكتب العنوان والمبلغ واختار مشارك واحد على الأقل');return}
+ data.expenses.unshift({id:Date.now()+'',title,amount,
+  payer:document.getElementById('f-payer').value,parts});save();render()}
+function delExp(id){if(confirm('حذف المصروف ده؟')){data.expenses=data.expenses.filter(e=>e.id!==id);save();render()}}
+function addMember(){const n=document.getElementById('f-member').value.trim();
+ if(!n)return;data.members.push({id:Date.now()+'',name:n});save();render()}
+function delMember(id){if(!confirm('حذف العضو؟ مصروفاته هتتشال من الحسابات.'))return;
+ data.members=data.members.filter(m=>m.id!==id);
+ data.expenses=data.expenses.filter(e=>e.payer!==id)
+  .map(e=>({...e,parts:e.parts.filter(p=>p!==id)})).filter(e=>e.parts.length);
+ save();render()}
+render();
+
+</script>
+</body>
+</html>

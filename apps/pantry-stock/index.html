@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مخزون مطبخي — ديمو ويب</title>
+<style>:root{--accent:#ff7a59}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,'Segoe UI',Tahoma,Arial,sans-serif;background:#0d0f12;color:#f5f2ea}
+main{max-width:560px;margin:0 auto;padding:28px 18px 60px}
+h1{margin:0 0 6px;font-size:30px}.sub{color:#b9b3a6;margin:0 0 22px;line-height:1.7}
+.card{background:#15181d;border:1px solid #262b33;border-radius:18px;padding:20px;margin-bottom:16px}
+label{display:block;margin:14px 0 6px;color:#d8d2c4}input,select{width:100%;padding:12px;border-radius:12px;border:1px solid #333a44;background:#0d0f12;color:#f5f2ea;font-size:16px}
+input[type=range]{padding:0;accent-color:var(--accent)}
+button{background:var(--accent);color:#0d0f12;border:0;border-radius:999px;padding:12px 20px;font-weight:700;font-size:15px;cursor:pointer}
+button.ghost{background:transparent;color:#f5f2ea;border:1px solid #333a44}
+button.small{padding:7px 14px}.row{display:flex;gap:10px;align-items:center}.row>*{flex:1}
+.big{font-size:36px;font-weight:800;color:var(--accent);text-align:center;margin:8px 0}
+.center{text-align:center}.muted{color:#b9b3a6}.warn{background:#2a2113;border:1px solid #6b5518;border-radius:14px;padding:14px;line-height:1.7;margin-bottom:16px}
+.chip{display:inline-block;padding:3px 10px;border-radius:999px;background:#3a2a12;color:#ffc46b;font-size:13px;margin-inline-end:6px}
+.chip.red{background:#3a1414;color:#ff9a9a}.item{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.bar{height:9px;background:#ffffff1f;border-radius:99px;overflow:hidden}.bar>i{display:block;height:100%;background:var(--accent);transition:width .3s}
+.done{background:#1e5a2e!important;animation:flash 1s infinite alternate}@keyframes flash{from{filter:brightness(.8)}to{filter:brightness(1.25)}}
+.pw{direction:ltr;font-family:ui-monospace,monospace;font-size:20px;word-break:break-all;text-align:center}
+footer{color:#8a8578;font-size:13px;text-align:center;margin-top:24px;line-height:1.7}
+</style>
+</head>
+<body>
+<main>
+<h1>مخزون مطبخي</h1>
+<p class="sub">أصناف وكميات وحد تنبيه وتاريخ صلاحية، مع بحث وتنبيهات ناقص وقرب ينتهي. الحفظ في متصفحك.</p>
+
+<div class="card">
+<div class="row"><div><label>اسم الصنف</label><input id="name" placeholder="مثال: أرز"></div>
+<div><label>الكمية</label><input id="qty" type="number" min="0" step="any" value="1"></div></div>
+<div class="row"><div><label>الوحدة</label><select id="unit"></select></div>
+<div><label>حد التنبيه</label><input id="threshold" type="number" min="0" step="any" value="1"></div>
+<div><label>تاريخ الصلاحية (اختياري)</label><input id="expiry" type="date"></div></div>
+<button id="add" style="margin-top:16px">إضافة صنف</button>
+</div>
+<div class="card"><label>بحث عن صنف</label><input id="search" placeholder="اكتب اسم الصنف…">
+<p class="muted" id="summary"></p><div id="list"></div></div>
+
+<footer>ديمو ويب بنفس الوظيفة الأساسية لتطبيق Flutter.<br>البيانات بتتحفظ في متصفحك بس (localStorage) عند الحاجة.</footer>
+</main>
+<script>
+
+const $=id=>document.getElementById(id);
+const UNITS=['قطعة','كجم','جرام','لتر','مل','علبة','كيس','زجاجة'];
+for(const u of UNITS){const o=document.createElement('option');o.textContent=u;$('unit').appendChild(o);}
+let items=JSON.parse(localStorage.getItem('pantry-stock')||'null');
+if(!items){const d=new Date(Date.now()+3*864e5).toISOString().slice(0,10);
+ items=[{id:'1',name:'أرز',qty:2,unit:'كجم',threshold:1,expiry:''},
+        {id:'2',name:'لبن',qty:1,unit:'لتر',threshold:1,expiry:d},
+        {id:'3',name:'بيض',qty:12,unit:'قطعة',threshold:6,expiry:''}];save();}
+function save(){localStorage.setItem('pantry-stock',JSON.stringify(items));}
+function status(i){const out=[];if(i.qty<=i.threshold)out.push('<span class="chip">ناقص</span>');
+ if(i.expiry){const days=Math.round((new Date(i.expiry)-new Date(new Date().toDateString()))/864e5);
+  if(days<0)out.push('<span class="chip red">منتهي الصلاحية</span>');
+  else if(days<=7)out.push('<span class="chip">قرب ينتهي</span>');}
+ return out.join('');}
+function needs(i){return status(i)!=='';}
+function render(){
+ const q=$('search').value.trim();
+ const low=items.filter(i=>i.qty<=i.threshold).length;
+ $('summary').textContent=`${items.length} صنف • ${low} ناقص`;
+ const vis=items.filter(i=>!q||i.name.includes(q)).sort((a,b)=>(needs(b)-needs(a))||a.name.localeCompare(b.name,'ar'));
+ $('list').innerHTML=vis.length?'':'<p class="muted center">لا توجد أصناف مطابقة.</p>';
+ for(const i of vis){
+  const div=document.createElement('div');div.className='card';div.style.margin='10px 0';
+  div.innerHTML=`<div class="item"><b></b><span>${status(i)}</span></div>
+   <p class="muted">${i.qty} ${i.unit} • حد التنبيه ${i.threshold}${i.expiry?' • الصلاحية '+i.expiry:''}</p>
+   <div class="row"><button class="ghost small">− إنقاص</button><button class="ghost small">+ زيادة</button><button class="ghost small">حذف</button></div>`;
+  div.querySelector('b').textContent=i.name;
+  const [dec,inc,del]=div.querySelectorAll('button');
+  dec.onclick=()=>{i.qty=Math.max(0,i.qty-1);save();render();};
+  inc.onclick=()=>{i.qty+=1;save();render();};
+  del.onclick=()=>{items=items.filter(x=>x.id!==i.id);save();render();};
+  $('list').appendChild(div);
+ }
+}
+$('add').onclick=()=>{const name=$('name').value.trim();if(!name)return;
+ items.push({id:Date.now()+'',name,qty:Math.max(0,parseFloat($('qty').value)||0),unit:$('unit').value,
+  threshold:Math.max(0,parseFloat($('threshold').value)||0),expiry:$('expiry').value});
+ $('name').value='';save();render();};
+$('search').addEventListener('input',render);
+render();
+
+</script>
+</body>
+</html>

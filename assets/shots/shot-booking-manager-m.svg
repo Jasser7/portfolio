@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="794" viewBox="0 0 800 794" font-family="Segoe UI, Tahoma, Arial, sans-serif">
+  <rect width="800" height="794" fill="#0E1116"/>
+  <rect x="40" y="40" width="720" height="714" rx="36" fill="#11161F" stroke="#2A323F"/>
+  <circle cx="676" cy="118" r="34" fill="#a78bfa"/>
+  <text x="620" y="112" font-size="46" fill="#F2F5F9" text-anchor="end" font-weight="bold">حجوزات خدمات</text>
+  <text x="620" y="156" font-size="26" fill="#9AA7B8" text-anchor="end">خدمات وموظفون وحجوزات بعربون من غير تعارض</text>
+  <rect x="70" y="196" width="660" height="72" rx="18" fill="#a78bfa" opacity="0.16"/>
+  <text x="700" y="242" font-size="27" fill="#a78bfa" text-anchor="end" font-weight="bold">معاينة تصميمية — بيانات مثال</text>
+  
+  <rect x="70" y="300" width="660" height="86" rx="18" fill="#171C24" stroke="#2A323F"/>
+  <circle cx="676" cy="343" r="16" fill="#a78bfa"/>
+  <text x="640" y="338" font-size="30" fill="#F2F5F9" text-anchor="end" font-weight="bold">حجوزات اليوم</text>
+  <text x="640" y="370" font-size="24" fill="#9AA7B8" text-anchor="end">3 حجوزات · 1 اكتمل</text>
+  <rect x="70" y="406" width="660" height="86" rx="18" fill="#171C24" stroke="#2A323F"/>
+  <circle cx="676" cy="449" r="16" fill="#a78bfa"/>
+  <text x="640" y="444" font-size="30" fill="#F2F5F9" text-anchor="end" font-weight="bold">ليلى حسن (مثال)</text>
+  <text x="640" y="476" font-size="24" fill="#9AA7B8" text-anchor="end">2:00 م · صبغة · متبقي 400 ج</text>
+  <rect x="70" y="512" width="660" height="86" rx="18" fill="#171C24" stroke="#2A323F"/>
+  <circle cx="676" cy="555" r="16" fill="#a78bfa"/>
+  <text x="640" y="550" font-size="30" fill="#F2F5F9" text-anchor="end" font-weight="bold">دينا عمر (مثال)</text>
+  <text x="640" y="582" font-size="24" fill="#9AA7B8" text-anchor="end">2:00 م · قيد التأكيد</text>
+  <rect x="70" y="618" width="660" height="86" rx="18" fill="#171C24" stroke="#2A323F"/>
+  <circle cx="676" cy="661" r="16" fill="#a78bfa"/>
+  <text x="640" y="656" font-size="30" fill="#F2F5F9" text-anchor="end" font-weight="bold">إيراد اليوم</text>
+  <text x="640" y="688" font-size="24" fill="#9AA7B8" text-anchor="end">200 ج · متبقي مستحق 850 ج</text>
+  <text x="400" y="762" font-size="22" fill="#7C8899" text-anchor="middle">Flutter · عربي RTL · حفظ محلي</text>
+</svg>
