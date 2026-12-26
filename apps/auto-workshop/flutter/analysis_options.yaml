@@ -1,0 +1,13 @@
+analyzer:
+  errors:
+    # Flutter 3.50 بيعلّم material.dart كمهمل لصالح material_ui؛
+    # بنفضل على البنية المرجعية وبنتجاهل تنبيه الإهمال بس.
+    deprecated_member_use: ignore
+  exclude:
+    - build/**
+    - web/**
+include: package:flutter_lints/flutter.yaml
+
+linter:
+  rules:
+    prefer_single_quotes: false

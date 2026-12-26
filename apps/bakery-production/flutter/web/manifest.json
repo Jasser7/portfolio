@@ -1,0 +1,12 @@
+{
+  "name": "إنتاج مخبز",
+  "short_name": "إنتاج مخبز",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#0e1116",
+  "theme_color": "#f59e0b",
+  "description": "إنتاج مخبز — تطبيق Flutter عربي",
+  "orientation": "portrait-primary",
+  "prefer_related_applications": false,
+  "icons": []
+}

@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>إدارة مدرسة — ديمو</title>
+<style>:root{--accent:#a78bfa}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;background:#0e1116;color:#f2f5f9}
+header{padding:20px;max-width:980px;margin:auto}h1{margin:0 0 4px;font-size:30px}.sub{color:#9aa7b8;margin:0}
+main{max-width:980px;margin:auto;padding:0 20px 40px}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:16px 0}
+.stat,.card{background:#171c24;border:1px solid #2a323f;border-radius:16px;padding:16px}.stat b{font-size:24px;display:block}.stat span{color:#9aa7b8;font-size:14px}
+form.card{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px}
+input,select,button{padding:11px;border-radius:12px;border:1px solid #2a323f;background:#11161f;color:#f2f5f9;font:inherit}
+button{cursor:pointer;background:var(--accent);color:#0e1116;font-weight:700;border:none}
+button.ghost{background:#232b38;color:#f2f5f9;font-weight:400;padding:7px 12px;font-size:14px}
+button.ghost.on{background:var(--accent);color:#0e1116;font-weight:700}
+.item{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
+.item h3{margin:0 0 4px;font-size:18px}.meta{color:#9aa7b8;font-size:14px}.chip{background:#232b38;border-radius:999px;padding:3px 12px;font-size:13px;color:var(--accent)}
+.chip.bad{color:#ff8a80}.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.toolbar{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap}.toolbar input{flex:1;min-width:180px}
+.note{background:#1d1710;border:1px solid #4a3a1a;color:#e8c98a;border-radius:12px;padding:12px 16px;margin:14px 0;font-size:14px}
+.empty{color:#9aa7b8;text-align:center;padding:36px}.err{color:#ff8a80;min-height:20px;margin:0 0 10px}
+</style>
+</head>
+<body>
+<header><h1>إدارة مدرسة</h1><p class="sub">طلاب وفصول وحضور يومي ومصروفات وأقساط ودرجات — ديمو ويب، البيانات بتتحفظ في متصفحك (localStorage) وبيانات المثال موسومة.</p><div class="note">نموذج محلي للتنظيم والتجربة. فصل «ثانية ب» سعته 3 طلاب للتجربة — التسجيل بيترفض لو الفصل اكتمل.</div></header>
+<main>
+
+<div class="stats" id="stats"></div>
+<p class="err" id="err"></p>
+<form class="card" id="form">
+  <input id="name" placeholder="اسم الطالب" required>
+  <input id="phone" placeholder="رقم ولي الأمر">
+  <select id="classroom"></select>
+  <input id="fees" type="number" min="0" value="12000" placeholder="إجمالي المصروفات (ج)">
+  <input id="installments" type="number" min="1" max="12" value="4" placeholder="عدد الأقساط">
+  <button>تسجيل طالب</button>
+</form>
+<div class="toolbar">
+  <input id="q" placeholder="بحث باسم الطالب أو رقم ولي الأمر">
+  <select id="filter"><option value="">كل الفصول</option></select>
+</div>
+<div id="list"></div>
+
+</main>
+<script>
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money=v=>Number(v||0).toLocaleString("en-US");
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const dstr=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const todayStr=()=>dstr(new Date());
+function load(key,seed){try{const raw=localStorage.getItem(key);if(raw)return JSON.parse(raw)}catch(e){}return seed}
+function save(key,data){localStorage.setItem(key,JSON.stringify(data))}
+
+const KEY="school-demo-v1";
+function splitFees(total,count,firstDue){
+ const base=Math.floor(total/count*100)/100,out=[];
+ for(let i=0;i<count;i++){const d=new Date(firstDue);d.setMonth(d.getMonth()+i);
+  out.push({amount:i===count-1?total-base*(count-1):base,due:dstr(d)})}
+ return out}
+let data=load(KEY,null);
+if(!data){
+ const firstDue=new Date(Date.now()-60*864e5);
+ const mk=(id,name,classroomId,phone,fees,paid,present,grades)=>({id,name,classroomId,phone,fees,
+   installments:splitFees(fees,4,firstDue),paid,attendance:{[todayStr()]:present},grades});
+ data={classrooms:[
+   {id:"c1",name:"أولى ابتدائي أ (مثال)",capacity:30},
+   {id:"c2",name:"ثانية ابتدائي ب (مثال)",capacity:3}],
+  students:[
+   mk("st1","يوسف عمر (مثال)","c1","01000000001",12000,6000,true,[{subject:"عربي",score:92,max:100},{subject:"رياضيات",score:88,max:100}]),
+   mk("st2","مريم أحمد (مثال)","c1","01000000002",12000,3000,true,[{subject:"عربي",score:97,max:100},{subject:"رياضيات",score:95,max:100}]),
+   mk("st3","كريم سامي (مثال)","c2","01000000003",10000,0,false,[{subject:"عربي",score:64,max:100}])]};
+ save(KEY,data)}
+const classOf=id=>data.classrooms.find(c=>c.id===id);
+const classSize=id=>data.students.filter(s=>s.classroomId===id).length;
+function overdueOf(s){
+ let paid=s.paid,over=0;const today=todayStr();
+ for(const inst of [...s.installments].sort((a,b)=>a.due<b.due?-1:1)){
+  const covered=Math.min(paid,inst.amount);paid-=covered;
+  if(inst.amount-covered>0&&inst.due<today)over+=inst.amount-covered}
+ return over}
+const avgOf=s=>s.grades.length?s.grades.reduce((a,g)=>a+g.score/g.max*100,0)/s.grades.length:null;
+const letter=p=>p>=90?"ممتاز":p>=80?"جيد جدًا":p>=70?"جيد":p>=60?"مقبول":"يحتاج متابعة";
+function render(){
+ const q=$("#q").value.trim(),f=$("#filter").value,today=todayStr();
+ $("#classroom").innerHTML=data.classrooms.map(c=>`<option value="${c.id}">${esc(c.name)} (${classSize(c.id)}/${c.capacity})</option>`).join("");
+ $("#filter").innerHTML='<option value="">كل الفصول</option>'+data.classrooms.map(c=>`<option value="${c.id}" ${f===c.id?"selected":""}>${esc(c.name)}</option>`).join("");
+ const recorded=data.students.filter(s=>today in s.attendance);
+ const present=recorded.filter(s=>s.attendance[today]).length;
+ const rate=recorded.length?Math.round(present/recorded.length*100):0;
+ const collected=data.students.reduce((a,s)=>a+s.paid,0);
+ const totalFees=data.students.reduce((a,s)=>a+s.fees,0);
+ const overdue=data.students.reduce((a,s)=>a+overdueOf(s),0);
+ $("#stats").innerHTML=[["طلاب",data.students.length],["حضور اليوم",rate+"%"],["محصّل",money(collected)+" ج ("+(totalFees?Math.round(collected/totalFees*100):0)+"%)"],["أقساط متأخرة",money(overdue)+" ج"]].map(x=>`<div class="stat"><b>${x[1]}</b><span>${x[0]}</span></div>`).join("");
+ const list=data.students.filter(s=>(!f||s.classroomId===f)&&(!q||s.name.includes(q)||s.phone.includes(q)));
+ $("#list").innerHTML=list.length?list.map(s=>{
+   const avg=avgOf(s),over=overdueOf(s),balance=Math.max(0,s.fees-s.paid);
+   const presentToday=s.attendance[today];
+   return `<div class="card item"><div><h3>${esc(s.name)}</h3>
+   <div class="meta">${esc(classOf(s.classroomId)?.name||"")} · متبقي ${money(balance)} ج${over>0?" · متأخر "+money(over)+" ج":""}${avg!==null?" · متوسط "+Math.round(avg)+"% ("+letter(avg)+")":""}</div></div>
+   <div class="actions">
+   <button class="ghost ${presentToday===true?"on":""}" data-att="${s.id}|1">حاضر</button>
+   <button class="ghost ${presentToday===false?"on":""}" data-att="${s.id}|0">غائب</button>
+   ${balance>0?`<button class="ghost" data-pay="${s.id}">دفعة</button>`:""}
+   <button class="ghost" data-grade="${s.id}">درجة</button>
+   <button class="ghost" data-del="${s.id}">حذف</button></div></div>`}).join("")
+  :'<div class="empty">مفيش طلاب مطابقين</div>';
+ document.querySelectorAll("[data-att]").forEach(b=>b.onclick=()=>{const[id,v]=b.dataset.att.split("|");data.students.find(s=>s.id===id).attendance[todayStr()]=v==="1";save(KEY,data);render()});
+ document.querySelectorAll("[data-pay]").forEach(b=>b.onclick=()=>{const s=data.students.find(x=>x.id===b.dataset.pay);const bal=s.fees-s.paid;const v=Number(prompt("مبلغ الدفعة (المتبقي "+money(bal)+" ج)"));if(v>0&&v<=bal){s.paid+=v;save(KEY,data);render()}else if(v)alert("مبلغ غير صالح")});
+ document.querySelectorAll("[data-grade]").forEach(b=>b.onclick=()=>{const s=data.students.find(x=>x.id===b.dataset.grade);const subject=prompt("المادة");if(!subject)return;const score=Number(prompt("الدرجة من 100"));if(score>=0&&score<=100){s.grades.push({subject,score,max:100});save(KEY,data);render()}else alert("درجة غير صالحة")});
+ document.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{data.students=data.students.filter(x=>x.id!==b.dataset.del);save(KEY,data);render()});
+}
+$("#form").onsubmit=e=>{e.preventDefault();$("#err").textContent="";
+ const classroom=classOf($("#classroom").value);
+ if(classSize(classroom.id)>=classroom.capacity){$("#err").textContent="فصل «"+classroom.name+"» اكتمل ("+classroom.capacity+" طالب)";return}
+ const fees=Number($("#fees").value)||0,count=Math.max(1,Number($("#installments").value)||1);
+ data.students.push({id:uid(),name:$("#name").value.trim(),classroomId:classroom.id,phone:$("#phone").value.trim(),fees,
+  installments:splitFees(fees,count,new Date()),paid:0,attendance:{},grades:[]});
+ save(KEY,data);e.target.reset();$("#fees").value=12000;$("#installments").value=4;render()};
+$("#q").oninput=render;$("#filter").onchange=render;render();
+
+</script>
+</body>
+</html>

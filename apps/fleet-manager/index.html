@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>إدارة أسطول — ديمو</title>
+<style>:root{--accent:#f97316}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;background:#0e1116;color:#f2f5f9}
+header{padding:20px;max-width:980px;margin:auto}h1{margin:0 0 4px;font-size:30px}.sub{color:#9aa7b8;margin:0}
+main{max-width:980px;margin:auto;padding:0 20px 40px}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:16px 0}
+.stat,.card{background:#171c24;border:1px solid #2a323f;border-radius:16px;padding:16px}.stat b{font-size:24px;display:block}.stat span{color:#9aa7b8;font-size:14px}
+form.card{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px}
+input,select,button{padding:11px;border-radius:12px;border:1px solid #2a323f;background:#11161f;color:#f2f5f9;font:inherit}
+button{cursor:pointer;background:var(--accent);color:#0e1116;font-weight:700;border:none}
+button.ghost{background:#232b38;color:#f2f5f9;font-weight:400;padding:7px 12px;font-size:14px}
+.item{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
+.item h3{margin:0 0 4px;font-size:18px}.meta{color:#9aa7b8;font-size:14px}.chip{background:#232b38;border-radius:999px;padding:3px 12px;font-size:13px;color:var(--accent)}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.toolbar{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap}.toolbar input{flex:1;min-width:180px}
+.note{background:#1d1710;border:1px solid #4a3a1a;color:#e8c98a;border-radius:12px;padding:12px 16px;margin:14px 0;font-size:14px}
+.empty{color:#9aa7b8;text-align:center;padding:36px}.err{color:#ff8a80;min-height:20px;margin:0 0 10px}
+h2{font-size:20px;margin:24px 0 12px}
+</style>
+</head>
+<body>
+<header><h1>إدارة أسطول</h1><p class="sub">مركبات وسائقون ورحلات بمنع تعارض، وقود واستهلاك، صيانة دورية مستحقة بالكيلومترات أو التاريخ، وتكلفة لكل مركبة — ديمو ويب، البيانات بتتحفظ في متصفحك (localStorage) وبيانات المثال موسومة.</p></header>
+<main>
+
+<div class="stats" id="stats"></div>
+<p class="err" id="err"></p>
+<form class="card" id="form">
+  <select id="vehicle"></select>
+  <select id="driver"></select>
+  <input id="dest" placeholder="الوجهة" required>
+  <input id="date" type="date" required>
+  <input id="time" type="time" value="09:00" required>
+  <input id="dur" type="number" min="30" step="30" value="180" placeholder="المدة (دقيقة)" required>
+  <button>إضافة رحلة</button>
+</form>
+<div class="toolbar"><input id="q" placeholder="بحث برقم اللوحة أو المركبة أو الوجهة">
+<select id="filter"><option value="">كل حالات الرحلات</option><option>مخططة</option><option>جارية</option><option>انتهت</option><option>ملغية</option></select></div>
+<h2>المركبات</h2>
+<div id="vehicles"></div>
+<h2>الرحلات</h2>
+<div id="trips"></div>
+
+</main>
+<script>
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>\"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money=v=>Number(v||0).toLocaleString("en-US",{maximumFractionDigits:2});
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const dstr=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const plusDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return dstr(d)};
+function load(key,seed){try{const raw=localStorage.getItem(key);if(raw)return JSON.parse(raw)}catch(e){}return seed}
+function save(key,data){localStorage.setItem(key,JSON.stringify(data))}
+const fmt=m=>{let h=Math.floor(m/60),mm=String(m%60).padStart(2,"0");const s=h<12?"ص":"م";h=h%12||12;return h+":"+mm+" "+s};
+
+const KEY="fleet-demo-v1";
+let data=load(KEY,null);
+if(!data){data={
+ vehicles:[
+  {id:"v1",plate:"أ ب ج 1234 (مثال)",name:"نيسان صني (مثال)",odometer:84500,status:"متاحة"},
+  {id:"v2",plate:"س ص ع 5678 (مثال)",name:"هيونداي إلنترا (مثال)",odometer:62100,status:"في رحلة"},
+  {id:"v3",plate:"م ن هـ 9012 (مثال)",name:"تويوتا هايس (مثال)",odometer:132400,status:"صيانة"}],
+ drivers:[
+  {id:"d1",name:"حسن محمود (مثال)",license:plusDays(400)},
+  {id:"d2",name:"طارق سمير (مثال)",license:plusDays(18)}],
+ trips:[
+  {id:uid(),vehicleId:"v1",driverId:"d1",date:plusDays(-1),start:540,dur:180,dest:"العاصمة الإدارية (مثال)",startKm:84280,endKm:84410,status:"انتهت"},
+  {id:uid(),vehicleId:"v2",driverId:"d2",date:plusDays(0),start:480,dur:300,dest:"الإسكندرية (مثال)",startKm:62100,endKm:null,status:"جارية"},
+  {id:uid(),vehicleId:"v1",driverId:"d1",date:plusDays(1),start:600,dur:180,dest:"المنصورة (مثال)",startKm:84500,endKm:null,status:"مخططة"}],
+ fuel:[
+  {vehicleId:"v1",liters:40,cost:1400,odometer:83800},
+  {vehicleId:"v1",liters:38,cost:1330,odometer:84300},
+  {vehicleId:"v1",liters:20,cost:700,odometer:84500},
+  {vehicleId:"v2",liters:45,cost:1575,odometer:62100}],
+ maintenance:[
+  {id:uid(),vehicleId:"v1",type:"تغيير زيت",cost:1800,nextKm:84000,nextDate:plusDays(30)},
+  {id:uid(),vehicleId:"v2",type:"تغيير زيت",cost:1700,nextKm:65000,nextDate:plusDays(70)},
+  {id:uid(),vehicleId:"v3",type:"فرامل",cost:4500,nextKm:null,nextDate:plusDays(-5)}]};
+ save(KEY,data)}
+const veh=id=>data.vehicles.find(v=>v.id===id);
+const drv=id=>data.drivers.find(d=>d.id===id);
+function consumption(vid){const logs=data.fuel.filter(f=>f.vehicleId===vid).sort((a,b)=>a.odometer-b.odometer);
+ if(logs.length<2)return null;const dist=logs[logs.length-1].odometer-logs[0].odometer;
+ if(dist<=0)return null;return logs.slice(1).reduce((s,f)=>s+f.liters,0)/dist*100}
+function dueList(v){const today=dstr(new Date());
+ return data.maintenance.filter(m=>m.vehicleId===v.id)
+  .filter(m=>(m.nextKm&&v.odometer>=m.nextKm)||(m.nextDate&&m.nextDate<=today))
+  .map(m=>m.type+((m.nextKm&&v.odometer>=m.nextKm)?" (كيلومترات)":"")+((m.nextDate&&m.nextDate<=today)?" (تاريخ)":""))}
+const totalCost=vid=>data.fuel.filter(f=>f.vehicleId===vid).reduce((s,f)=>s+f.cost,0)
+ +data.maintenance.filter(m=>m.vehicleId===vid).reduce((s,m)=>s+m.cost,0);
+$("#vehicle").innerHTML=data.vehicles.map(v=>`<option value="${v.id}">${esc(v.name)} — ${esc(v.plate)}</option>`).join("");
+$("#driver").innerHTML=data.drivers.map(d=>`<option value="${d.id}">${esc(d.name)}</option>`).join("");
+$("#date").value=dstr(new Date());
+function render(){
+ const dueCount=data.vehicles.reduce((s,v)=>s+dueList(v).length,0);
+ const licAlerts=data.drivers.filter(d=>(new Date(d.license)-new Date())/86400000<=30).length;
+ $("#stats").innerHTML=[["مركبات متاحة",data.vehicles.filter(v=>v.status==="متاحة").length+" / "+data.vehicles.length],
+  ["رحلات جارية",data.trips.filter(t=>t.status==="جارية").length],
+  ["صيانات مستحقة",dueCount],
+  ["رخص قربت تنتهي",licAlerts]]
+  .map(x=>`<div class="stat"><b>${x[1]}</b><span>${x[0]}</span></div>`).join("");
+ const q=$("#q").value.trim(),f=$("#filter").value;
+ const vlist=data.vehicles.filter(v=>!q||v.name.includes(q)||v.plate.includes(q));
+ $("#vehicles").innerHTML=vlist.length?vlist.map(v=>{const c=consumption(v.id),due=dueList(v);
+   const km=data.trips.filter(t=>t.vehicleId===v.id&&t.status==="انتهت").reduce((s,t)=>s+(t.endKm-t.startKm),0);
+   return `<div class="card item"><div><h3>${esc(v.name)} — ${esc(v.plate)}</h3><div class="meta">العداد ${money(v.odometer)} كم${c!==null?" · استهلاك "+c.toFixed(1)+" لتر/100كم":""} · تكلفة إجمالية ${money(totalCost(v.id))} ج${km>0?" · "+(totalCost(v.id)/km).toFixed(2)+" ج/كم":""}${due.length?`<br><b style="color:#ff8a80">⚠ صيانة مستحقة: ${due.map(esc).join("، ")}</b>`:""}</div></div><div class="actions"><span class="chip">${esc(v.status)}</span>${["متاحة","في رحلة","صيانة"].filter(s=>s!==v.status).map(s=>`<button class="ghost" data-vid="${v.id}" data-vs="${s}">${s}</button>`).join("")}</div></div>`}).join(""):'<div class="empty">مفيش مركبات مطابقة</div>';
+ const tlist=data.trips.filter(t=>(!q||t.dest.includes(q)||veh(t.vehicleId).name.includes(q))&&(!f||t.status===f))
+   .sort((a,b)=>b.date.localeCompare(a.date)||a.start-b.start);
+ $("#trips").innerHTML=tlist.length?tlist.map(t=>`<div class="card item"><div><h3>${esc(t.dest)}</h3><div class="meta">${t.date} ${fmt(t.start)} – ${fmt(t.start+t.dur)} · ${esc(veh(t.vehicleId).name)} · ${esc(drv(t.driverId).name)}${t.status==="انتهت"?" · "+(t.endKm-t.startKm)+" كم":""}</div></div><div class="actions"><span class="chip">${esc(t.status)}</span>${["مخططة","جارية","انتهت","ملغية"].filter(s=>s!==t.status).map(s=>`<button class="ghost" data-tid="${t.id}" data-ts="${s}">${s}</button>`).join("")}<button class="ghost" data-tdel="${t.id}">حذف</button></div></div>`).join(""):'<div class="empty">مفيش رحلات مطابقة</div>';
+ document.querySelectorAll("[data-vs]").forEach(b=>b.onclick=()=>{veh(b.dataset.vid).status=b.dataset.vs;save(KEY,data);render()});
+ document.querySelectorAll("[data-ts]").forEach(b=>b.onclick=()=>{const t=data.trips.find(x=>x.id===b.dataset.tid);
+   if(b.dataset.ts==="انتهت"&&t.endKm===null){t.endKm=veh(t.vehicleId).odometer+120;veh(t.vehicleId).odometer=t.endKm;veh(t.vehicleId).status="متاحة"}
+   t.status=b.dataset.ts;save(KEY,data);render()});
+ document.querySelectorAll("[data-tdel]").forEach(b=>b.onclick=()=>{data.trips=data.trips.filter(x=>x.id!==b.dataset.tdel);save(KEY,data);render()});
+}
+$("#form").onsubmit=e=>{e.preventDefault();$("#err").textContent="";
+ const [hh,mm]=$("#time").value.split(":").map(Number);
+ const cand={vehicleId:$("#vehicle").value,driverId:$("#driver").value,
+   date:$("#date").value,start:hh*60+mm,dur:Number($("#dur").value)};
+ const clash=data.trips.find(t=>["مخططة","جارية"].includes(t.status)&&t.date===cand.date
+   &&cand.start<t.start+t.dur&&t.start<cand.start+cand.dur
+   &&(t.vehicleId===cand.vehicleId||t.driverId===cand.driverId));
+ if(clash){const why=clash.vehicleId===cand.vehicleId?"المركبة مشغولة":"السائق مشغول";
+   $("#err").textContent="تعارض: "+why+" — رحلة «"+clash.dest+"» "+fmt(clash.start)+" – "+fmt(clash.start+clash.dur);return}
+ data.trips.push({id:uid(),...cand,dest:$("#dest").value.trim(),
+   startKm:veh(cand.vehicleId).odometer,endKm:null,status:"مخططة"});
+ save(KEY,data);render()};
+$("#q").oninput=render;$("#filter").onchange=render;render();
+
+</script>
+</body>
+</html>

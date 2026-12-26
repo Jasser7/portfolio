@@ -35,3 +35,4 @@ When a published app gets a card, these move together in `index.html` and `en/in
 - dentascan-ai `lib/main.dart:24` had the Arabic title «بونزكان» in the source. Fixed on 21 December (commit 36fe519); the deployed build already read دنتاسكان and the page title DentaScan AI, so no rebuild was needed.
 
 - 2026-12-25: 15 Flutter apps added (#26-40: 5 simple, 5 medium, 5 hard) at Jasser request, each with web demo in `apps/<slug>/`, Flutter source in `apps/<slug>/flutter/`, and labelled SVG design previews in `assets/shots/shot-<slug>-{m,d}.svg`. Count is now 40.
+- 2026-12-26: 10 advanced Flutter apps added (#41-50, first «مساعد ذكي» smart-assistant) at Jasser request, same demo/source/labelled-preview pattern. Count is now 50 (37 Flutter). Hero copy rewritten in a confident professional tone (AR+EN).

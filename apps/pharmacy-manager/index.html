@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>إدارة صيدلية — ديمو</title>
+<style>:root{--accent:#34d399}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;background:#0e1116;color:#f2f5f9}
+header{padding:20px;max-width:980px;margin:auto}h1{margin:0 0 4px;font-size:30px}.sub{color:#9aa7b8;margin:0}
+main{max-width:980px;margin:auto;padding:0 20px 40px}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:16px 0}
+.stat,.card{background:#171c24;border:1px solid #2a323f;border-radius:16px;padding:16px}.stat b{font-size:24px;display:block}.stat span{color:#9aa7b8;font-size:14px}
+form.card{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px}
+input,select,button{padding:11px;border-radius:12px;border:1px solid #2a323f;background:#11161f;color:#f2f5f9;font:inherit}
+button{cursor:pointer;background:var(--accent);color:#0e1116;font-weight:700;border:none}
+button.ghost{background:#232b38;color:#f2f5f9;font-weight:400;padding:7px 12px;font-size:14px}
+.item{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
+.item h3{margin:0 0 4px;font-size:18px}.meta{color:#9aa7b8;font-size:14px}.chip{background:#232b38;border-radius:999px;padding:3px 12px;font-size:13px;color:var(--accent)}
+.chip.bad{color:#ff8a80}.chip.warn{color:#ffb74d}.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.toolbar{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap}.toolbar input{flex:1;min-width:180px}
+.note{background:#2a1414;border:1px solid #7a2e2e;color:#f2b8b5;border-radius:12px;padding:12px 16px;margin:14px 0;font-size:14px}
+.empty{color:#9aa7b8;text-align:center;padding:36px}.err{color:#ff8a80;min-height:20px;margin:0 0 10px}
+</style>
+</head>
+<body>
+<header><h1>إدارة صيدلية</h1><p class="sub">أصناف وتشغيلات وصلاحية وتنبيهات نقص وانتهاء ومبيعات وموردون — ديمو ويب، البيانات بتتحفظ في متصفحك (localStorage) وبيانات المثال موسومة.</p>
+<div class="note">تنبيه مهم: ده نموذج تنظيمي للتجربة فقط، مش نظام طبي أو صيدلي معتمد، ولا يغني عن الأنظمة الرسمية ولا عن إشراف صيدلي مسؤول.</div></header>
+<main>
+
+<div class="stats" id="stats"></div>
+<p class="err" id="err"></p>
+<form class="card" id="form">
+  <input id="name" placeholder="اسم الصنف" required>
+  <input id="category" placeholder="التصنيف">
+  <select id="supplier"><option>شركة التوزيع (مثال)</option><option>مخزن الأدوية (مثال)</option></select>
+  <input id="price" type="number" min="0" placeholder="سعر البيع (ج)" required>
+  <input id="minStock" type="number" min="0" value="10" placeholder="حد أدنى للمخزون">
+  <input id="batchNo" placeholder="رقم التشغيلة" required>
+  <input id="qty" type="number" min="1" placeholder="كمية التشغيلة" required>
+  <input id="cost" type="number" min="0" placeholder="تكلفة الوحدة (ج)" required>
+  <input id="expiry" type="date" required>
+  <button>إضافة صنف وتشغيلة</button>
+</form>
+<form class="card" id="sellForm">
+  <select id="sellItem"></select>
+  <input id="sellQty" type="number" min="1" value="1" placeholder="كمية البيع">
+  <button>بيع (الأقرب انتهاءً الأول FEFO)</button>
+</form>
+<div class="toolbar">
+  <input id="q" placeholder="بحث باسم الصنف أو التصنيف">
+  <select id="filter">
+    <option value="">الكل</option><option value="expiring">قرب انتهاء</option>
+    <option value="low">نقص مخزون</option><option value="expired">فيه منتهي</option>
+  </select>
+</div>
+<div id="list"></div>
+
+</main>
+<script>
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money=v=>Number(v||0).toLocaleString("en-US");
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const dstr=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const todayStr=()=>dstr(new Date());
+const daysFromNow=n=>dstr(new Date(Date.now()+n*864e5));
+function load(key,seed){try{const raw=localStorage.getItem(key);if(raw)return JSON.parse(raw)}catch(e){}return seed}
+function save(key,data){localStorage.setItem(key,JSON.stringify(data))}
+
+const KEY="pharmacy-demo-v1";
+let data=load(KEY,null);
+if(!data){
+ data={items:[
+   {id:"i1",name:"مسكن أقراص (مثال)",category:"مسكنات",supplier:"شركة التوزيع (مثال)",price:45,minStock:20},
+   {id:"i2",name:"فيتامين سي فوار (مثال)",category:"فيتامينات",supplier:"شركة التوزيع (مثال)",price:80,minStock:15},
+   {id:"i3",name:"مطهر جروح (مثال)",category:"إسعافات",supplier:"مخزن الأدوية (مثال)",price:35,minStock:10},
+   {id:"i4",name:"شراب كحة (مثال)",category:"برد وكحة",supplier:"مخزن الأدوية (مثال)",price:60,minStock:12}],
+  batches:[
+   {id:uid(),itemId:"i1",batchNo:"B-101",qty:40,expiry:daysFromNow(45),cost:30},
+   {id:uid(),itemId:"i1",batchNo:"B-102",qty:60,expiry:daysFromNow(400),cost:32},
+   {id:uid(),itemId:"i2",batchNo:"B-201",qty:8,expiry:daysFromNow(200),cost:55},
+   {id:uid(),itemId:"i3",batchNo:"B-301",qty:25,expiry:daysFromNow(-10),cost:20},
+   {id:uid(),itemId:"i4",batchNo:"B-401",qty:30,expiry:daysFromNow(80),cost:40}],
+  sales:[{id:uid(),itemId:"i1",qty:5,revenue:225,costTotal:150,date:todayStr()}]};
+ save(KEY,data)}
+const daysTo=expiry=>Math.round((new Date(expiry)-new Date(todayStr()))/864e5);
+const batchesOf=id=>data.batches.filter(b=>b.itemId===id);
+const sellable=id=>batchesOf(id).filter(b=>daysTo(b.expiry)>=0).reduce((s,b)=>s+b.qty,0);
+$("#expiry").value=daysFromNow(365);
+function render(){
+ const q=$("#q").value.trim(),f=$("#filter").value;
+ const expiring=data.batches.filter(b=>b.qty>0&&daysTo(b.expiry)>=0&&daysTo(b.expiry)<=90);
+ const low=data.items.filter(i=>sellable(i.id)<i.minStock);
+ const todaySales=data.sales.filter(s=>s.date===todayStr());
+ const revenue=todaySales.reduce((s,x)=>s+x.revenue,0);
+ const profit=todaySales.reduce((s,x)=>s+x.revenue-x.costTotal,0);
+ $("#stats").innerHTML=[["أصناف",data.items.length],["تشغيلات قرب انتهاء",expiring.length],["أصناف ناقصة",low.length],["مبيعات اليوم",money(revenue)+" ج · ربح "+money(profit)+" ج"]].map(x=>`<div class="stat"><b>${x[1]}</b><span>${x[0]}</span></div>`).join("");
+ $("#sellItem").innerHTML=data.items.map(i=>`<option value="${i.id}">${esc(i.name)} — صالح ${sellable(i.id)}</option>`).join("");
+ let list=data.items.filter(i=>!q||i.name.includes(q)||i.category.includes(q));
+ if(f==="expiring")list=list.filter(i=>batchesOf(i.id).some(b=>b.qty>0&&daysTo(b.expiry)>=0&&daysTo(b.expiry)<=90));
+ if(f==="low")list=list.filter(i=>sellable(i.id)<i.minStock);
+ if(f==="expired")list=list.filter(i=>batchesOf(i.id).some(b=>b.qty>0&&daysTo(b.expiry)<0));
+ $("#list").innerHTML=list.length?list.map(i=>{
+   const stock=sellable(i.id);
+   const valid=batchesOf(i.id).filter(b=>b.qty>0&&daysTo(b.expiry)>=0).sort((a,b)=>a.expiry<b.expiry?-1:1);
+   const expiredQty=batchesOf(i.id).filter(b=>daysTo(b.expiry)<0).reduce((s,b)=>s+b.qty,0);
+   return `<div class="card item"><div><h3>${esc(i.name)}</h3>
+   <div class="meta">${esc(i.category)} · ${money(i.price)} ج · ${esc(i.supplier)} · مخزون صالح ${stock} (حد أدنى ${i.minStock})${valid.length?" · أقرب صلاحية "+valid[0].expiry+" ("+valid[0].batchNo+")":" · مفيش مخزون صالح"}${expiredQty?" · منتهي "+expiredQty+" لا يُباع":""}</div></div>
+   <div class="actions">${stock<i.minStock?'<span class="chip bad">نقص مخزون</span>':""}${valid.length&&daysTo(valid[0].expiry)<=90?'<span class="chip warn">قرب انتهاء</span>':""}
+   <button class="ghost" data-batch="${i.id}">إضافة تشغيلة</button>
+   <button class="ghost" data-del="${i.id}">حذف</button></div></div>`}).join("")
+  :'<div class="empty">مفيش أصناف مطابقة</div>';
+ document.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{data.items=data.items.filter(x=>x.id!==b.dataset.del);data.batches=data.batches.filter(x=>x.itemId!==b.dataset.del);save(KEY,data);render()});
+ document.querySelectorAll("[data-batch]").forEach(b=>b.onclick=()=>{
+   const batchNo=prompt("رقم التشغيلة");if(!batchNo)return;
+   const qty=Number(prompt("الكمية"));const cost=Number(prompt("تكلفة الوحدة (ج)"));
+   const expiry=prompt("تاريخ الصلاحية YYYY-MM-DD",daysFromNow(365));
+   if(qty>0&&expiry){data.batches.push({id:uid(),itemId:b.dataset.batch,batchNo,qty,expiry,cost:cost||0});save(KEY,data);render()}});
+}
+$("#form").onsubmit=e=>{e.preventDefault();$("#err").textContent="";
+ const item={id:uid(),name:$("#name").value.trim(),category:$("#category").value.trim(),supplier:$("#supplier").value,price:Number($("#price").value)||0,minStock:Number($("#minStock").value)||0};
+ data.items.push(item);
+ data.batches.push({id:uid(),itemId:item.id,batchNo:$("#batchNo").value.trim(),qty:Number($("#qty").value)||0,expiry:$("#expiry").value,cost:Number($("#cost").value)||0});
+ save(KEY,data);e.target.reset();$("#minStock").value=10;$("#expiry").value=daysFromNow(365);render()};
+$("#sellForm").onsubmit=e=>{e.preventDefault();$("#err").textContent="";
+ const item=data.items.find(i=>i.id===$("#sellItem").value);
+ const qty=Number($("#sellQty").value)||0;
+ if(!item||qty<=0){$("#err").textContent="اختار صنف وكمية صح";return}
+ const valid=batchesOf(item.id).filter(b=>b.qty>0&&daysTo(b.expiry)>=0).sort((a,b)=>a.expiry<b.expiry?-1:1);
+ if(valid.reduce((s,b)=>s+b.qty,0)<qty){$("#err").textContent="المخزون الصالح "+sellable(item.id)+" بس (المنتهي ما بيتباعش)";return}
+ let rem=qty,costTotal=0;
+ for(const b of valid){if(!rem)break;const take=Math.min(rem,b.qty);b.qty-=take;costTotal+=take*b.cost;rem-=take}
+ data.sales.push({id:uid(),itemId:item.id,qty,revenue:item.price*qty,costTotal,date:todayStr()});
+ save(KEY,data);render()};
+$("#q").oninput=render;$("#filter").onchange=render;render();
+
+</script>
+</body>
+</html>

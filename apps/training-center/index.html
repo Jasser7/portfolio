@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مركز تدريب — ديمو</title>
+<style>:root{--accent:#fb7185}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;background:#0e1116;color:#f2f5f9}
+header{padding:20px;max-width:980px;margin:auto}h1{margin:0 0 4px;font-size:30px}.sub{color:#9aa7b8;margin:0}
+main{max-width:980px;margin:auto;padding:0 20px 40px}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:16px 0}
+.stat,.card{background:#171c24;border:1px solid #2a323f;border-radius:16px;padding:16px}.stat b{font-size:24px;display:block}.stat span{color:#9aa7b8;font-size:14px}
+form.card{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px}
+input,select,button{padding:11px;border-radius:12px;border:1px solid #2a323f;background:#11161f;color:#f2f5f9;font:inherit}
+button{cursor:pointer;background:var(--accent);color:#0e1116;font-weight:700;border:none}
+button.ghost{background:#232b38;color:#f2f5f9;font-weight:400;padding:7px 12px;font-size:14px}
+.item{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
+.item h3{margin:0 0 4px;font-size:18px}.meta{color:#9aa7b8;font-size:14px}.chip{background:#232b38;border-radius:999px;padding:3px 12px;font-size:13px;color:var(--accent)}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.toolbar{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap}.toolbar input{flex:1;min-width:180px}
+.note{background:#1d1710;border:1px solid #4a3a1a;color:#e8c98a;border-radius:12px;padding:12px 16px;margin:14px 0;font-size:14px}
+.empty{color:#9aa7b8;text-align:center;padding:36px}.err{color:#ff8a80;min-height:20px;margin:0 0 10px}
+h2{font-size:20px;margin:24px 0 12px}
+</style>
+</head>
+<body>
+<header><h1>مركز تدريب</h1><p class="sub">كورسات ومجموعات ومدربون بمنع تعارض المواعيد (مدرب أو قاعة)، طلاب وحضور ومدفوعات ومتأخرات — ديمو ويب، البيانات بتتحفظ في متصفحك (localStorage) وبيانات المثال موسومة.</p></header>
+<main>
+
+<div class="stats" id="stats"></div>
+<p class="err" id="err"></p>
+<form class="card" id="form">
+  <input id="gname" placeholder="اسم المجموعة" required>
+  <select id="course"></select>
+  <select id="instructor"></select>
+  <select id="weekday"><option value="6">السبت</option><option value="7">الحد</option><option value="1">الاتنين</option><option value="2">التلات</option><option value="3">الأربع</option><option value="4">الخميس</option><option value="5">الجمعة</option></select>
+  <input id="time" type="time" value="16:00" required>
+  <input id="dur" type="number" min="30" step="30" value="120" placeholder="المدة (دقيقة)" required>
+  <input id="room" placeholder="القاعة" value="قاعة 1" required>
+  <input id="capacity" type="number" min="1" value="15" placeholder="السعة" required>
+  <button>إضافة مجموعة</button>
+</form>
+<div class="toolbar"><input id="q" placeholder="بحث باسم الطالب أو المجموعة">
+<select id="filter"><option value="">كل المجموعات</option></select></div>
+<h2>المجموعات</h2>
+<div id="groups"></div>
+<h2>الطلاب والتسجيلات</h2>
+<div id="students"></div>
+
+</main>
+<script>
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>\"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money=v=>Number(v||0).toLocaleString("en-US");
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const dstr=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const plusDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return dstr(d)};
+function load(key,seed){try{const raw=localStorage.getItem(key);if(raw)return JSON.parse(raw)}catch(e){}return seed}
+function save(key,data){localStorage.setItem(key,JSON.stringify(data))}
+const DAYS={1:"الاتنين",2:"التلات",3:"الأربع",4:"الخميس",5:"الجمعة",6:"السبت",7:"الحد"};
+const fmt=m=>{let h=Math.floor(m/60),mm=String(m%60).padStart(2,"0");const s=h<12?"ص":"م";h=h%12||12;return h+":"+mm+" "+s};
+
+const KEY="training-demo-v1";
+let data=load(KEY,null);
+if(!data){data={
+ courses:[{id:"c1",name:"إنجليزي عام (مثال)",price:2400},{id:"c2",name:"برمجة Flutter (مثال)",price:4500},{id:"c3",name:"محاسبة عملية (مثال)",price:3000}],
+ instructors:[{id:"i1",name:"أ. هبة سامي (مثال)"},{id:"i2",name:"م. عمر فاروق (مثال)"},{id:"i3",name:"أ. رامي حسن (مثال)"}],
+ groups:[
+  {id:"g1",name:"إنجليزي A — مجموعة 1 (مثال)",courseId:"c1",instructorId:"i1",weekday:6,start:960,dur:120,capacity:15,room:"قاعة 1"},
+  {id:"g2",name:"Flutter — مجموعة 1 (مثال)",courseId:"c2",instructorId:"i2",weekday:6,start:1110,dur:120,capacity:12,room:"قاعة 1"},
+  {id:"g3",name:"محاسبة — مجموعة 1 (مثال)",courseId:"c3",instructorId:"i3",weekday:2,start:1020,dur:120,capacity:20,room:"قاعة 2"}],
+ enrollments:[
+  {id:uid(),student:"يوسف أحمد (مثال)",groupId:"g1",price:2400,paid:2400,due:plusDays(-20),status:"نشط",attendance:[1,1,1]},
+  {id:uid(),student:"نورهان علي (مثال)",groupId:"g1",price:2400,paid:1200,due:plusDays(-5),status:"نشط",attendance:[1,0,1]},
+  {id:uid(),student:"كريم وليد (مثال)",groupId:"g2",price:4500,paid:2000,due:plusDays(15),status:"نشط",attendance:[1,1]},
+  {id:uid(),student:"مريم خالد (مثال)",groupId:"g3",price:3000,paid:3000,due:plusDays(-10),status:"نشط",attendance:[1,1,1,1]}]};
+ save(KEY,data)}
+const course=id=>data.courses.find(c=>c.id===id);
+const inst=id=>data.instructors.find(i=>i.id===id);
+const grp=id=>data.groups.find(g=>g.id===id);
+const count=gid=>data.enrollments.filter(e=>e.groupId===gid&&e.status==="نشط").length;
+const balance=e=>Math.max(0,e.price-e.paid);
+const overdue=e=>e.status==="نشط"&&balance(e)>0&&e.due<dstr(new Date());
+$("#course").innerHTML=data.courses.map(c=>`<option value="${c.id}">${esc(c.name)} — ${money(c.price)} ج</option>`).join("");
+$("#instructor").innerHTML=data.instructors.map(i=>`<option value="${i.id}">${esc(i.name)}</option>`).join("");
+function render(){
+ $("#filter").innerHTML='<option value="">كل المجموعات</option>'+data.groups.map(g=>`<option value="${g.id}">${esc(g.name)}</option>`).join("");
+ $("#stats").innerHTML=[["مجموعات شغالة",data.groups.length],
+  ["تسجيلات نشطة",data.enrollments.filter(e=>e.status==="نشط").length],
+  ["اتحصّل من الطلاب",money(data.enrollments.reduce((s,e)=>s+e.paid,0))+" ج"],
+  ["متأخرات سداد",money(data.enrollments.filter(overdue).reduce((s,e)=>s+balance(e),0))+" ج"]]
+  .map(x=>`<div class="stat"><b>${x[1]}</b><span>${x[0]}</span></div>`).join("");
+ const q=$("#q").value.trim(),f=$("#filter").value;
+ const glist=data.groups.filter(g=>!q||g.name.includes(q));
+ $("#groups").innerHTML=glist.length?glist.map(g=>{const n=count(g.id);
+   const att=data.enrollments.filter(e=>e.groupId===g.id).flatMap(e=>e.attendance);
+   const rate=att.length?Math.round(att.reduce((s,a)=>s+a,0)/att.length*100):null;
+   return `<div class="card item"><div><h3>${esc(g.name)}</h3><div class="meta">${esc(course(g.courseId).name)} · ${esc(inst(g.instructorId).name)}<br>كل ${DAYS[g.weekday]} ${fmt(g.start)} – ${fmt(g.start+g.dur)} · ${esc(g.room)} · ${n}/${g.capacity} طالب${n>=g.capacity?" (كاملة)":" (فاضل "+(g.capacity-n)+" مكان)"}${rate!==null?" · حضور "+rate+"%":""}</div></div><div class="actions"><button class="ghost" data-gdel="${g.id}">حذف المجموعة</button></div></div>`}).join(""):'<div class="empty">مفيش مجموعات مطابقة</div>';
+ const elist=data.enrollments.filter(e=>(!q||e.student.includes(q)||grp(e.groupId)?.name.includes(q))&&(!f||e.groupId===f));
+ $("#students").innerHTML=elist.length?elist.map(e=>{const rate=e.attendance.length?Math.round(e.attendance.reduce((s,a)=>s+a,0)/e.attendance.length*100):null;
+   return `<div class="card item"><div><h3>${esc(e.student)}</h3><div class="meta">${esc(grp(e.groupId)?.name||"")} · سعر ${money(e.price)} ج · مدفوع ${money(e.paid)} ج · باقي ${money(balance(e))} ج${overdue(e)?' · <b style="color:#ff8a80">متأخر</b>':""}${rate!==null?" · حضور "+rate+"%":""}</div></div><div class="actions"><span class="chip">${esc(e.status)}</span><button class="ghost" data-pay="${e.id}">دفعة 500 ج</button><button class="ghost" data-att="${e.id}">حضور النهاردة</button>${["نشط","خلّص","انسحب"].filter(s=>s!==e.status).map(s=>`<button class="ghost" data-eid="${e.id}" data-es="${s}">${s}</button>`).join("")}<button class="ghost" data-edel="${e.id}">حذف</button></div></div>`}).join(""):'<div class="empty">مفيش تسجيلات مطابقة</div>';
+ document.querySelectorAll("[data-gdel]").forEach(b=>b.onclick=()=>{data.groups=data.groups.filter(g=>g.id!==b.dataset.gdel);data.enrollments=data.enrollments.filter(e=>e.groupId!==b.dataset.gdel);save(KEY,data);render()});
+ document.querySelectorAll("[data-pay]").forEach(b=>b.onclick=()=>{const e=data.enrollments.find(x=>x.id===b.dataset.pay);e.paid=Math.min(e.price,e.paid+500);save(KEY,data);render()});
+ document.querySelectorAll("[data-att]").forEach(b=>b.onclick=()=>{data.enrollments.find(x=>x.id===b.dataset.att).attendance.push(1);save(KEY,data);render()});
+ document.querySelectorAll("[data-es]").forEach(b=>b.onclick=()=>{data.enrollments.find(x=>x.id===b.dataset.eid).status=b.dataset.es;save(KEY,data);render()});
+ document.querySelectorAll("[data-edel]").forEach(b=>b.onclick=()=>{data.enrollments=data.enrollments.filter(x=>x.id!==b.dataset.edel);save(KEY,data);render()});
+}
+$("#form").onsubmit=e=>{e.preventDefault();$("#err").textContent="";
+ const [hh,mm]=$("#time").value.split(":").map(Number);
+ const cand={weekday:Number($("#weekday").value),start:hh*60+mm,dur:Number($("#dur").value),
+   instructorId:$("#instructor").value,room:$("#room").value.trim()};
+ const clash=data.groups.find(g=>g.weekday===cand.weekday
+   &&cand.start<g.start+g.dur&&g.start<cand.start+cand.dur
+   &&(g.instructorId===cand.instructorId||g.room===cand.room));
+ if(clash){const why=clash.instructorId===cand.instructorId?"المدرب مشغول":"القاعة مشغولة";
+   $("#err").textContent="تعارض: "+why+" — «"+clash.name+"» كل "+DAYS[clash.weekday]+" "+fmt(clash.start)+" – "+fmt(clash.start+clash.dur);return}
+ data.groups.push({id:uid(),name:$("#gname").value.trim(),courseId:$("#course").value,...cand,capacity:Number($("#capacity").value)});
+ save(KEY,data);e.target.reset();$("#time").value="16:00";$("#dur").value=120;$("#room").value="قاعة 1";$("#capacity").value=15;render()};
+$("#q").oninput=render;$("#filter").onchange=render;render();
+
+</script>
+</body>
+</html>

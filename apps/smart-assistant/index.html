@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مساعد ذكي — ديمو</title>
+<style>:root{--accent:#22d3ee}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;background:#0e1116;color:#f2f5f9}
+header{padding:20px;max-width:980px;margin:auto}h1{margin:0 0 4px;font-size:30px}.sub{color:#9aa7b8;margin:0}
+main{max-width:980px;margin:auto;padding:0 20px 40px}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:16px 0}
+.stat,.card{background:#171c24;border:1px solid #2a323f;border-radius:16px;padding:16px}.stat b{font-size:24px;display:block}.stat span{color:#9aa7b8;font-size:14px}
+input,select,button{padding:11px;border-radius:12px;border:1px solid #2a323f;background:#11161f;color:#f2f5f9;font:inherit}
+button{cursor:pointer;background:var(--accent);color:#0e1116;font-weight:700;border:none}
+button.ghost{background:#232b38;color:#f2f5f9;font-weight:400;padding:7px 12px;font-size:14px}
+.note{background:#0f2229;border:1px solid #155e6b;color:#a5e8f5;border-radius:12px;padding:12px 16px;margin:14px 0;font-size:14px}
+#chat{display:flex;flex-direction:column;gap:10px;max-height:52vh;overflow-y:auto;padding:16px}
+.msg{max-width:82%;padding:10px 14px;border-radius:16px;white-space:pre-line;line-height:1.7;border:1px solid #2a323f;background:#11161f;align-self:flex-start}
+.msg.user{align-self:flex-end;background:rgba(34,211,238,.18)}
+.msg .who{color:var(--accent);font-size:12px;display:block;margin-bottom:2px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+#sendForm{display:flex;gap:10px}#sendForm input{flex:1}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-top:20px}
+.item{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
+.item h3{margin:0 0 4px;font-size:17px}.meta{color:#9aa7b8;font-size:14px}.chip{background:#232b38;border-radius:999px;padding:3px 12px;font-size:13px;color:var(--accent)}
+.chip.bad{color:#ff8a80}.done{text-decoration:line-through;color:#9aa7b8}.empty{color:#9aa7b8;text-align:center;padding:24px}
+</style>
+</head>
+<body>
+<header><h1>مساعد ذكي</h1><p class="sub">مساعد شخصي عربي بمحادثة: مهام وتذكيرات وملخص يومي ومصروفات واقتراحات — ديمو ويب، البيانات بتتحفظ في متصفحك (localStorage) وبيانات المثال موسومة.</p>
+<div class="note">التحليل كله محلي في متصفحك بقواعد نصية عربية — مفيش أي API خارجي ولا مفاتيح ولا بيانات بتطلع بره. جرّب: «أضف مهمة شراء لبن بكره عاجل» · «ذكّرني بالدواء بعد ساعتين» · «صرفت 150 أكل» · «لخّص يومي» · «كم صرفت الشهر ده؟»</div></header>
+<main>
+
+<div class="stats" id="stats"></div>
+<div class="card" id="chat"></div>
+<div class="chips" id="chips"></div>
+<form id="sendForm">
+  <input id="input" placeholder="اكتب طلبك بلغة عادية…" autocomplete="off">
+  <button>إرسال</button>
+</form>
+
+<div class="grid">
+  <section><h3>المهام</h3><div id="tasks"></div></section>
+  <section><h3>المصروفات والتذكيرات</h3><div id="expenses"></div><div id="reminders"></div></section>
+</div>
+
+</main>
+<script>
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money=v=>Number(v||0).toLocaleString("en-US");
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+function load(key,seed){try{const raw=localStorage.getItem(key);if(raw)return JSON.parse(raw)}catch(e){}return seed}
+function save(key,data){localStorage.setItem(key,JSON.stringify(data))}
+
+// ---- تطبيع وتحليل عربي محلي (نفس قواعد نسخة Flutter) ----
+function normalize(s){
+ const digits="٠١٢٣٤٥٦٧٨٩";
+ for(let i=0;i<10;i++)s=s.split(digits[i]).join(i);
+ return s.replace(/[ً-ٰٟـ]/g,"").replace(/[إأآ]/g,"ا").replace(/ى/g,"ي")
+  .replace(/ة/g,"ه").replace(/ؤ/g,"و").replace(/ئ/g,"ي")
+  .replace(/[؟?!.،,:؛]/g," ").replace(/\s+/g," ").trim().toLowerCase()}
+const NUMWORDS={عشره:10,عشرين:20,ثلاثين:30,تلاتين:30,اربعين:40,خمسين:50,ستين:60,سبعين:70,ثمانين:80,تمانين:80,تسعين:90,ميه:100,مائه:100,مئه:100,ميتين:200,خمسميه:500,الف:1000,الفين:2000};
+function extractAmount(n){
+ const m=n.match(/(\d+(?:\.\d+)?)/);let word=0,found=false;
+ for(const t of n.split(" ")){const bare=t.startsWith("و")&&t.length>2?t.slice(1):t;
+  const v=NUMWORDS[t]??NUMWORDS[bare];if(v){word+=v;found=true}}
+ if(m&&found){const v=Number(m[1]);return n.includes("الف")&&v<100?v*1000:v}
+ if(m)return Number(m[1]);
+ return found?word:null}
+function extractPriority(n){
+ if(/عاجل|ضروري جدا|فورا|حالا|طارئ/.test(n))return"عاجل";
+ if(/مهم|ضروري|اولويه/.test(n))return"عالية";
+ if(/مش مستعجل|منخفض/.test(n))return"منخفضة";
+ return"عادية"}
+const CATS={"أكل وشرب":["اكل","مطعم","قهوه","سوبر ماركت","بقاله","غداء","عشاء","فطار"],
+ "مواصلات":["مواصلات","بنزين","اوبر","تاكسي","مترو","عربيه"],
+ "فواتير":["فاتوره","كهرباء","مياه","نت","انترنت","موبايل","غاز"],
+ "تسوق":["لبس","هدوم","تسوق","شراء","حذاء","شنطه"],
+ "صحة":["دواء","صيدليه","دكتور","تحليل","علاج"],
+ "ترفيه":["سينما","خروجه","لعبه","اشتراك"]};
+function extractCategory(n){for(const[c,kws]of Object.entries(CATS))for(const k of kws)if(n.includes(k))return c;return"أخرى"}
+const WEEKDAYS={الاثنين:1,الثلاثاء:2,الاربعاء:3,الخميس:4,الجمعه:5,السبت:6,الاحد:0};
+function extractDateTime(n,now){
+ let m=n.match(/بعد (\d+) (دقيقه|دقائق|ساعه|ساعات|يوم|ايام)/);
+ if(m){const v=Number(m[1]);const ms=m[2].startsWith("دق")?v*6e4:m[2].startsWith("ساع")?v*36e5:v*864e5;return new Date(now.getTime()+ms)}
+ if(n.includes("بعد ساعتين"))return new Date(now.getTime()+2*36e5);
+ if(n.includes("بعد نص ساعه"))return new Date(now.getTime()+30*6e4);
+ if(n.includes("بعد ساعه"))return new Date(now.getTime()+36e5);
+ let day=null;
+ if(/بعد غد|بعد بكره/.test(n))day=new Date(now.getTime()+2*864e5);
+ else if(/غدا|بكره/.test(n))day=new Date(now.getTime()+864e5);
+ else if(n.includes("الاسبوع الجاي")||n.includes("الاسبوع القادم"))day=new Date(now.getTime()+7*864e5);
+ else if(/اليوم|النهارده/.test(n))day=new Date(now);
+ else for(const[name,wd]of Object.entries(WEEKDAYS))if(n.includes(name)){
+   let diff=(wd-now.getDay()+7)%7;if(diff===0)diff=7;day=new Date(now.getTime()+diff*864e5);break}
+ let hour=null,minute=0;
+ m=n.match(/الساعه (\d{1,2})(?::(\d{2}))?\s*(ص|م|صباحا|مساء)?/);
+ if(m){hour=Number(m[1]);minute=Number(m[2]||0);const suf=m[3];
+  if((suf==="م"||suf==="مساء")&&hour<12)hour+=12;
+  if((suf==="ص"||suf==="صباحا")&&hour===12)hour=0;
+  if(!suf&&hour>=1&&hour<=7)hour+=12}
+ else if(n.includes("بالليل")||n.includes("مساء"))hour=20;
+ else if(n.includes("الصبح")||n.includes("صباحا"))hour=9;
+ else if(n.includes("الظهر"))hour=13;
+ if(!day&&hour===null)return null;
+ const base=day||now;
+ let r=new Date(base.getFullYear(),base.getMonth(),base.getDate(),hour??9,minute);
+ if(!day&&hour!==null&&r<now)r=new Date(r.getTime()+864e5);
+ return r}
+function cleanTitle(original){
+ const drop=new Set("اضف ضيف سجل مهمه جديده ذكرني فكرني تذكير عندي اجتماع موعد مقابله صرفت دفعت اشتريت خلصت انجزت عملت تم غدا بكره اليوم النهارده الاسبوع الجاي القادم بالليل الصبح الظهر مساء صباحا عاجل ضروري جدا مهم فورا حالا جنيه جنيها ج يوم ساعه ساعتين دقيقه دقائق ساعات ايام نص ص م".split(" "));
+ const kept=[];let skip=false;
+ for(const token of original.split(/\s+/)){
+  const n=normalize(token);if(!n)continue;
+  if(skip){skip=/^\d+$/.test(n);continue}
+  if(n==="بعد"||n==="الساعه"){skip=true;continue}
+  if(drop.has(n)||n in WEEKDAYS||n in NUMWORDS)continue;
+  if(n.startsWith("و")&&n.slice(1)in NUMWORDS)continue;
+  if(/^\d+(\.\d+)?$/.test(n))continue;
+  kept.push(token.replace(/[؟?!.،,:؛]/g,""))}
+ return kept.join(" ").trim()}
+
+// ---- البيانات ----
+const KEY="smart-assistant-demo-v1";
+let data=load(KEY,null);
+if(!data){const now=new Date(),day=864e5;
+ const at=(h,off=0)=>new Date(now.getFullYear(),now.getMonth(),now.getDate(),h).getTime()+off*day;
+ data={tasks:[
+   {id:uid(),title:"مراجعة تقرير الشغل (مثال)",priority:"عالية",due:at(12),done:false},
+   {id:uid(),title:"شراء لبن وخبز (مثال)",priority:"عادية",due:at(9,1),done:false},
+   {id:uid(),title:"تجديد اشتراك النت (مثال)",priority:"عاجل",due:at(9,-1),done:false}],
+  reminders:[{id:uid(),text:"الدواء (مثال)",at:now.getTime()+2*36e5}],
+  events:[{id:uid(),title:"اجتماع فريق (مثال)",at:at(14)}],
+  expenses:[
+   {id:uid(),title:"أكل (مثال)",amount:150,category:"أكل وشرب",date:now.getTime()},
+   {id:uid(),title:"مواصلات (مثال)",amount:60,category:"مواصلات",date:now.getTime()}],
+  messages:[{text:"أهلًا بيك! أنا مساعدك الذكي، وبشتغل محليًا في متصفحك من غير أي API خارجي. جرّب: «لخّص يومي» أو «أضف مهمة شراء لبن بكره عاجل» أو «صرفت 150 أكل». البيانات اللي شايفها أمثلة موسومة.",user:false}]};
+ save(KEY,data)}
+const sameDay=(a,b)=>{const x=new Date(a),y=new Date(b);return x.getFullYear()===y.getFullYear()&&x.getMonth()===y.getMonth()&&x.getDate()===y.getDate()};
+const openTasks=()=>data.tasks.filter(t=>!t.done);
+const overdue=now=>openTasks().filter(t=>t.due&&t.due<now.getTime());
+const spentOn=now=>data.expenses.filter(e=>sameDay(e.date,now)).reduce((s,e)=>s+e.amount,0);
+const spentMonth=now=>data.expenses.filter(e=>{const d=new Date(e.date);return d.getFullYear()===now.getFullYear()&&d.getMonth()===now.getMonth()}).reduce((s,e)=>s+e.amount,0);
+function timeLabel(ts){const d=new Date(ts);const suf=d.getHours()<12?"ص":"م";let h=d.getHours()%12||12;return h+":"+String(d.getMinutes()).padStart(2,"0")+" "+suf}
+function dayLabel(ts,now){if(sameDay(ts,now))return"النهارده "+timeLabel(ts);
+ if(sameDay(ts,now.getTime()+864e5))return"بكره "+timeLabel(ts);
+ const d=new Date(ts);return d.getDate()+"/"+(d.getMonth()+1)+" "+timeLabel(ts)}
+function summary(now){
+ const today=openTasks().filter(t=>t.due&&sameDay(t.due,now));
+ const late=overdue(now).filter(t=>!sameDay(t.due,now));
+ const events=data.events.filter(e=>sameDay(e.at,now));
+ const rems=data.reminders.filter(r=>sameDay(r.at,now));
+ let s="ملخص يومك:\n• مهام النهارده: "+today.length;
+ today.forEach(t=>s+="\n  - "+t.title+" ("+t.priority+")");
+ if(late.length){s+="\n• مهام متأخرة: "+late.length;late.slice(0,5).forEach(t=>s+="\n  - "+t.title+" (كانت "+dayLabel(t.due,now)+")")}
+ s+="\n• مواعيد النهارده: "+events.length;
+ events.forEach(e=>s+="\n  - "+e.title+" "+timeLabel(e.at));
+ s+="\n• تذكيرات النهارده: "+rems.length;
+ rems.forEach(r=>s+="\n  - "+r.text+" "+timeLabel(r.at));
+ s+="\n• صرفت النهارده "+money(spentOn(now))+" ج، والشهر ده "+money(spentMonth(now))+" ج";
+ return s}
+function suggestions(now){
+ const out=[];
+ overdue(now).slice(0,3).forEach(t=>out.push("مهمة متأخرة: «"+t.title+"» كانت "+dayLabel(t.due,now)+" — ابدأ بيها أو أجّلها."));
+ openTasks().filter(t=>t.priority==="عاجل"&&!(t.due&&t.due<now.getTime())).slice(0,2)
+  .forEach(t=>out.push("عندك مهمة عاجلة: «"+t.title+"»"+(t.due?" ("+dayLabel(t.due,now)+")":"")+"."));
+ const byCat={};data.expenses.forEach(e=>{const d=new Date(e.date);
+  if(d.getFullYear()===now.getFullYear()&&d.getMonth()===now.getMonth())byCat[e.category]=(byCat[e.category]||0)+e.amount});
+ const top=Object.entries(byCat).sort((a,b)=>b[1]-a[1])[0];
+ if(top)out.push("أكبر مصروف الشهر ده: "+top[0]+" ("+money(top[1])+" ج).");
+ if(!out.length)out.push("كل حاجة تحت السيطرة — مفيش مهام متأخرة ولا عاجلة.");
+ return out}
+const HELP="أقدر أساعدك بكلام عادي، جرّب:\n• «أضف مهمة شراء لبن بكره عاجل»\n• «ذكّرني بالدواء بعد ساعتين»\n• «عندي اجتماع مع أحمد يوم الجمعة الساعة 5 م»\n• «صرفت 150 أكل» أو «دفعت خمسمية فاتورة كهرباء»\n• «لخّص يومي» · «كم صرفت الشهر ده؟» · «مهامي» · «اقتراحات»\n• «خلصت شراء اللبن» عشان أقفل مهمة\nكل ده بيتحلل وبيتنفذ محليًا، من غير أي API خارجي.";
+function process(text){
+ const now=new Date(),n=normalize(text),due=extractDateTime(n,now);
+ if(/مساعده|بتعمل ايه|تعمل ايه|الاوامر/.test(n))return HELP;
+ if(/لخص|ملخص|جدول اليوم/.test(n))return summary(now);
+ if(/كم صرفت|صرفت كم|صرفت كام|مصروفاتي|مصاريف/.test(n)&&!/^صرفت \d/.test(n)){
+  if(/الشهر|شهري/.test(n)){const byCat={};data.expenses.forEach(e=>{const d=new Date(e.date);
+    if(d.getFullYear()===now.getFullYear()&&d.getMonth()===now.getMonth())byCat[e.category]=(byCat[e.category]||0)+e.amount});
+   return"صرفت الشهر ده "+money(spentMonth(now))+" ج"+(Object.keys(byCat).length?":\n"+Object.entries(byCat).map(([c,v])=>"  - "+c+": "+money(v)+" ج").join("\n"):"")}
+  return"صرفت النهارده "+money(spentOn(now))+" ج."}
+ if(/اقترح|اقتراحات|المتاخر|اولوياتي/.test(n))return"اقتراحاتي:\n"+suggestions(now).map(s=>"• "+s).join("\n");
+ if(/مهامي|ايه اللي عليا|قائمه المهام/.test(n)){
+  const open=openTasks();if(!open.length)return"مفيش مهام مفتوحة. يومك فاضي!";
+  return"مهامك المفتوحة ("+open.length+"):\n"+open.map(t=>"• "+t.title+" ["+t.priority+"]"+(t.due?" — "+dayLabel(t.due,now):"")+(t.due&&t.due<now.getTime()?" (متأخرة)":"")).join("\n")}
+ if(/^(خلصت|انجزت|عملت)/.test(n)){
+  const q=normalize(cleanTitle(text));
+  const strip=s=>s.split(" ").map(w=>w.startsWith("ال")&&w.length>3?w.slice(2):w).filter(w=>w.length>2);
+  const qt=new Set(strip(q));
+  const match=openTasks().find(t=>{const title=normalize(t.title);
+   return title.includes(q)||q.includes(title)||strip(title).some(w=>qt.has(w))});
+  if(!match)return"مش لاقي مهمة مفتوحة باسم «"+cleanTitle(text)+"». اكتب «مهامي» عشان تشوف القائمة.";
+  match.done=true;
+  return"برافو! قفلت مهمة «"+match.title+"». فاضل "+openTasks().length+" مهمة مفتوحة."}
+ if(/ذكرني|فكرني|تذكير/.test(n)){
+  const title=cleanTitle(text);if(!title)return"أذكّرك بإيه؟ مثال: «ذكّرني بالدواء بعد ساعتين».";
+  const at=(due||new Date(now.getTime()+36e5)).getTime();
+  data.reminders.push({id:uid(),text:title,at});
+  return"حاضر، هذكّرك بـ«"+title+"» "+dayLabel(at,now)+"."}
+ if(/اجتماع|موعد|مقابله/.test(n)&&/عندي|اضف|ضيف|سجل/.test(n)){
+  const title=cleanTitle(text);if(!title)return"اكتب الموعد، مثال: «عندي اجتماع مع أحمد بكره الساعة 5 م».";
+  const at=(due||new Date(now.getTime()+864e5)).getTime();
+  data.events.push({id:uid(),title,at});
+  return"تمام، سجلت موعد «"+title+"» "+dayLabel(at,now)+"."}
+ if(/صرفت|دفعت|اشتريت|كلفني/.test(n)){
+  const amount=extractAmount(n);
+  if(amount&&amount>0){const category=extractCategory(n);
+   data.expenses.push({id:uid(),title:cleanTitle(text)||category,amount,category,date:(due||now).getTime()});
+   return"سجلت مصروف "+money(amount)+" ج ("+category+") — إجمالي النهارده "+money(spentOn(now))+" ج."}}
+ if(/مهمه|اضف|ضيف|سجل|لازم|محتاج اعمل|عايز اعمل/.test(n)){
+  const title=cleanTitle(text);if(!title)return"اكتب المهمة نفسها، مثال: «أضف مهمة شراء لبن بكره».";
+  const priority=extractPriority(n);
+  data.tasks.push({id:uid(),title,priority,due:due?due.getTime():null,done:false});
+  return"تمام، أضفت مهمة «"+title+"» بأولوية "+priority+(due?" — "+dayLabel(due.getTime(),now):"")+"."}
+ return"مش فاهم قصدك بالظبط. جرّب «أضف مهمة ...» أو «لخّص يومي» أو اكتب «مساعدة»."}
+
+// ---- العرض ----
+function render(){
+ const now=new Date();
+ $("#stats").innerHTML=[["مهام مفتوحة",openTasks().length],["مهام متأخرة",overdue(now).length],
+  ["صرفت النهارده",money(spentOn(now))+" ج"],["مصروفات الشهر",money(spentMonth(now))+" ج"]]
+  .map(x=>`<div class="stat"><b>${x[1]}</b><span>${x[0]}</span></div>`).join("");
+ $("#chat").innerHTML=data.messages.map(m=>`<div class="msg ${m.user?"user":""}">${m.user?"":'<span class="who">المساعد</span>'}${esc(m.text)}</div>`).join("");
+ $("#chat").scrollTop=$("#chat").scrollHeight;
+ const rank={"عاجل":0,"عالية":1,"عادية":2,"منخفضة":3};
+ const tasks=[...data.tasks].sort((a,b)=>(a.done-b.done)||rank[a.priority]-rank[b.priority]);
+ $("#tasks").innerHTML=tasks.length?tasks.map(t=>`<div class="card item"><div>
+   <h3 class="${t.done?"done":""}">${esc(t.title)}</h3>
+   <div class="meta">${t.priority}${t.due?" · "+dayLabel(t.due,now):""}</div></div>
+   <div>${!t.done&&t.due&&t.due<now.getTime()?'<span class="chip bad">متأخرة</span>':""}
+   <button class="ghost" data-toggle="${t.id}">${t.done?"إعادة فتح":"إنجاز"}</button>
+   <button class="ghost" data-deltask="${t.id}">حذف</button></div></div>`).join("")
+  :'<div class="empty">مفيش مهام</div>';
+ $("#expenses").innerHTML=data.expenses.length?[...data.expenses].reverse().map(e=>`<div class="card item"><div>
+   <h3>${esc(e.title)}</h3><div class="meta">${esc(e.category)}</div></div>
+   <div><span class="chip">${money(e.amount)} ج</span>
+   <button class="ghost" data-delexp="${e.id}">حذف</button></div></div>`).join("")
+  :'<div class="empty">مفيش مصروفات</div>';
+ $("#reminders").innerHTML=data.reminders.map(r=>`<div class="card item"><div>
+   <h3>تذكير: ${esc(r.text)}</h3><div class="meta">${dayLabel(r.at,now)}</div></div>
+   <button class="ghost" data-delrem="${r.id}">حذف</button></div>`).join("");
+ document.querySelectorAll("[data-toggle]").forEach(b=>b.onclick=()=>{const t=data.tasks.find(x=>x.id===b.dataset.toggle);t.done=!t.done;save(KEY,data);render()});
+ document.querySelectorAll("[data-deltask]").forEach(b=>b.onclick=()=>{data.tasks=data.tasks.filter(x=>x.id!==b.dataset.deltask);save(KEY,data);render()});
+ document.querySelectorAll("[data-delexp]").forEach(b=>b.onclick=()=>{data.expenses=data.expenses.filter(x=>x.id!==b.dataset.delexp);save(KEY,data);render()});
+ document.querySelectorAll("[data-delrem]").forEach(b=>b.onclick=()=>{data.reminders=data.reminders.filter(x=>x.id!==b.dataset.delrem);save(KEY,data);render()});
+}
+function send(text){
+ text=(text??$("#input").value).trim();if(!text)return;
+ const reply=process(text);
+ data.messages.push({text,user:true},{text:reply,user:false});
+ save(KEY,data);$("#input").value="";render()}
+$("#chips").innerHTML=["لخّص يومي","مهامي","كم صرفت الشهر ده؟","اقتراحات","مساعدة"]
+ .map(c=>`<button class="ghost" data-chip="${c}">${c}</button>`).join("");
+document.querySelectorAll("[data-chip]").forEach(b=>b.onclick=()=>send(b.dataset.chip));
+$("#sendForm").onsubmit=e=>{e.preventDefault();send()};
+render();
+
+</script>
+</body>
+</html>

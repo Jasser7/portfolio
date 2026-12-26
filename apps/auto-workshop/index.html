@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ورشة سيارات — ديمو</title>
+<style>:root{--accent:#fb7185}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;background:#0e1116;color:#f2f5f9}
+header{padding:20px;max-width:980px;margin:auto}h1{margin:0 0 4px;font-size:30px}.sub{color:#9aa7b8;margin:0}
+main{max-width:980px;margin:auto;padding:0 20px 40px}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:16px 0}
+.stat,.card{background:#171c24;border:1px solid #2a323f;border-radius:16px;padding:16px}.stat b{font-size:24px;display:block}.stat span{color:#9aa7b8;font-size:14px}
+form.card{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px}
+input,select,button{padding:11px;border-radius:12px;border:1px solid #2a323f;background:#11161f;color:#f2f5f9;font:inherit}
+button{cursor:pointer;background:var(--accent);color:#0e1116;font-weight:700;border:none}
+button.ghost{background:#232b38;color:#f2f5f9;font-weight:400;padding:7px 12px;font-size:14px}
+.item{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
+.item h3{margin:0 0 4px;font-size:18px}.meta{color:#9aa7b8;font-size:14px}.chip{background:#232b38;border-radius:999px;padding:3px 12px;font-size:13px;color:var(--accent)}
+.chip.bad{color:#ff8a80}.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.toolbar{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap}.toolbar input{flex:1;min-width:180px}
+.note{background:#1d1710;border:1px solid #4a3a1a;color:#e8c98a;border-radius:12px;padding:12px 16px;margin:14px 0;font-size:14px}
+.empty{color:#9aa7b8;text-align:center;padding:36px}.err{color:#ff8a80;min-height:20px;margin:0 0 10px}
+</style>
+</head>
+<body>
+<header><h1>ورشة سيارات</h1><p class="sub">أوامر شغل وفنيون وقطع غيار ومصنعية وفاتورة وموعد تسليم — ديمو ويب، البيانات بتتحفظ في متصفحك (localStorage) وبيانات المثال موسومة.</p><div class="note">نموذج محلي للتنظيم والتجربة. الفني بيصلّح سيارة واحدة بس في نفس الوقت، والفاتورة = قطع + مصنعية − خصم.</div></header>
+<main>
+
+<div class="stats" id="stats"></div>
+<p class="err" id="err"></p>
+<form class="card" id="form">
+  <input id="customer" placeholder="اسم العميل" required>
+  <input id="car" placeholder="السيارة (الموديل)" required>
+  <input id="plate" placeholder="رقم اللوحة">
+  <input id="issue" placeholder="العطل" required>
+  <select id="tech"><option>حسن الميكانيكي (مثال)</option><option>عمر الكهربائي (مثال)</option></select>
+  <input id="hours" type="number" min="0" step="0.5" value="2" placeholder="ساعات مصنعية">
+  <input id="discount" type="number" min="0" max="100" value="0" placeholder="خصم %">
+  <input id="due" type="date" required>
+  <button>فتح أمر شغل</button>
+</form>
+<div class="toolbar">
+  <input id="q" placeholder="بحث بالعميل أو السيارة أو اللوحة">
+  <select id="filter"><option value="">كل الحالات</option></select>
+</div>
+<div id="list"></div>
+<h3>قطع الغيار</h3>
+<div id="parts"></div>
+
+</main>
+<script>
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money=v=>Number(v||0).toLocaleString("en-US");
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const todayStr=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+function load(key,seed){try{const raw=localStorage.getItem(key);if(raw)return JSON.parse(raw)}catch(e){}return seed}
+function save(key,data){localStorage.setItem(key,JSON.stringify(data))}
+
+const KEY="auto-workshop-demo-v1";
+const STATUSES=["مستلمة","جارٍ الفحص","جارٍ الإصلاح","بانتظار قطعة","جاهزة للتسليم","تم التسليم","ملغي"];
+const NEXT={"مستلمة":["جارٍ الفحص","ملغي"],"جارٍ الفحص":["جارٍ الإصلاح","بانتظار قطعة","ملغي"],"جارٍ الإصلاح":["بانتظار قطعة","جاهزة للتسليم","ملغي"],"بانتظار قطعة":["جارٍ الإصلاح","ملغي"],"جاهزة للتسليم":["تم التسليم","جارٍ الإصلاح"],"تم التسليم":[],"ملغي":[]};
+const isOpen=o=>o.status!=="تم التسليم"&&o.status!=="ملغي";
+const partsTotal=o=>o.lines.reduce((s,l)=>s+l.qty*l.price,0);
+const invoice=o=>(partsTotal(o)+o.hours*o.rate)*(1-o.discount/100);
+let data=load(KEY,null);
+if(!data){
+ data={orders:[
+   {id:uid(),customer:"محمود علي (مثال)",car:"هيونداي إلنترا",plate:"أ ب ج 1234",issue:"صوت في الفرامل",tech:"حسن الميكانيكي (مثال)",status:"جارٍ الإصلاح",due:todayStr(),lines:[{name:"تيل فرامل (مثال)",qty:1,price:850}],hours:2,rate:250,discount:0,paid:500},
+   {id:uid(),customer:"سارة حسن (مثال)",car:"كيا سيراتو",plate:"د هـ و 5678",issue:"العربية مش بتدور",tech:"عمر الكهربائي (مثال)",status:"جاهزة للتسليم",due:todayStr(),lines:[{name:"بطارية 70 أمبير (مثال)",qty:1,price:3400}],hours:1,rate:250,discount:10,paid:2000},
+   {id:uid(),customer:"يوسف عمر (مثال)",car:"تويوتا كورولا",plate:"",issue:"تغيير زيت وفلاتر",tech:"حسن الميكانيكي (مثال)",status:"جارٍ الفحص",due:todayStr(),lines:[],hours:1,rate:250,discount:0,paid:0}],
+  parts:[
+   {id:"p1",name:"تيل فرامل (مثال)",stock:6,price:850},
+   {id:"p2",name:"بطارية 70 أمبير (مثال)",stock:3,price:3400},
+   {id:"p3",name:"فلتر زيت (مثال)",stock:20,price:180},
+   {id:"p4",name:"دينامو (مثال)",stock:0,price:4200}]};
+ save(KEY,data)}
+$("#due").value=todayStr();
+$("#filter").innerHTML='<option value="">كل الحالات</option>'+STATUSES.map(s=>`<option>${s}</option>`).join("");
+function render(){
+ const q=$("#q").value.trim(),f=$("#filter").value;
+ const open=data.orders.filter(isOpen);
+ const overdue=open.filter(o=>o.due<todayStr());
+ const revenue=data.orders.filter(o=>o.status!=="ملغي").reduce((s,o)=>s+o.paid,0);
+ const done=data.orders.filter(o=>["جاهزة للتسليم","تم التسليم"].includes(o.status));
+ const avg=done.length?done.reduce((s,o)=>s+invoice(o),0)/done.length:0;
+ $("#stats").innerHTML=[["أوامر مفتوحة",open.length],["متأخرة عن التسليم",overdue.length],["إيراد محصّل",money(revenue)+" ج"],["متوسط الفاتورة",money(Math.round(avg))+" ج"]].map(x=>`<div class="stat"><b>${x[1]}</b><span>${x[0]}</span></div>`).join("");
+ const list=data.orders.filter(o=>(!f||o.status===f)&&(!q||o.customer.includes(q)||o.car.includes(q)||o.plate.includes(q)))
+   .sort((a,b)=>(isOpen(b)-isOpen(a))||(a.due<b.due?-1:1));
+ $("#list").innerHTML=list.length?list.map(o=>{
+   const inv=invoice(o),rem=Math.max(0,inv-o.paid);
+   return `<div class="card item"><div><h3>${esc(o.car)} — ${esc(o.customer)}</h3>
+   <div class="meta">${o.plate?esc(o.plate)+" · ":""}${esc(o.issue)} · ${esc(o.tech)} · تسليم ${esc(o.due)} · فاتورة ${money(Math.round(inv))} ج (قطع ${money(partsTotal(o))} + مصنعية ${money(o.hours*o.rate)}${o.discount?" − خصم "+o.discount+"%":""}) · متبقي ${money(Math.round(rem))} ج</div></div>
+   <div class="actions">${o.due<todayStr()&&isOpen(o)?'<span class="chip bad">متأخر</span>':""}<span class="chip">${esc(o.status)}</span>
+   ${NEXT[o.status].map(s=>`<button class="ghost" data-id="${o.id}" data-s="${s}">إلى: ${s}</button>`).join("")}
+   ${isOpen(o)?`<button class="ghost" data-part="${o.id}">إضافة قطعة</button>`:""}
+   ${rem>0&&o.status!=="ملغي"?`<button class="ghost" data-pay="${o.id}">تسجيل دفع</button>`:""}
+   <button class="ghost" data-del="${o.id}">حذف</button></div></div>`}).join("")
+  :'<div class="empty">مفيش أوامر مطابقة</div>';
+ $("#parts").innerHTML=data.parts.map(p=>`<div class="card item"><div><h3>${esc(p.name)}</h3><div class="meta">${money(p.price)} ج</div></div><span class="chip ${p.stock===0?"bad":""}">${p.stock===0?"خلصت":"مخزون "+p.stock}</span></div>`).join("");
+ document.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{
+   const o=data.orders.find(x=>x.id===b.dataset.id);
+   if(b.dataset.s==="جارٍ الإصلاح"&&data.orders.some(x=>x.id!==o.id&&x.tech===o.tech&&x.status==="جارٍ الإصلاح")){
+     $("#err").textContent="الفني بيصلّح سيارة تانية دلوقتي";return}
+   $("#err").textContent="";o.status=b.dataset.s;save(KEY,data);render()});
+ document.querySelectorAll("[data-part]").forEach(b=>b.onclick=()=>{
+   const o=data.orders.find(x=>x.id===b.dataset.part);
+   const names=data.parts.map((p,i)=>(i+1)+") "+p.name+" — "+money(p.price)+" ج (مخزون "+p.stock+")").join("\n");
+   const idx=Number(prompt("اختار رقم القطعة:\n"+names))-1;
+   const part=data.parts[idx];if(!part)return;
+   const qty=Number(prompt("الكمية","1"))||0;
+   if(qty<=0||qty>part.stock){alert("المخزون مش كافي");return}
+   part.stock-=qty;o.lines.push({name:part.name,qty,price:part.price});
+   save(KEY,data);render()});
+ document.querySelectorAll("[data-pay]").forEach(b=>b.onclick=()=>{const o=data.orders.find(x=>x.id===b.dataset.pay);const rem=invoice(o)-o.paid;const v=Number(prompt("المبلغ (المتبقي "+money(Math.round(rem))+" ج)"));if(v>0&&v<=rem){o.paid+=v;save(KEY,data);render()}else if(v)alert("مبلغ غير صالح")});
+ document.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{data.orders=data.orders.filter(x=>x.id!==b.dataset.del);save(KEY,data);render()});
+}
+$("#form").onsubmit=e=>{e.preventDefault();$("#err").textContent="";
+ const tech=$("#tech").value,discount=Number($("#discount").value)||0;
+ if(discount<0||discount>100){$("#err").textContent="نسبة الخصم لازم تكون بين 0 و100";return}
+ if(data.orders.filter(o=>o.tech===tech&&isOpen(o)).length>=4){$("#err").textContent="الفني وصل للسعة القصوى (4 أوامر مفتوحة)";return}
+ if($("#due").value<todayStr()){$("#err").textContent="موعد التسليم في الماضي";return}
+ data.orders.push({id:uid(),customer:$("#customer").value.trim(),car:$("#car").value.trim(),plate:$("#plate").value.trim(),issue:$("#issue").value.trim(),tech,status:"مستلمة",due:$("#due").value,lines:[],hours:Number($("#hours").value)||0,rate:250,discount,paid:0});
+ save(KEY,data);e.target.reset();$("#due").value=todayStr();$("#hours").value=2;$("#discount").value=0;render()};
+$("#q").oninput=render;$("#filter").onchange=render;render();
+
+</script>
+</body>
+</html>

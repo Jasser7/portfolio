@@ -1,0 +1,12 @@
+{
+  "name": "مساعد ذكي",
+  "short_name": "مساعد ذكي",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#0e1116",
+  "theme_color": "#22d3ee",
+  "description": "مساعد ذكي — تطبيق Flutter عربي",
+  "orientation": "portrait-primary",
+  "prefer_related_applications": false,
+  "icons": []
+}
