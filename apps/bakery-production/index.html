@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>إنتاج مخبز — ديمو</title>
+<style>:root{--accent:#f59e0b}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;background:#0e1116;color:#f2f5f9}
+header{padding:20px;max-width:980px;margin:auto}h1{margin:0 0 4px;font-size:30px}.sub{color:#9aa7b8;margin:0}
+main{max-width:980px;margin:auto;padding:0 20px 40px}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:16px 0}
+.stat,.card{background:#171c24;border:1px solid #2a323f;border-radius:16px;padding:16px}.stat b{font-size:24px;display:block}.stat span{color:#9aa7b8;font-size:14px}
+form.card{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px}
+input,select,button{padding:11px;border-radius:12px;border:1px solid #2a323f;background:#11161f;color:#f2f5f9;font:inherit}
+button{cursor:pointer;background:var(--accent);color:#0e1116;font-weight:700;border:none}
+button.ghost{background:#232b38;color:#f2f5f9;font-weight:400;padding:7px 12px;font-size:14px}
+.item{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
+.item h3{margin:0 0 4px;font-size:18px}.meta{color:#9aa7b8;font-size:14px}.chip{background:#232b38;border-radius:999px;padding:3px 12px;font-size:13px;color:var(--accent)}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.toolbar{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap}.toolbar input{flex:1;min-width:180px}
+.note{background:#1d1710;border:1px solid #4a3a1a;color:#e8c98a;border-radius:12px;padding:12px 16px;margin:14px 0;font-size:14px}
+.empty{color:#9aa7b8;text-align:center;padding:36px}.err{color:#ff8a80;min-height:20px;margin:0 0 10px}
+h2{font-size:20px;margin:24px 0 12px}
+</style>
+</head>
+<body>
+<header><h1>إنتاج مخبز</h1><p class="sub">وصفات بمكونات وتكلفة وحدة وربح، دفعات إنتاج بتخصم من المخزون، هالك وطلبات — ديمو ويب، البيانات بتتحفظ في متصفحك (localStorage) وبيانات المثال موسومة.</p></header>
+<main>
+
+<div class="stats" id="stats"></div>
+<p class="err" id="err"></p>
+<form class="card" id="form">
+  <select id="recipe"></select>
+  <input id="count" type="number" min="1" value="1" placeholder="عدد الدفعات" required>
+  <input id="produced" type="number" min="0" placeholder="قطع اتنتجت" required>
+  <input id="waste" type="number" min="0" value="0" placeholder="هالك" required>
+  <button>تسجيل دفعة إنتاج</button>
+</form>
+<div class="toolbar"><input id="q" placeholder="بحث باسم المنتج">
+<select id="filter"><option value="">كل الحالات</option><option>قيد الإنتاج</option><option>انتهت</option><option>ملغية</option></select></div>
+<div id="list"></div>
+<h2>الوصفات وتكلفة الوحدة</h2>
+<div id="recipes"></div>
+<h2>الطلبات</h2>
+<div id="orders"></div>
+
+</main>
+<script>
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>\"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money=v=>Number(v||0).toLocaleString("en-US",{maximumFractionDigits:2});
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const todayStr=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+function load(key,seed){try{const raw=localStorage.getItem(key);if(raw)return JSON.parse(raw)}catch(e){}return seed}
+function save(key,data){localStorage.setItem(key,JSON.stringify(data))}
+
+const KEY="bakery-demo-v1";
+let data=load(KEY,null);
+if(!data){const t=todayStr();data={
+ ingredients:[
+  {id:"i1",name:"دقيق (مثال)",unit:"كجم",cost:25,stock:120},
+  {id:"i2",name:"سكر (مثال)",unit:"كجم",cost:35,stock:40},
+  {id:"i3",name:"زبدة (مثال)",unit:"كجم",cost:320,stock:15},
+  {id:"i4",name:"بيض (مثال)",unit:"قطعة",cost:6,stock:300},
+  {id:"i5",name:"خميرة (مثال)",unit:"كجم",cost:90,stock:5},
+  {id:"i6",name:"كاكاو (مثال)",unit:"كجم",cost:450,stock:4}],
+ recipes:[
+  {id:"r1",name:"كرواسون زبدة (مثال)",price:35,yield:24,lines:[["i1",2],["i3",1],["i2",0.2],["i5",0.05]]},
+  {id:"r2",name:"رغيف بلدي (مثال)",price:5,yield:100,lines:[["i1",10],["i5",0.2]]},
+  {id:"r3",name:"كيك شوكولاتة (مثال)",price:180,yield:4,lines:[["i1",1.2],["i2",1],["i6",0.4],["i4",12],["i3",0.5]]}],
+ batches:[
+  {id:uid(),recipeId:"r2",date:t,count:2,produced:198,waste:6,status:"انتهت"},
+  {id:uid(),recipeId:"r1",date:t,count:3,produced:70,waste:2,status:"قيد الإنتاج"}],
+ orders:[
+  {id:uid(),customer:"كافيه النيل (مثال)",recipeId:"r1",qty:48,due:t,status:"قيد التجهيز"},
+  {id:uid(),customer:"سوبر ماركت السلام (مثال)",recipeId:"r2",qty:300,due:t,status:"جديد"}]};
+ save(KEY,data)}
+const ing=id=>data.ingredients.find(i=>i.id===id);
+const rec=id=>data.recipes.find(r=>r.id===id);
+const batchCost=r=>r.lines.reduce((s,[id,q])=>s+q*(ing(id)?.cost||0),0);
+const unitCost=r=>r.yield>0?batchCost(r)/r.yield:0;
+$("#recipe").innerHTML=data.recipes.map(r=>`<option value="${r.id}">${esc(r.name)} — الدفعة ${r.yield} قطعة</option>`).join("");
+function render(){
+ const t=todayStr();
+ const today=data.batches.filter(b=>b.date===t&&b.status!=="ملغية");
+ const produced=today.reduce((s,b)=>s+b.produced,0),waste=today.reduce((s,b)=>s+b.waste,0);
+ const cost=today.reduce((s,b)=>s+batchCost(rec(b.recipeId))*b.count,0);
+ const due=data.orders.filter(o=>["جديد","قيد التجهيز"].includes(o.status)&&o.due<=t).length;
+ $("#stats").innerHTML=[["إنتاج النهاردة (سليم)",produced-waste],["هالك النهاردة",waste+" ("+(produced?(waste/produced*100).toFixed(1):0)+"%)"],["تكلفة مكونات النهاردة",money(cost)+" ج"],["طلبات مستحقة",due]].map(x=>`<div class="stat"><b>${x[1]}</b><span>${x[0]}</span></div>`).join("");
+ const q=$("#q").value.trim(),f=$("#filter").value;
+ const list=data.batches.filter(b=>(!q||rec(b.recipeId).name.includes(q))&&(!f||b.status===f));
+ $("#list").innerHTML=list.length?list.map(b=>{const r=rec(b.recipeId);return `<div class="card item"><div><h3>${esc(r.name)} — ${b.count} دفعة</h3><div class="meta">${b.date} · أنتج ${b.produced} · هالك ${b.waste} (${b.produced?(b.waste/b.produced*100).toFixed(1):0}%) · سليم ${b.produced-b.waste} · تكلفة ${money(batchCost(r)*b.count)} ج</div></div><div class="actions"><span class="chip">${esc(b.status)}</span>${["قيد الإنتاج","انتهت","ملغية"].filter(s=>s!==b.status).map(s=>`<button class="ghost" data-id="${b.id}" data-s="${s}">${s}</button>`).join("")}<button class="ghost" data-del="${b.id}">حذف</button></div></div>`}).join(""):'<div class="empty">مفيش دفعات مطابقة</div>';
+ $("#recipes").innerHTML=data.recipes.map(r=>{const uc=unitCost(r);return `<div class="card item"><div><h3>${esc(r.name)}</h3><div class="meta">الدفعة ${r.yield} قطعة · ${r.lines.map(([id,q])=>esc(ing(id).name)+" "+q+" "+esc(ing(id).unit)).join(" · ")}</div></div><div class="meta">تكلفة القطعة <b>${money(uc)} ج</b> · بيع ${money(r.price)} ج · ربح <b>${money(r.price-uc)} ج</b> (${r.price?((r.price-uc)/r.price*100).toFixed(0):0}%)</div></div>`}).join("")
+  +`<div class="card"><div class="meta">المخزون: ${data.ingredients.map(i=>esc(i.name)+" "+money(i.stock)+" "+esc(i.unit)).join(" · ")}</div></div>`;
+ $("#orders").innerHTML=data.orders.map(o=>{const r=rec(o.recipeId);return `<div class="card item"><div><h3>${esc(o.customer)}</h3><div class="meta">${esc(r.name)} · ${o.qty} قطعة · التسليم ${o.due} · الإجمالي ${money(o.qty*r.price)} ج · ربح متوقع ${money(o.qty*(r.price-unitCost(r)))} ج</div></div><div class="actions"><span class="chip">${esc(o.status)}</span>${["جديد","قيد التجهيز","اتسلّم","ملغي"].filter(s=>s!==o.status).map(s=>`<button class="ghost" data-oid="${o.id}" data-os="${s}">${s}</button>`).join("")}<button class="ghost" data-odel="${o.id}">حذف</button></div></div>`}).join("");
+ document.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{const x=data.batches.find(v=>v.id===b.dataset.id);
+   if(b.dataset.s==="ملغية"&&x.status!=="ملغية")rec(x.recipeId).lines.forEach(([id,q])=>ing(id).stock+=q*x.count);
+   x.status=b.dataset.s;save(KEY,data);render()});
+ document.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{const x=data.batches.find(v=>v.id===b.dataset.del);
+   if(x.status!=="ملغية")rec(x.recipeId).lines.forEach(([id,q])=>ing(id).stock+=q*x.count);
+   data.batches=data.batches.filter(v=>v.id!==b.dataset.del);save(KEY,data);render()});
+ document.querySelectorAll("[data-os]").forEach(b=>b.onclick=()=>{data.orders.find(v=>v.id===b.dataset.oid).status=b.dataset.os;save(KEY,data);render()});
+ document.querySelectorAll("[data-odel]").forEach(b=>b.onclick=()=>{data.orders=data.orders.filter(v=>v.id!==b.dataset.odel);save(KEY,data);render()});
+}
+$("#form").onsubmit=e=>{e.preventDefault();$("#err").textContent="";
+ const r=rec($("#recipe").value),count=Number($("#count").value);
+ const missing=r.lines.filter(([id,q])=>q*count>ing(id).stock)
+   .map(([id,q])=>ing(id).name+" ناقص "+money(q*count-ing(id).stock)+" "+ing(id).unit);
+ if(missing.length){$("#err").textContent="المخزون مش كافي: "+missing.join("، ");return}
+ r.lines.forEach(([id,q])=>ing(id).stock-=q*count);
+ data.batches.push({id:uid(),recipeId:r.id,date:todayStr(),count,produced:Number($("#produced").value),waste:Number($("#waste").value),status:"قيد الإنتاج"});
+ save(KEY,data);render()};
+$("#q").oninput=render;$("#filter").onchange=render;render();
+
+</script>
+</body>
+</html>
