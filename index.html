@@ -1,87 +1,1911 @@
-<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>جاسر رمضان — مطوّر Flutter يبني تجارب تتحرك</title><meta name="description" content="بورتفوليو جاسر رمضان: 57 عملًا منشورًا و44 تطبيق Flutter، تجارب حية قابلة للفتح.">
-<link rel="icon" href="assets/favicon.svg"><style>
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:system-ui,'Segoe UI',Tahoma,sans-serif;background:#f4efe6;color:#111;overflow-x:hidden}
-nav{position:fixed;inset:0 0 auto;z-index:20;display:flex;justify-content:space-between;align-items:center;padding:14px 5vw;mix-blend-mode:difference;color:#fff}
-nav a{color:#fff;text-decoration:none;font-weight:700;margin-inline-start:18px} .logo{font-size:28px;font-weight:900;letter-spacing:-2px}
-#orb{position:fixed;z-index:15;width:34px;height:34px;border-radius:50%;background:#e30613;box-shadow:0 10px 30px #e3061366;top:18vh;right:6vw;cursor:pointer;transition:transform .15s}
-#orb:active{transform:scale(.8) rotate(45deg);border-radius:8px}
-.hero{min-height:100svh;display:grid;align-content:center;padding:110px 6vw 60px;position:relative}
-.hero h1{font-size:clamp(52px,11vw,150px);line-height:.95;margin:0;font-weight:950;letter-spacing:-3px}
-.hero h1 em{color:#e30613;font-style:normal} .hero p{font-size:clamp(19px,2.6vw,30px);max-width:760px;line-height:1.7}
-.stats{display:flex;gap:14px;flex-wrap:wrap;margin-top:26px} .stat{border:2px solid #111;border-radius:18px;padding:14px 20px;background:#fff8} .stat b{font-size:34px;display:block}
-.btn{display:inline-block;background:var(--acc,#e30613);color:#111;padding:14px 24px;border-radius:999px;text-decoration:none;font-weight:900;margin-top:18px}
-.scene{min-height:100svh;background:var(--bg);color:#fff;display:grid;grid-template-columns:1.1fr .9fr;align-items:center;gap:5vw;padding:90px 7vw;position:relative;overflow:hidden}
-.scene:before{content:"";position:absolute;width:55vw;height:55vw;border:2px solid var(--acc);border-radius:50%;opacity:.25;left:-18vw;top:-18vw}
-.scene h2{font-size:clamp(58px,10vw,140px);margin:0;line-height:1} .scene h3{font-size:clamp(26px,4vw,48px);color:var(--acc);margin:10px 0}
-.scene p{font-size:20px;line-height:1.9;max-width:620px} .kicker{color:var(--acc);font-weight:800;letter-spacing:1px}
-.phone{margin:0;justify-self:center;width:min(340px,82vw);transform:rotate(-3deg)} .phone img{width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:38px;border:10px solid #111;box-shadow:0 35px 80px #0009;background:#ddd}
-.phone figcaption{text-align:center;opacity:.75;margin-top:10px;font-size:13px}
-section.plain{padding:100px 6vw} h2.big{font-size:clamp(42px,7vw,90px);margin:0 0 16px} .lead{font-size:21px;line-height:1.9;max-width:820px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px;margin-top:36px}
-.card{background:#111;color:#fff;border-radius:22px;padding:26px;text-decoration:none;min-height:150px;display:flex;flex-direction:column;justify-content:space-between;transition:.25s} .card:hover{transform:translateY(-6px) rotate(-1deg);background:#e30613} .card b{font-size:25px}
-.reels{display:grid;grid-auto-flow:column;grid-auto-columns:min(300px,78vw);gap:18px;overflow-x:auto;padding:24px 2px}
-.reel{aspect-ratio:9/16;border-radius:28px;padding:24px;color:#fff;text-decoration:none;display:flex;flex-direction:column;justify-content:flex-end;font-size:28px;font-weight:900;background:linear-gradient(160deg,#063d2e,#0a7a55)}
-.reel:nth-child(2){background:linear-gradient(160deg,#171310,#8a6a2f)} .reel:nth-child(3){background:linear-gradient(160deg,#0b2a4a,#57c7ff)} .reel:nth-child(4){background:linear-gradient(160deg,#3d1608,#ff9a3d)}
-.reel small{font-size:15px;font-weight:600;opacity:.9}
-.game{background:#111;color:#fff;border-radius:34px;padding:34px;margin-top:30px} #track{height:90px;background:#222;border-radius:20px;position:relative;overflow:hidden;margin:22px 0}
-#star{position:absolute;top:22px;right:0;width:46px;height:46px;border-radius:50%;background:#ffd23f;display:grid;place-items:center;font-size:26px}
-#zone{position:absolute;top:0;bottom:0;right:62%;width:14%;background:#e3061355;border-inline:2px dashed #e30613}
-button{font:inherit;font-weight:900;border:0;border-radius:999px;padding:14px 26px;background:#e30613;color:#fff;cursor:pointer}
-footer{background:#e30613;color:#fff;padding:90px 6vw} footer h2{font-size:clamp(44px,8vw,110px);margin:0} footer a{color:#fff;font-weight:900}
-.reveal{opacity:0;transform:translateY(45px);transition:.8s} .reveal.in{opacity:1;transform:none}
-@media(max-width:760px){.scene{grid-template-columns:1fr;padding-top:80px}nav a:not(.logo){display:none}#orb{width:26px;height:26px}}
-</style></head><body>
-<nav><a class="logo" href="#top">JR●</a><span><a href="#work">شغلي</a><a href="#archive">كل الأعمال</a><a href="#about">مين جاسر؟</a><a href="cv.pdf">السيرة الذاتية</a><a href="en/">EN</a></span></nav>
-<div id="orb" title="اضغطني"></div>
-<header class="hero" id="top"><p class="kicker">Flutter Developer · Egypt</p><h1>أنا جاسر.<br>أبني تطبيقات<br><em>تتحرك وتُجرَّب.</em></h1>
-<p>مش صور في معرض. كل مشروع هنا تقدر تفتحه وتلمسه بنفسك: تسميع قرآن، متجر يتحرك بإمالة هاتفك، عقارات، أكل، فلوس، وذكاء اصطناعي.</p>
-<div class="stats"><div class="stat"><b>57</b>عملًا منشورًا</div><div class="stat"><b>44</b>تطبيق Flutter</div><div class="stat"><b>100%</b>روابط حية للتجربة</div></div>
-<a class="btn" href="#work">انزل شوف الشغل ↓</a></header>
-<main id="work"><section class="scene" id="wardi" style="--bg:#063d2e;--acc:#d8b45a">
- <div class="scene-copy reveal"><p class="kicker">Flutter · Cloudflare · Deepgram</p><h2>وِردي</h2><h3>تسميع وتصحيح تلاوة</h3><p>يسمع الآية، يحدد موضع الخطأ، ويقول «غير واضح» بدل ما يخمّن. تجربة عربية كاملة للكبار والأطفال.</p>
- <a class="btn" href="https://jasser7.github.io/wardi/" target="_blank" rel="noopener">جرّب المشروع الحي ↗</a></div>
- <figure class="phone reveal"><img src="assets/shots/shot-wardi-m.webp" alt="معاينة تصميم وِردي" loading="lazy"><figcaption>معاينة تصميم — ليست لقطة هاتف حقيقية</figcaption></figure>
-</section><section class="scene" id="tilt" style="--bg:#171310;--acc:#c9a35c">
- <div class="scene-copy reveal"><p class="kicker">Web · Sensors · White-label</p><h2>ستاندي</h2><h3>متجر يتحرك مع هاتفك</h3><p>ميل الهاتف فتتحرك الجاكيتات على الستاند، اختر اللون والمقاس، والطقم يتنسق وينزل في الكيس. داشبورد يغيّر البراند كله.</p>
- <a class="btn" href="apps/tilt-store/" target="_blank" rel="noopener">جرّب المشروع الحي ↗</a></div>
- <figure class="phone reveal"><img src="assets/shots/shot-fathy-real-estate-m.webp" alt="معاينة تصميم ستاندي" loading="lazy"><figcaption>معاينة تصميم — ليست لقطة هاتف حقيقية</figcaption></figure>
-</section><section class="scene" id="aqary" style="--bg:#0b2a4a;--acc:#57c7ff">
- <div class="scene-copy reveal"><p class="kicker">Flutter · CRM</p><h2>عقاري</h2><h3>مكتب عقاري في جيبك</h3><p>عملاء وعقارات ومتابعات للمكتب العقاري، بواجهة عربية سريعة وتجربة حية قابلة للفتح.</p>
- <a class="btn" href="classic.html" target="_blank" rel="noopener">جرّب المشروع الحي ↗</a></div>
- <figure class="phone reveal"><img src="assets/shots/shot-aqary-m.webp" alt="معاينة تصميم عقاري" loading="lazy"><figcaption>معاينة تصميم — ليست لقطة هاتف حقيقية</figcaption></figure>
-</section><section class="scene" id="aklty" style="--bg:#3d1608;--acc:#ff9a3d">
- <div class="scene-copy reveal"><p class="kicker">Flutter · Local-first</p><h2>أكلتي</h2><h3>وجباتك مخططة</h3><p>تخطيط وجبات ووصفات وقوائم تسوق، من فكرة يومية بسيطة لتطبيق كامل.</p>
- <a class="btn" href="https://jasser7.github.io/aklty-meal-planner/" target="_blank" rel="noopener">جرّب المشروع الحي ↗</a></div>
- <figure class="phone reveal"><img src="assets/shots/shot-aklty-meal-planner-m.webp" alt="معاينة تصميم أكلتي" loading="lazy"><figcaption>معاينة تصميم — ليست لقطة هاتف حقيقية</figcaption></figure>
-</section><section class="scene" id="masareefi" style="--bg:#10261c;--acc:#43e08a">
- <div class="scene-copy reveal"><p class="kicker">Flutter · Finance</p><h2>مصاريفي</h2><h3>فلوسك تحت عينك</h3><p>تتبع مصروفات وميزانية بوضوح، من غير تعقيد محاسبي.</p>
- <a class="btn" href="https://jasser7.github.io/masareefi/" target="_blank" rel="noopener">جرّب المشروع الحي ↗</a></div>
- <figure class="phone reveal"><img src="assets/shots/shot-masareefi-m.webp" alt="معاينة تصميم مصاريفي" loading="lazy"><figcaption>معاينة تصميم — ليست لقطة هاتف حقيقية</figcaption></figure>
-</section><section class="scene" id="bone" style="--bg:#160b2e;--acc:#a78bfa">
- <div class="scene-copy reveal"><p class="kicker">AI · Flutter</p><h2>بونزكان</h2><h3>ذكاء اصطناعي طبي</h3><p>فحص أشعة عظام من صورة، مع عرض نتيجة واضح وتنبيه أن القرار الطبي للطبيب.</p>
- <a class="btn" href="https://jasser7.github.io/bonescan-ai/" target="_blank" rel="noopener">جرّب المشروع الحي ↗</a></div>
- <figure class="phone reveal"><img src="assets/shots/shot-bonescan-m.webp" alt="معاينة تصميم بونزكان" loading="lazy"><figcaption>معاينة تصميم — ليست لقطة هاتف حقيقية</figcaption></figure>
-</section>
-<section class="plain"><h2 class="big">تجارب عمودية</h2><p class="lead">أعمال مصممة للهاتف أولًا. افتح أي بطاقة وجرّبها بنفسك.</p>
-<div class="reels"><a class="reel" href="https://jasser7.github.io/wardi/">وِردي<small>تسميع وتصحيح تلاوة</small></a>
-<a class="reel" href="apps/tilt-store/">ستاندي<small>متجر بإمالة الهاتف</small></a>
-<a class="reel" href="classic.html">عقاري<small>إدارة مكتب عقاري</small></a>
-<a class="reel" href="https://jasser7.github.io/aklty-meal-planner/">أكلتي<small>تخطيط وجبات</small></a></div></section>
-<section class="plain" id="archive"><h2 class="big">كل الأعمال</h2><p class="lead">من 57 عملًا منشورًا، دي عيّنة بروابط حية. الباقي في <a href="classic.html">النسخة الكلاسيكية الكاملة</a>. الصور معاينات تصميم، ليست لقطات هاتف حقيقية.</p><div class="grid"><a class="card reveal" href="apps/zakat/"><b>حاسبة الزكاة</b><span>افتح التجربة ↗</span></a><a class="card reveal" href="apps/study-planner/"><b>جدول مذاكرة</b><span>افتح التجربة ↗</span></a><a class="card reveal" href="apps/weight-tracker/"><b>متابع وزن</b><span>افتح التجربة ↗</span></a><a class="card reveal" href="apps/installments/"><b>حاسبة أقساط</b><span>افتح التجربة ↗</span></a><a class="card reveal" href="apps/voice-notes/"><b>ملاحظات صوتية</b><span>افتح التجربة ↗</span></a><a class="card reveal" href="apps/tickets/"><b>بطاقة تذاكر</b><span>افتح التجربة ↗</span></a><a class="card reveal" href="apps/habits/"><b>متابع عادات</b><span>افتح التجربة ↗</span></a><a class="card reveal" href="apps/workspace-board/"><b>مساحة عمل ذكية</b><span>افتح التجربة ↗</span></a><a class="card reveal" href="apps/file-vault/"><b>خزنة ملفات محلية</b><span>افتح التجربة ↗</span></a><a class="card reveal" href="apps/sketch-notes/"><b>رسم وملاحظات</b><span>افتح التجربة ↗</span></a><a class="card reveal" href="apps/srs-flashcards/"><b>بطاقات حفظ ذكية</b><span>افتح التجربة ↗</span></a><a class="card reveal" href="apps/wallet-cards/"><b>محفظة كروتي</b><span>افتح التجربة ↗</span></a><a class="card reveal" href="apps/offline-trip-map/"><b>خريطة رحلات أوفلاين</b><span>افتح التجربة ↗</span></a><a class="card reveal" href="apps/audio-library/"><b>مكتبة صوتياتي</b><span>افتح التجربة ↗</span></a><a class="card reveal" href="apps/pharmacy-manager/"><b>إدارة صيدلية</b><span>افتح التجربة ↗</span></a><a class="card reveal" href="apps/school-manager/"><b>إدارة مدرسة</b><span>افتح التجربة ↗</span></a><a class="card reveal" href="apps/auto-workshop/"><b>ورشة سيارات</b><span>افتح التجربة ↗</span></a><a class="card reveal" href="apps/law-office/"><b>مكتب محاماة</b><span>افتح التجربة ↗</span></a><a class="card reveal" href="apps/rental-manager/"><b>إدارة إيجارات</b><span>افتح التجربة ↗</span></a><a class="card reveal" href="apps/training-center/"><b>مركز تدريب</b><span>افتح التجربة ↗</span></a><a class="card reveal" href="apps/fleet-manager/"><b>إدارة أسطول</b><span>افتح التجربة ↗</span></a><a class="card reveal" href="apps/clinic-manager/"><b>إدارة عيادة</b><span>افتح التجربة ↗</span></a></div></section>
-<section class="plain"><h2 class="big">العب ثانية</h2><p class="lead">اضغط «ابدأ» ثم «امسك النجمة» وهي داخل المنطقة الحمراء.</p>
-<div class="game"><div id="track"><div id="zone"></div><div id="star">★</div></div><button id="play">ابدأ</button> <button id="catch">امسك النجمة</button> <b id="score"></b></div></section>
-<section class="plain" id="about"><h2 class="big">مين جاسر؟</h2><p class="lead">جاسر رمضان، مطوّر Flutter من مصر، بكالوريوس علوم حاسوب من الجامعة العربية المفتوحة. أبني منتجات عربية كاملة: واجهة، تجربة، داشبورد، وسيرفر — وأفضّل رابطًا حيًا يفتح على الهاتف على أي وصف طويل.</p>
-<p><a class="btn" href="cv.pdf">حمّل السيرة الذاتية PDF</a></p></section></main>
-<footer><h2>نشتغل مع بعض؟</h2><p>عندك فكرة تطبيق أو موقع؟ ابعتلي.</p><p><a href="mailto:jaserramdan18@gmail.com">jaserramdan18@gmail.com</a> · <a href="https://github.com/Jasser7">GitHub</a> · <a href="https://www.linkedin.com/in/jasserramadan-64992920a">LinkedIn</a></p></footer>
-<script>
-const orb=document.getElementById('orb');
-addEventListener('scroll',()=>{const p=scrollY/(document.body.scrollHeight-innerHeight);orb.style.top=(15+p*65)+'vh';orb.style.right=(6+Math.sin(p*12)*3)+'vw';orb.style.transform=`rotate(${p*720}deg)`},{passive:true});
-orb.onclick=()=>scrollBy({top:innerHeight,behavior:'smooth'});
-const io=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting&&e.target.classList.add('in')),{threshold:.15});
-document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
-let raf,x=0,dir=1,playing=false;const star=document.getElementById('star'),track=document.getElementById('track'),score=document.getElementById('score');
-function step(){x+=dir*4;const max=track.clientWidth-46;if(x>max||x<0)dir*=-1;x=Math.max(0,Math.min(max,x));star.style.transform=`translateX(${-x}px)`;if(playing)raf=requestAnimationFrame(step)}
-play.onclick=()=>{playing=true;x=0;dir=1;score.textContent='';cancelAnimationFrame(raf);step()};
-catch.onclick=()=>{if(!playing)return;playing=false;cancelAnimationFrame(raf);const pct=x/track.clientWidth*100;const d=Math.abs(pct-69);score.textContent=d<7?'مسكتها! 🎯':('قريب… بعدت '+Math.round(d)+'% عن الهدف')};
-</script></body></html>
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>جاسر رمضان — مطوّر Flutter | Jasser Ramadan</title>
+<meta name="description" content="جاسر رمضان، مطوّر Flutter من القاهرة، متخصص في تطبيقات عربية RTL. سبعة وخمسون عملًا منشورًا في الإنتاجية وإدارة الأعمال والخدمات اليومية، بواجهات مصممة للمستخدم العربي.">
+<link rel="canonical" href="https://jasser7.github.io/portfolio/">
+<link rel="alternate" hreflang="ar" href="https://jasser7.github.io/portfolio/">
+<link rel="alternate" hreflang="en" href="https://jasser7.github.io/portfolio/en/">
+<link rel="alternate" hreflang="x-default" href="https://jasser7.github.io/portfolio/">
+<meta name="theme-color" content="#08090b">
+<meta name="author" content="Jasser Ramadan">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="جاسر رمضان">
+<meta property="og:locale" content="ar_EG">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:title" content="جاسر رمضان — مطوّر Flutter">
+<meta property="og:description" content="سبعة وخمسون عملًا منشورًا بواجهات عربية RTL أصيلة، في الإنتاجية وإدارة الأعمال والخدمات اليومية.">
+<meta property="og:url" content="https://jasser7.github.io/portfolio/">
+<meta property="og:image" content="https://jasser7.github.io/portfolio/assets/og.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="جاسر رمضان — مطوّر Flutter">
+<meta name="twitter:description" content="سبعة وخمسون عملًا منشورًا بواجهات عربية RTL أصيلة، في الإنتاجية وإدارة الأعمال والخدمات اليومية.">
+<meta name="twitter:image" content="https://jasser7.github.io/portfolio/assets/og.png">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/plex-400-ar.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/plex-700-ar.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/shots/shot-wardi-m.webp" as="image" fetchpriority="high">
+<link rel="stylesheet" href="styles.css?v=4">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+{"@type":"Person","@id":"https://jasser7.github.io/portfolio/#person","name":"Jasser Ramadan Hassanein","alternateName":"جاسر رمضان","jobTitle":"Flutter app developer","description":"Computer science graduate building Arabic-first Flutter apps.","url":"https://jasser7.github.io/portfolio/","email":"mailto:jaserramdan18@gmail.com","sameAs":["https://github.com/Jasser7","https://www.linkedin.com/in/jasserramadan-64992920a"],"address":{"@type":"PostalAddress","addressLocality":"Cairo","addressCountry":"EG"},"alumniOf":{"@type":"CollegeOrUniversity","name":"Arab Open University"},"knowsLanguage":["ar","en"]},
+{"@type":"ItemList","name":"Published apps","numberOfItems":57,"itemListElement":[
+{"@type": "ListItem", "position": 1, "name": "وردي", "url": "https://jasser7.github.io/wardi/"},
+{"@type": "ListItem", "position": 2, "name": "مصاريفي", "url": "https://jasser7.github.io/masareefi/"},
+{"@type": "ListItem", "position": 3, "name": "كاشير مطعم", "url": "https://jasser7.github.io/restaurant-pos/"},
+{"@type": "ListItem", "position": 4, "name": "مستحقاتي", "url": "https://jasser7.github.io/mostahakati/"},
+{"@type": "ListItem", "position": 5, "name": "متابع التقديمات", "url": "https://jasser7.github.io/job-tracker/"},
+{"@type": "ListItem", "position": 6, "name": "مذاكرة", "url": "https://jasser7.github.io/mudakara/"},
+{"@type": "ListItem", "position": 7, "name": "أكلتي", "url": "https://jasser7.github.io/aklty-meal-planner/"},
+{"@type": "ListItem", "position": 8, "name": "ميراث", "url": "https://jasser7.github.io/mirath-guide/"},
+{"@type": "ListItem", "position": 9, "name": "الزرار العائم", "url": "https://github.com/Jasser7/floating-button"},
+{"@type": "ListItem", "position": 10, "name": "حاسبة الزكاة", "url": "https://jasser7.github.io/portfolio/apps/zakat/"},
+{"@type": "ListItem", "position": 11, "name": "جدول مذاكرة", "url": "https://jasser7.github.io/portfolio/apps/study-planner/"},
+{"@type": "ListItem", "position": 12, "name": "متابع وزن", "url": "https://jasser7.github.io/portfolio/apps/weight-tracker/"},
+{"@type": "ListItem", "position": 13, "name": "حاسبة أقساط", "url": "https://jasser7.github.io/portfolio/apps/installments/"},
+{"@type": "ListItem", "position": 14, "name": "ملاحظات صوتية", "url": "https://jasser7.github.io/portfolio/apps/voice-notes/"},
+{"@type": "ListItem", "position": 15, "name": "بطاقة تذاكر", "url": "https://jasser7.github.io/portfolio/apps/tickets/"},
+{"@type": "ListItem", "position": 16, "name": "حاسبة ساعات النوم", "url": "https://jasser7.github.io/portfolio/apps/sleep/"},
+{"@type": "ListItem", "position": 17, "name": "متابع عادات", "url": "https://jasser7.github.io/portfolio/apps/habits/"},
+{"@type": "ListItem", "position": 18, "name": "بونزكان — فحص أشعة العظام", "url": "https://jasser7.github.io/bonescan-ai/"},
+{"@type": "ListItem", "position": 19, "name": "دنتاسكان — فحص صحة الفم", "url": "https://jasser7.github.io/dentascan-ai/"},
+{"@type": "ListItem", "position": 20, "name": "حاسبة السعرات — احتياجك اليومي والماكروز", "url": "https://jasser7.github.io/portfolio/apps/calories/"},
+{"@type": "ListItem", "position": 21, "name": "متابع مياه — كام كوباية شربت النهاردة", "url": "https://jasser7.github.io/portfolio/apps/water/"},
+{"@type": "ListItem", "position": 22, "name": "الروشتة — اقرأ الروشتة من صورة", "url": "https://jasser7.github.io/roshtha-ai/"},
+{"@type": "ListItem", "position": 23, "name": "عقاري — إدارة عملاء وعقارات للمكتب العقاري", "url": "https://jasser7.github.io/aqary-real-estate-crm/"},
+{"@type": "ListItem", "position": 24, "name": "عربيتي — مصاريف العربية والبنزين والصيانة", "url": "https://jasser7.github.io/arabity-demo/"},
+{"@type": "ListItem", "position": 25, "name": "فتحي العقارية — صفحة هبوط لوسيط عقاري سعودي", "url": "https://jasser7.github.io/fathy-real-estate/"},
+{"@type": "ListItem", "position": 26, "name": "تقسيم فاتورة", "url": "https://jasser7.github.io/portfolio/apps/tip-splitter/"},
+{"@type": "ListItem", "position": 27, "name": "مولد كلمات مرور", "url": "https://jasser7.github.io/portfolio/apps/password-forge/"},
+{"@type": "ListItem", "position": 28, "name": "محول عملات", "url": "https://jasser7.github.io/portfolio/apps/currency-manual/"},
+{"@type": "ListItem", "position": 29, "name": "مخزون مطبخي", "url": "https://jasser7.github.io/portfolio/apps/pantry-stock/"},
+{"@type": "ListItem", "position": 30, "name": "مؤقت مطبخ", "url": "https://jasser7.github.io/portfolio/apps/kitchen-timer/"},
+{"@type": "ListItem", "position": 31, "name": "اشتراكاتي", "url": "https://jasser7.github.io/portfolio/apps/subscriptions-tracker/"},
+{"@type": "ListItem", "position": 32, "name": "مصاريف جماعية", "url": "https://jasser7.github.io/portfolio/apps/group-expenses/"},
+{"@type": "ListItem", "position": 33, "name": "صيانة بيتي", "url": "https://jasser7.github.io/portfolio/apps/home-maintenance/"},
+{"@type": "ListItem", "position": 34, "name": "مكتبتي", "url": "https://jasser7.github.io/portfolio/apps/maktabaty-books/"},
+{"@type": "ListItem", "position": 35, "name": "نباتي", "url": "https://jasser7.github.io/portfolio/apps/nabaty-plant-care/"},
+{"@type": "ListItem", "position": 36, "name": "رحلتي", "url": "https://jasser7.github.io/portfolio/apps/rehlaty-trip-planner/"},
+{"@type": "ListItem", "position": 37, "name": "إدارة عيادة", "url": "https://jasser7.github.io/portfolio/apps/clinic-manager/"},
+{"@type": "ListItem", "position": 38, "name": "مخزون محلي", "url": "https://jasser7.github.io/portfolio/apps/shop-inventory/"},
+{"@type": "ListItem", "position": 39, "name": "طلبات توصيل", "url": "https://jasser7.github.io/portfolio/apps/delivery-orders/"},
+{"@type": "ListItem", "position": 40, "name": "حجوزات خدمات", "url": "https://jasser7.github.io/portfolio/apps/booking-manager/"},
+{"@type": "ListItem", "position": 41, "name": "مساعد ذكي", "url": "https://jasser7.github.io/portfolio/apps/smart-assistant/"},
+{"@type": "ListItem", "position": 42, "name": "مركز صيانة أجهزة", "url": "https://jasser7.github.io/portfolio/apps/service-center/"},
+{"@type": "ListItem", "position": 43, "name": "مساحة عمل ذكية", "url": "https://jasser7.github.io/portfolio/apps/workspace-board/"},
+{"@type": "ListItem", "position": 44, "name": "خزنة ملفات محلية", "url": "https://jasser7.github.io/portfolio/apps/file-vault/"},
+{"@type": "ListItem", "position": 45, "name": "رسم وملاحظات", "url": "https://jasser7.github.io/portfolio/apps/sketch-notes/"},
+{"@type": "ListItem", "position": 46, "name": "بطاقات حفظ ذكية", "url": "https://jasser7.github.io/portfolio/apps/srs-flashcards/"},
+{"@type": "ListItem", "position": 47, "name": "محفظة كروتي", "url": "https://jasser7.github.io/portfolio/apps/wallet-cards/"},
+{"@type": "ListItem", "position": 48, "name": "خريطة رحلات أوفلاين", "url": "https://jasser7.github.io/portfolio/apps/offline-trip-map/"},
+{"@type": "ListItem", "position": 49, "name": "مكتبة صوتياتي", "url": "https://jasser7.github.io/portfolio/apps/audio-library/"},
+{"@type": "ListItem", "position": 50, "name": "إدارة أسطول", "url": "https://jasser7.github.io/portfolio/apps/fleet-manager/"},
+{"@type": "ListItem", "position": 51, "name": "إدارة صيدلية", "url": "https://jasser7.github.io/portfolio/apps/pharmacy-manager/"},
+{"@type": "ListItem", "position": 52, "name": "إدارة مدرسة", "url": "https://jasser7.github.io/portfolio/apps/school-manager/"},
+{"@type": "ListItem", "position": 53, "name": "ورشة سيارات", "url": "https://jasser7.github.io/portfolio/apps/auto-workshop/"},
+{"@type": "ListItem", "position": 54, "name": "إنتاج مخبز", "url": "https://jasser7.github.io/portfolio/apps/bakery-production/"},
+{"@type": "ListItem", "position": 55, "name": "مكتب محاماة", "url": "https://jasser7.github.io/portfolio/apps/law-office/"},
+{"@type": "ListItem", "position": 56, "name": "إدارة إيجارات", "url": "https://jasser7.github.io/portfolio/apps/rental-manager/"},
+{"@type": "ListItem", "position": 57, "name": "مركز تدريب", "url": "https://jasser7.github.io/portfolio/apps/training-center/"}
+]}]}
+</script>
+<style id="motion-v2">
+@media (prefers-reduced-motion: no-preference){
+  html.motion-ready .reveal{opacity:0}
+  html.motion-ready .reveal.is-in{opacity:1;animation:rise .7s cubic-bezier(.2,.7,.3,1) both;animation-delay:var(--d,0ms)}
+  html.motion-ready .card.reveal.is-in{animation-name:riseCard}
+  @keyframes rise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+  @keyframes riseCard{from{opacity:0;transform:translateY(28px) scale(.96)}to{opacity:1;transform:none}}
+  .hero__art .phone:nth-child(3) img{animation-delay:4s}
+  .btn{transition:transform .18s ease,box-shadow .18s ease,filter .18s ease}
+  .btn:hover{transform:translateY(-2px);filter:brightness(1.04)}
+  .btn:active{transform:translateY(0) scale(.98)}
+  .card{transition:transform .25s ease,border-color .25s ease}
+  .card:hover{transform:translateY(-4px)}
+}
+</style>
+<noscript><style>.reveal{opacity:1!important}</style></noscript>
+<style id="marquee-css">
+.marquee{position:relative;overflow:hidden;direction:ltr;padding:18px 0;min-height:132px;border-block:1px solid var(--line);background:linear-gradient(180deg,rgba(255,255,255,.022),transparent)}
+.marquee::before,.marquee::after{content:"";position:absolute;top:0;bottom:0;width:64px;z-index:2;pointer-events:none}
+.marquee::before{right:0;background:linear-gradient(270deg,var(--bg),transparent)}
+.marquee::after{left:0;background:linear-gradient(90deg,var(--bg),transparent)}
+.marquee__track{display:flex;gap:12px;width:max-content;direction:ltr;will-change:transform}
+.marquee__item{display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit;background:#121218;border:1px solid var(--line);border-radius:14px;padding:7px 13px 7px 7px;transition:border-color .2s ease,transform .2s ease}
+.marquee__item:hover{border-color:var(--line-strong);transform:translateY(-2px)}
+.marquee__item img{width:56px;height:96px;object-fit:cover;object-position:top center;border-radius:9px;display:block}
+.marquee__item span{font-size:13.5px;white-space:nowrap;direction:rtl}
+@media (prefers-reduced-motion: no-preference){
+  .hero__art .phone img.anim-in{animation:heroIn .55s cubic-bezier(.2,.7,.3,1) both}
+  @keyframes heroIn{from{opacity:0;transform:translateY(34px) scale(1.02)}to{opacity:1;transform:none}}
+}
+@media (prefers-reduced-motion: reduce){.marquee{overflow-x:auto}}
+</style>
+<style>.sim-note{font-size:11.5px;color:#8b8b97;margin:8px 0 0;text-align:center;line-height:1.5}</style>
+<script id="motion-ready">document.documentElement.classList.add("motion-ready");</script>
+<style id="hero-frame-css">
+.hero__art .phone.phone--main{width:min(52%,232px);padding:7px;border-radius:34px;z-index:2;transform:rotate(4deg);
+  box-shadow:0 0 0 1px rgba(255,255,255,.10),0 30px 64px -28px rgba(0,0,0,.95),0 2px 8px rgba(0,0,0,.5)}
+.hero__art .phone.phone--peek{width:min(44%,196px);margin-inline-end:-10%;padding:6px;z-index:1;
+  transform:rotate(-7deg) translateY(-10px);opacity:.95;filter:saturate(.9) brightness(.8)}
+.hero__art{overflow:hidden}
+.hero__art .phone{overflow:hidden}
+.hero__art .phone img{display:block;width:100%;border-radius:inherit}
+@media (max-width:699px){
+  .hero__art{gap:8px}
+  .hero__art .phone.phone--main{width:min(60%,252px);transform:rotate(3deg);padding:6px;border-radius:30px}
+  .hero__art .phone.phone--peek{width:min(34%,138px);margin-inline-end:-6%;transform:rotate(-6deg) translateY(-6px)}
+}
+</style>
+<style id="hero-v1-css">
+.hero__art .phone--main{position:relative;--pad:7px;--rot:4deg}
+.hero__art .phone--main .hero-layer{position:absolute;inset:var(--pad);width:calc(100% - (var(--pad) * 2));height:calc(100% - (var(--pad) * 2));
+  object-fit:cover;object-position:top center;border-radius:26px;opacity:0;z-index:1;
+  will-change:transform,opacity,filter;
+  transition:opacity 1.05s cubic-bezier(.22,1,.36,1),transform 1.15s cubic-bezier(.22,1,.36,1),filter 1.05s cubic-bezier(.22,1,.36,1)}
+.hero__art .phone--main .hero-layer.is-on{opacity:1;transform:scale(1);filter:blur(0);z-index:2}
+.hero__art .phone--main .hero-layer.out{opacity:0;transform:scale(1.07);filter:blur(9px);z-index:1}
+.hero__art .phone--main.swap{animation:phoneLift 1.15s cubic-bezier(.22,1,.36,1)}
+@keyframes phoneLift{0%{transform:rotate(var(--rot)) translateY(0)}40%{transform:rotate(calc(var(--rot) - .8deg)) translateY(-7px)}100%{transform:rotate(var(--rot)) translateY(0)}}
+@media (max-width:699px){.hero__art .phone--main{--pad:6px;--rot:3deg}.hero__art .phone--main .hero-layer{border-radius:24px}}
+@media (prefers-reduced-motion: reduce){
+  .hero__art .phone--main .hero-layer{transition:none}
+  .hero__art .phone--main.swap{animation:none}
+}
+.hero__art .phone--main{aspect-ratio:390/844}
+.hero__art .phone--main .hero-layer{inset:var(--pad);height:calc(100% - (var(--pad) * 2))}
+@media (max-width:699px){.hero__art .phone--main{aspect-ratio:390/844}}
+</style>
+</head>
+<body>
+
+<a class="skip" href="#main">تخطَّ للمحتوى</a>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="جاسر رمضان — الصفحة الرئيسية">
+      <span class="brand__mark" aria-hidden="true">JR</span>
+      <span>جاسر رمضان<span class="brand__sub"> · مطوّر Flutter</span></span>
+    </a>
+
+    <nav class="nav" aria-label="التنقل الرئيسي">
+      <a href="#projects">المشاريع</a>
+      <a href="#services">الخدمات</a>
+      <a href="#cv">السيرة</a>
+      <a href="#contact">تواصل</a>
+    </nav>
+
+    <div class="header-actions">
+      <a class="lang-switch" href="en/" lang="en" hreflang="en" aria-label="English version">EN</a>
+      <a class="icon-btn wa-btn" href="https://wa.me/201149324128?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%20%D8%AC%D8%A7%D8%B3%D8%B1%D8%8C%20%D8%B4%D9%81%D8%AA%20%D8%A7%D9%84%D8%A8%D9%88%D8%B1%D8%AA%D9%81%D9%88%D9%84%D9%8A%D9%88%20%D9%88%D8%AD%D8%A7%D8%A8%D8%A8%20%D8%A3%D8%AA%D9%83%D9%84%D9%85%20%D9%85%D8%B9%D8%A7%D9%83." target="_blank" rel="noopener" aria-label="واتساب">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.95 1.17-.17.2-.35.22-.65.07-.3-.15-1.27-.47-2.42-1.5-.9-.8-1.5-1.79-1.68-2.09-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.61-.92-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.03 1.01-1.03 2.46 0 1.45 1.06 2.85 1.21 3.05.15.2 2.09 3.2 5.07 4.48.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.42.25-.7.25-1.29.17-1.42-.07-.12-.27-.2-.57-.35zM12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38c1.45.79 3.08 1.21 4.79 1.21h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2zm0 18.13c-1.53 0-3.03-.41-4.34-1.19l-.31-.18-3.12.82.83-3.04-.2-.32a8.2 8.2 0 0 1-1.26-4.37c0-4.54 3.7-8.24 8.25-8.24 4.54 0 8.24 3.7 8.24 8.25 0 4.54-3.7 8.24-8.25 8.24z"/></svg>
+      </a>
+      <a class="icon-btn" href="https://www.linkedin.com/in/jasserramadan-64992920a" target="_blank" rel="noopener me" aria-label="LinkedIn">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.36V9h3.41v1.56h.05c.47-.9 1.63-1.85 3.36-1.85 3.6 0 4.27 2.37 4.27 5.45v6.29zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM7.12 20.45H3.56V9h3.56v11.45z"/></svg>
+      </a>
+      <a class="icon-btn" href="https://github.com/Jasser7" target="_blank" rel="noopener me" aria-label="GitHub">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5A11.5 11.5 0 0 0 .5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.55v-2.1c-3.2.7-3.88-1.4-3.88-1.4-.53-1.34-1.3-1.7-1.3-1.7-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.2 1.77 1.2 1.04 1.78 2.73 1.27 3.4.97.1-.75.4-1.27.73-1.56-2.55-.3-5.23-1.28-5.23-5.7 0-1.26.45-2.29 1.19-3.1-.12-.3-.52-1.48.11-3.08 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.8 0c2.2-1.5 3.17-1.18 3.17-1.18.63 1.6.23 2.78.12 3.08.74.81 1.19 1.84 1.19 3.1 0 4.43-2.69 5.4-5.25 5.69.41.36.78 1.06.78 2.13v3.16c0 .3.2.66.8.55A11.5 11.5 0 0 0 23.5 12A11.5 11.5 0 0 0 12 .5z"/></svg>
+      </a>
+      <button class="icon-btn menu-btn" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="القائمة">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<nav class="mobile-nav" id="mobile-nav" data-open="false" aria-label="قائمة الموبايل">
+  <a href="#projects">المشاريع</a>
+  <a href="#services">الخدمات</a>
+  <a href="#cv">السيرة</a>
+  <a href="#contact">تواصل</a>
+  <a href="en/" lang="en" hreflang="en">English</a>
+</nav>
+
+<main id="main">
+
+  <!-- ============================================================ hero -->
+  <section class="hero" id="top">
+    <div class="wrap hero__grid">
+      <div>
+        <p class="eyebrow reveal">مطوّر Flutter · القاهرة، مصر</p>
+        <h1 class="reveal" style="--d:60ms">تطبيقات عربية مصممة بإتقان،<br><em>ومبنية لتُستخدم كل يوم.</em></h1>
+        <p class="hero__lede reveal" style="--d:120ms">أصمّم وأطوّر منتجات رقمية بواجهات عربية RTL أصيلة وتجربة استخدام واضحة، من الفكرة حتى النشر. تضم أعمالي المنشورة خمسين تطبيقًا وموقعًا — سبعة وثلاثين منها بـFlutter — في الإنتاجية وإدارة الأعمال والخدمات اليومية، مع اعتماد التخزين المحلي في أغلبها احترامًا لخصوصية المستخدم.</p>
+        <div class="hero__cta reveal" style="--d:180ms">
+          <a class="btn btn--primary" href="#projects">استكشف الأعمال
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+          </a>
+          <a class="btn btn--ghost" href="cv.pdf" download>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 11l5 5 5-5M4 21h16"/></svg>
+            السيرة الذاتية (PDF)
+          </a>
+        </div>
+
+        <dl class="stats reveal" style="--d:240ms">
+          <div class="stat"><b>٥٧</b><span>عملًا منشورًا</span></div>
+          <div class="stat"><b>٤٤</b><span>تطبيق Flutter</span></div>
+          <div class="stat"><b>RTL</b><span>واجهات عربية أصيلة</span></div>
+        </dl>
+      </div>
+
+      <div class="hero__art reveal" style="--d:140ms">
+        <div class="hero__glow" aria-hidden="true"></div>
+        <div class="phone phone--main"><img class="hero-layer" src="assets/shots/shot-masareefi-m.webp" width="390" height="844" alt="تطبيق مصاريفي: رصيد الشهر ورسوم الميزانية" fetchpriority="high" decoding="async"><img class="hero-layer" src="assets/shots/shot-masareefi-m.webp" width="390" height="844" alt="" aria-hidden="true" decoding="async"></div>
+        <div class="phone phone--peek">
+          <img src="assets/shots/shot-wardi-m.webp" width="390" height="844" alt="تطبيق وردي: الصلاة القادمة ومواقيت اليوم" fetchpriority="high" decoding="async">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- شريط التطبيقات المتحرك -->
+  <section class="marquee" aria-label="لمحة سريعة على التطبيقات">
+    <div class="marquee__track">
+      <a class="marquee__item" href="https://jasser7.github.io/wardi/" target="_blank" rel="noopener"><img src="assets/shots/shot-wardi-m.webp" width="44" height="76" alt="" loading="lazy" decoding="async"><span>وردي</span></a>
+      <a class="marquee__item" href="https://jasser7.github.io/masareefi/" target="_blank" rel="noopener"><img src="assets/shots/shot-masareefi-m.webp" width="44" height="76" alt="" loading="lazy" decoding="async"><span>مصاريفي</span></a>
+      <a class="marquee__item" href="https://jasser7.github.io/restaurant-pos/" target="_blank" rel="noopener"><img src="assets/shots/shot-restaurant-pos-m.webp" width="44" height="76" alt="" loading="lazy" decoding="async"><span>كاشير مطعم</span></a>
+      <a class="marquee__item" href="https://jasser7.github.io/mostahakati/" target="_blank" rel="noopener"><img src="assets/shots/shot-mostahakati-m.webp" width="44" height="76" alt="" loading="lazy" decoding="async"><span>مستحقاتي</span></a>
+      <a class="marquee__item" href="https://jasser7.github.io/job-tracker/" target="_blank" rel="noopener"><img src="assets/shots/shot-job-tracker-m.webp" width="44" height="76" alt="" loading="lazy" decoding="async"><span>متابع التقديمات</span></a>
+      <a class="marquee__item" href="https://jasser7.github.io/mudakara/" target="_blank" rel="noopener"><img src="assets/shots/shot-mudakara-m.webp" width="44" height="76" alt="" loading="lazy" decoding="async"><span>مذاكرة</span></a>
+      <a class="marquee__item" href="https://jasser7.github.io/aklty-meal-planner/" target="_blank" rel="noopener"><img src="assets/shots/shot-aklty-meal-planner-m.webp" width="44" height="76" alt="" loading="lazy" decoding="async"><span>أكلتي</span></a>
+      <a class="marquee__item" href="https://jasser7.github.io/mirath-guide/" target="_blank" rel="noopener"><img src="assets/shots/shot-mirath-guide-m.webp" width="44" height="76" alt="" loading="lazy" decoding="async"><span>ميراث</span></a>
+      <a class="marquee__item" href="https://github.com/Jasser7/floating-button" target="_blank" rel="noopener"><img src="assets/shots/shot-floating-button-m.webp" width="44" height="76" alt="" loading="lazy" decoding="async"><span>الزرار العائم</span></a>
+      <a class="marquee__item" href="https://jasser7.github.io/portfolio/apps/zakat/" target="_blank" rel="noopener"><img src="assets/shots/shot-zakat-m.webp" width="44" height="76" alt="" loading="lazy" decoding="async"><span>حاسبة الزكاة</span></a>
+      <a class="marquee__item" href="https://jasser7.github.io/portfolio/apps/study-planner/" target="_blank" rel="noopener"><img src="assets/shots/shot-study-planner-m.webp" width="44" height="76" alt="" loading="lazy" decoding="async"><span>جدول مذاكرة</span></a>
+      <a class="marquee__item" href="https://jasser7.github.io/portfolio/apps/weight-tracker/" target="_blank" rel="noopener"><img src="assets/shots/shot-weight-tracker-m.webp" width="44" height="76" alt="" loading="lazy" decoding="async"><span>متابع وزن</span></a>
+      <a class="marquee__item" href="https://jasser7.github.io/portfolio/apps/installments/" target="_blank" rel="noopener"><img src="assets/shots/shot-installments-m.webp" width="44" height="76" alt="" loading="lazy" decoding="async"><span>حاسبة أقساط</span></a>
+      <a class="marquee__item" href="https://jasser7.github.io/portfolio/apps/voice-notes/" target="_blank" rel="noopener"><img src="assets/shots/shot-voice-notes-m.webp" width="44" height="76" alt="" loading="lazy" decoding="async"><span>ملاحظات صوتية</span></a>
+      <a class="marquee__item" href="https://jasser7.github.io/portfolio/apps/tickets/" target="_blank" rel="noopener"><img src="assets/shots/shot-tickets-m.webp" width="44" height="76" alt="" loading="lazy" decoding="async"><span>بطاقة تذاكر</span></a>
+      <a class="marquee__item" href="https://jasser7.github.io/portfolio/apps/sleep/" target="_blank" rel="noopener"><img src="assets/shots/shot-sleep-m.webp" width="44" height="76" alt="" loading="lazy" decoding="async"><span>حاسبة ساعات النوم</span></a>
+      <a class="marquee__item" href="https://jasser7.github.io/portfolio/apps/habits/" target="_blank" rel="noopener"><img src="assets/shots/shot-habits-m.webp" width="44" height="76" alt="" loading="lazy" decoding="async"><span>متابع عادات</span></a>
+      <a class="marquee__item" href="https://jasser7.github.io/portfolio/apps/calories/" target="_blank" rel="noopener"><img src="assets/shots/shot-calories-m.webp" width="44" height="76" alt="" loading="lazy" decoding="async"><span>حاسبة السعرات</span></a>
+      <a class="marquee__item" href="https://jasser7.github.io/portfolio/apps/water/" target="_blank" rel="noopener"><img src="assets/shots/shot-water-m.webp" width="44" height="76" alt="" loading="lazy" decoding="async"><span>متابع مياه</span></a>
+      <a class="marquee__item" href="https://jasser7.github.io/bonescan-ai/" target="_blank" rel="noopener"><img src="assets/shots/shot-bonescan-m.webp" width="44" height="76" alt="" loading="lazy" decoding="async"><span>بونزكان</span></a>
+      <a class="marquee__item" href="https://jasser7.github.io/dentascan-ai/" target="_blank" rel="noopener"><img src="assets/shots/shot-dentascan-m.webp" width="44" height="76" alt="" loading="lazy" decoding="async"><span>دنتاسكان</span></a>
+      <a class="marquee__item" href="https://jasser7.github.io/roshtha-ai/" target="_blank" rel="noopener"><img src="assets/shots/shot-roshtha-m.webp" width="44" height="76" alt="" loading="lazy" decoding="async"><span>الروشتة</span></a>
+      <a class="marquee__item" href="https://jasser7.github.io/aqary-real-estate-crm/" target="_blank" rel="noopener"><img src="assets/shots/shot-aqary-m.webp" width="44" height="76" alt="" loading="lazy" decoding="async"><span>عقاري</span></a>
+      <a class="marquee__item" href="https://jasser7.github.io/arabity-demo/" target="_blank" rel="noopener"><img src="assets/shots/shot-arabity-m.webp" width="44" height="76" alt="" loading="lazy" decoding="async"><span>عربيتي</span></a>
+      <a class="marquee__item" href="https://jasser7.github.io/fathy-real-estate/" target="_blank" rel="noopener"><img src="assets/shots/shot-fathy-real-estate-m.webp" width="44" height="76" alt="" loading="lazy" decoding="async"><span>فتحي العقارية</span></a>
+      <a class="marquee__item" href="https://jasser7.github.io/portfolio/apps/tip-splitter/" target="_blank" rel="noopener"><img src="assets/shots/shot-tip-splitter-m.svg" width="44" height="76" alt="" loading="lazy" decoding="async"><span>تقسيم فاتورة</span></a>
+      <a class="marquee__item" href="https://jasser7.github.io/portfolio/apps/password-forge/" target="_blank" rel="noopener"><img src="assets/shots/shot-password-forge-m.svg" width="44" height="76" alt="" loading="lazy" decoding="async"><span>مولد كلمات مرور</span></a>
+      <a class="marquee__item" href="https://jasser7.github.io/portfolio/apps/currency-manual/" target="_blank" rel="noopener"><img src="assets/shots/shot-currency-manual-m.svg" width="44" height="76" alt="" loading="lazy" decoding="async"><span>محول عملات</span></a>
+      <a class="marquee__item" href="https://jasser7.github.io/portfolio/apps/pantry-stock/" target="_blank" rel="noopener"><img src="assets/shots/shot-pantry-stock-m.svg" width="44" height="76" alt="" loading="lazy" decoding="async"><span>مخزون مطبخي</span></a>
+      <a class="marquee__item" href="https://jasser7.github.io/portfolio/apps/kitchen-timer/" target="_blank" rel="noopener"><img src="assets/shots/shot-kitchen-timer-m.svg" width="44" height="76" alt="" loading="lazy" decoding="async"><span>مؤقت مطبخ</span></a>
+      <a class="marquee__item" href="https://jasser7.github.io/portfolio/apps/subscriptions-tracker/" target="_blank" rel="noopener"><img src="assets/shots/shot-subscriptions-tracker-m.svg" width="44" height="76" alt="" loading="lazy" decoding="async"><span>اشتراكاتي</span></a>
+      <a class="marquee__item" href="https://jasser7.github.io/portfolio/apps/group-expenses/" target="_blank" rel="noopener"><img src="assets/shots/shot-group-expenses-m.svg" width="44" height="76" alt="" loading="lazy" decoding="async"><span>مصاريف جماعية</span></a>
+      <a class="marquee__item" href="https://jasser7.github.io/portfolio/apps/home-maintenance/" target="_blank" rel="noopener"><img src="assets/shots/shot-home-maintenance-m.svg" width="44" height="76" alt="" loading="lazy" decoding="async"><span>صيانة بيتي</span></a>
+      <a class="marquee__item" href="https://jasser7.github.io/portfolio/apps/maktabaty-books/" target="_blank" rel="noopener"><img src="assets/shots/shot-maktabaty-books-m.svg" width="44" height="76" alt="" loading="lazy" decoding="async"><span>مكتبتي</span></a>
+      <a class="marquee__item" href="https://jasser7.github.io/portfolio/apps/nabaty-plant-care/" target="_blank" rel="noopener"><img src="assets/shots/shot-nabaty-plant-care-m.svg" width="44" height="76" alt="" loading="lazy" decoding="async"><span>نباتي</span></a>
+      <a class="marquee__item" href="https://jasser7.github.io/portfolio/apps/rehlaty-trip-planner/" target="_blank" rel="noopener"><img src="assets/shots/shot-rehlaty-trip-planner-m.svg" width="44" height="76" alt="" loading="lazy" decoding="async"><span>رحلتي</span></a>
+      <a class="marquee__item" href="https://jasser7.github.io/portfolio/apps/clinic-manager/" target="_blank" rel="noopener"><img src="assets/shots/shot-clinic-manager-m.svg" width="44" height="76" alt="" loading="lazy" decoding="async"><span>إدارة عيادة</span></a>
+      <a class="marquee__item" href="https://jasser7.github.io/portfolio/apps/shop-inventory/" target="_blank" rel="noopener"><img src="assets/shots/shot-shop-inventory-m.svg" width="44" height="76" alt="" loading="lazy" decoding="async"><span>مخزون محلي</span></a>
+      <a class="marquee__item" href="https://jasser7.github.io/portfolio/apps/delivery-orders/" target="_blank" rel="noopener"><img src="assets/shots/shot-delivery-orders-m.svg" width="44" height="76" alt="" loading="lazy" decoding="async"><span>طلبات توصيل</span></a>
+      <a class="marquee__item" href="https://jasser7.github.io/portfolio/apps/booking-manager/" target="_blank" rel="noopener"><img src="assets/shots/shot-booking-manager-m.svg" width="44" height="76" alt="" loading="lazy" decoding="async"><span>حجوزات خدمات</span></a>
+      <a class="marquee__item" href="https://jasser7.github.io/portfolio/apps/smart-assistant/" target="_blank" rel="noopener"><img src="assets/shots/shot-smart-assistant-m.svg" width="44" height="76" alt="" loading="lazy" decoding="async"><span>مساعد ذكي</span></a>
+      <a class="marquee__item" href="https://jasser7.github.io/portfolio/apps/service-center/" target="_blank" rel="noopener"><img src="assets/shots/shot-service-center-m.svg" width="44" height="76" alt="" loading="lazy" decoding="async"><span>مركز صيانة أجهزة</span></a>
+      <a class="marquee__item" href="https://jasser7.github.io/portfolio/apps/workspace-board/" target="_blank" rel="noopener"><img src="assets/shots/shot-workspace-board-m.svg" width="44" height="76" alt="" loading="lazy" decoding="async"><span>مساحة عمل ذكية</span></a>
+      <a class="marquee__item" href="https://jasser7.github.io/portfolio/apps/file-vault/" target="_blank" rel="noopener"><img src="assets/shots/shot-file-vault-m.svg" width="44" height="76" alt="" loading="lazy" decoding="async"><span>خزنة ملفات محلية</span></a>
+      <a class="marquee__item" href="https://jasser7.github.io/portfolio/apps/sketch-notes/" target="_blank" rel="noopener"><img src="assets/shots/shot-sketch-notes-m.svg" width="44" height="76" alt="" loading="lazy" decoding="async"><span>رسم وملاحظات</span></a>
+      <a class="marquee__item" href="https://jasser7.github.io/portfolio/apps/srs-flashcards/" target="_blank" rel="noopener"><img src="assets/shots/shot-srs-flashcards-m.svg" width="44" height="76" alt="" loading="lazy" decoding="async"><span>بطاقات حفظ ذكية</span></a>
+      <a class="marquee__item" href="https://jasser7.github.io/portfolio/apps/wallet-cards/" target="_blank" rel="noopener"><img src="assets/shots/shot-wallet-cards-m.svg" width="44" height="76" alt="" loading="lazy" decoding="async"><span>محفظة كروتي</span></a>
+      <a class="marquee__item" href="https://jasser7.github.io/portfolio/apps/offline-trip-map/" target="_blank" rel="noopener"><img src="assets/shots/shot-offline-trip-map-m.svg" width="44" height="76" alt="" loading="lazy" decoding="async"><span>خريطة رحلات أوفلاين</span></a>
+      <a class="marquee__item" href="https://jasser7.github.io/portfolio/apps/audio-library/" target="_blank" rel="noopener"><img src="assets/shots/shot-audio-library-m.svg" width="44" height="76" alt="" loading="lazy" decoding="async"><span>مكتبة صوتياتي</span></a>
+      <a class="marquee__item" href="https://jasser7.github.io/portfolio/apps/fleet-manager/" target="_blank" rel="noopener"><img src="assets/shots/shot-fleet-manager-m.svg" width="44" height="76" alt="" loading="lazy" decoding="async"><span>إدارة أسطول</span></a>
+      <a class="marquee__item" aria-hidden="true" tabindex="-1" href="https://jasser7.github.io/wardi/" target="_blank" rel="noopener"><img src="assets/shots/shot-wardi-m.webp" width="44" height="76" alt="" loading="lazy" decoding="async"><span>وردي</span></a>
+      <a class="marquee__item" aria-hidden="true" tabindex="-1" href="https://jasser7.github.io/masareefi/" target="_blank" rel="noopener"><img src="assets/shots/shot-masareefi-m.webp" width="44" height="76" alt="" loading="lazy" decoding="async"><span>مصاريفي</span></a>
+      <a class="marquee__item" aria-hidden="true" tabindex="-1" href="https://jasser7.github.io/restaurant-pos/" target="_blank" rel="noopener"><img src="assets/shots/shot-restaurant-pos-m.webp" width="44" height="76" alt="" loading="lazy" decoding="async"><span>كاشير مطعم</span></a>
+      <a class="marquee__item" aria-hidden="true" tabindex="-1" href="https://jasser7.github.io/mostahakati/" target="_blank" rel="noopener"><img src="assets/shots/shot-mostahakati-m.webp" width="44" height="76" alt="" loading="lazy" decoding="async"><span>مستحقاتي</span></a>
+      <a class="marquee__item" aria-hidden="true" tabindex="-1" href="https://jasser7.github.io/job-tracker/" target="_blank" rel="noopener"><img src="assets/shots/shot-job-tracker-m.webp" width="44" height="76" alt="" loading="lazy" decoding="async"><span>متابع التقديمات</span></a>
+      <a class="marquee__item" aria-hidden="true" tabindex="-1" href="https://jasser7.github.io/mudakara/" target="_blank" rel="noopener"><img src="assets/shots/shot-mudakara-m.webp" width="44" height="76" alt="" loading="lazy" decoding="async"><span>مذاكرة</span></a>
+      <a class="marquee__item" aria-hidden="true" tabindex="-1" href="https://jasser7.github.io/aklty-meal-planner/" target="_blank" rel="noopener"><img src="assets/shots/shot-aklty-meal-planner-m.webp" width="44" height="76" alt="" loading="lazy" decoding="async"><span>أكلتي</span></a>
+      <a class="marquee__item" aria-hidden="true" tabindex="-1" href="https://jasser7.github.io/mirath-guide/" target="_blank" rel="noopener"><img src="assets/shots/shot-mirath-guide-m.webp" width="44" height="76" alt="" loading="lazy" decoding="async"><span>ميراث</span></a>
+      <a class="marquee__item" aria-hidden="true" tabindex="-1" href="https://github.com/Jasser7/floating-button" target="_blank" rel="noopener"><img src="assets/shots/shot-floating-button-m.webp" width="44" height="76" alt="" loading="lazy" decoding="async"><span>الزرار العائم</span></a>
+      <a class="marquee__item" aria-hidden="true" tabindex="-1" href="https://jasser7.github.io/portfolio/apps/zakat/" target="_blank" rel="noopener"><img src="assets/shots/shot-zakat-m.webp" width="44" height="76" alt="" loading="lazy" decoding="async"><span>حاسبة الزكاة</span></a>
+      <a class="marquee__item" aria-hidden="true" tabindex="-1" href="https://jasser7.github.io/portfolio/apps/study-planner/" target="_blank" rel="noopener"><img src="assets/shots/shot-study-planner-m.webp" width="44" height="76" alt="" loading="lazy" decoding="async"><span>جدول مذاكرة</span></a>
+      <a class="marquee__item" aria-hidden="true" tabindex="-1" href="https://jasser7.github.io/portfolio/apps/weight-tracker/" target="_blank" rel="noopener"><img src="assets/shots/shot-weight-tracker-m.webp" width="44" height="76" alt="" loading="lazy" decoding="async"><span>متابع وزن</span></a>
+      <a class="marquee__item" aria-hidden="true" tabindex="-1" href="https://jasser7.github.io/portfolio/apps/installments/" target="_blank" rel="noopener"><img src="assets/shots/shot-installments-m.webp" width="44" height="76" alt="" loading="lazy" decoding="async"><span>حاسبة أقساط</span></a>
+      <a class="marquee__item" aria-hidden="true" tabindex="-1" href="https://jasser7.github.io/portfolio/apps/voice-notes/" target="_blank" rel="noopener"><img src="assets/shots/shot-voice-notes-m.webp" width="44" height="76" alt="" loading="lazy" decoding="async"><span>ملاحظات صوتية</span></a>
+      <a class="marquee__item" aria-hidden="true" tabindex="-1" href="https://jasser7.github.io/portfolio/apps/tickets/" target="_blank" rel="noopener"><img src="assets/shots/shot-tickets-m.webp" width="44" height="76" alt="" loading="lazy" decoding="async"><span>بطاقة تذاكر</span></a>
+      <a class="marquee__item" aria-hidden="true" tabindex="-1" href="https://jasser7.github.io/portfolio/apps/sleep/" target="_blank" rel="noopener"><img src="assets/shots/shot-sleep-m.webp" width="44" height="76" alt="" loading="lazy" decoding="async"><span>حاسبة ساعات النوم</span></a>
+      <a class="marquee__item" aria-hidden="true" tabindex="-1" href="https://jasser7.github.io/portfolio/apps/habits/" target="_blank" rel="noopener"><img src="assets/shots/shot-habits-m.webp" width="44" height="76" alt="" loading="lazy" decoding="async"><span>متابع عادات</span></a>
+      <a class="marquee__item" aria-hidden="true" tabindex="-1" href="https://jasser7.github.io/portfolio/apps/calories/" target="_blank" rel="noopener"><img src="assets/shots/shot-calories-m.webp" width="44" height="76" alt="" loading="lazy" decoding="async"><span>حاسبة السعرات</span></a>
+      <a class="marquee__item" aria-hidden="true" tabindex="-1" href="https://jasser7.github.io/portfolio/apps/water/" target="_blank" rel="noopener"><img src="assets/shots/shot-water-m.webp" width="44" height="76" alt="" loading="lazy" decoding="async"><span>متابع مياه</span></a>
+      <a class="marquee__item" aria-hidden="true" tabindex="-1" href="https://jasser7.github.io/bonescan-ai/" target="_blank" rel="noopener"><img src="assets/shots/shot-bonescan-m.webp" width="44" height="76" alt="" loading="lazy" decoding="async"><span>بونزكان</span></a>
+      <a class="marquee__item" aria-hidden="true" tabindex="-1" href="https://jasser7.github.io/dentascan-ai/" target="_blank" rel="noopener"><img src="assets/shots/shot-dentascan-m.webp" width="44" height="76" alt="" loading="lazy" decoding="async"><span>دنتاسكان</span></a>
+      <a class="marquee__item" aria-hidden="true" tabindex="-1" href="https://jasser7.github.io/roshtha-ai/" target="_blank" rel="noopener"><img src="assets/shots/shot-roshtha-m.webp" width="44" height="76" alt="" loading="lazy" decoding="async"><span>الروشتة</span></a>
+      <a class="marquee__item" aria-hidden="true" tabindex="-1" href="https://jasser7.github.io/aqary-real-estate-crm/" target="_blank" rel="noopener"><img src="assets/shots/shot-aqary-m.webp" width="44" height="76" alt="" loading="lazy" decoding="async"><span>عقاري</span></a>
+      <a class="marquee__item" aria-hidden="true" tabindex="-1" href="https://jasser7.github.io/arabity-demo/" target="_blank" rel="noopener"><img src="assets/shots/shot-arabity-m.webp" width="44" height="76" alt="" loading="lazy" decoding="async"><span>عربيتي</span></a>
+      <a class="marquee__item" aria-hidden="true" tabindex="-1" href="https://jasser7.github.io/fathy-real-estate/" target="_blank" rel="noopener"><img src="assets/shots/shot-fathy-real-estate-m.webp" width="44" height="76" alt="" loading="lazy" decoding="async"><span>فتحي العقارية</span></a>
+      <a class="marquee__item" aria-hidden="true" tabindex="-1" href="https://jasser7.github.io/portfolio/apps/tip-splitter/" target="_blank" rel="noopener"><img src="assets/shots/shot-tip-splitter-m.svg" width="44" height="76" alt="" loading="lazy" decoding="async"><span>تقسيم فاتورة</span></a>
+      <a class="marquee__item" aria-hidden="true" tabindex="-1" href="https://jasser7.github.io/portfolio/apps/password-forge/" target="_blank" rel="noopener"><img src="assets/shots/shot-password-forge-m.svg" width="44" height="76" alt="" loading="lazy" decoding="async"><span>مولد كلمات مرور</span></a>
+      <a class="marquee__item" aria-hidden="true" tabindex="-1" href="https://jasser7.github.io/portfolio/apps/currency-manual/" target="_blank" rel="noopener"><img src="assets/shots/shot-currency-manual-m.svg" width="44" height="76" alt="" loading="lazy" decoding="async"><span>محول عملات</span></a>
+      <a class="marquee__item" aria-hidden="true" tabindex="-1" href="https://jasser7.github.io/portfolio/apps/pantry-stock/" target="_blank" rel="noopener"><img src="assets/shots/shot-pantry-stock-m.svg" width="44" height="76" alt="" loading="lazy" decoding="async"><span>مخزون مطبخي</span></a>
+      <a class="marquee__item" aria-hidden="true" tabindex="-1" href="https://jasser7.github.io/portfolio/apps/kitchen-timer/" target="_blank" rel="noopener"><img src="assets/shots/shot-kitchen-timer-m.svg" width="44" height="76" alt="" loading="lazy" decoding="async"><span>مؤقت مطبخ</span></a>
+      <a class="marquee__item" aria-hidden="true" tabindex="-1" href="https://jasser7.github.io/portfolio/apps/subscriptions-tracker/" target="_blank" rel="noopener"><img src="assets/shots/shot-subscriptions-tracker-m.svg" width="44" height="76" alt="" loading="lazy" decoding="async"><span>اشتراكاتي</span></a>
+      <a class="marquee__item" aria-hidden="true" tabindex="-1" href="https://jasser7.github.io/portfolio/apps/group-expenses/" target="_blank" rel="noopener"><img src="assets/shots/shot-group-expenses-m.svg" width="44" height="76" alt="" loading="lazy" decoding="async"><span>مصاريف جماعية</span></a>
+      <a class="marquee__item" aria-hidden="true" tabindex="-1" href="https://jasser7.github.io/portfolio/apps/home-maintenance/" target="_blank" rel="noopener"><img src="assets/shots/shot-home-maintenance-m.svg" width="44" height="76" alt="" loading="lazy" decoding="async"><span>صيانة بيتي</span></a>
+      <a class="marquee__item" aria-hidden="true" tabindex="-1" href="https://jasser7.github.io/portfolio/apps/maktabaty-books/" target="_blank" rel="noopener"><img src="assets/shots/shot-maktabaty-books-m.svg" width="44" height="76" alt="" loading="lazy" decoding="async"><span>مكتبتي</span></a>
+      <a class="marquee__item" aria-hidden="true" tabindex="-1" href="https://jasser7.github.io/portfolio/apps/nabaty-plant-care/" target="_blank" rel="noopener"><img src="assets/shots/shot-nabaty-plant-care-m.svg" width="44" height="76" alt="" loading="lazy" decoding="async"><span>نباتي</span></a>
+      <a class="marquee__item" aria-hidden="true" tabindex="-1" href="https://jasser7.github.io/portfolio/apps/rehlaty-trip-planner/" target="_blank" rel="noopener"><img src="assets/shots/shot-rehlaty-trip-planner-m.svg" width="44" height="76" alt="" loading="lazy" decoding="async"><span>رحلتي</span></a>
+      <a class="marquee__item" aria-hidden="true" tabindex="-1" href="https://jasser7.github.io/portfolio/apps/clinic-manager/" target="_blank" rel="noopener"><img src="assets/shots/shot-clinic-manager-m.svg" width="44" height="76" alt="" loading="lazy" decoding="async"><span>إدارة عيادة</span></a>
+      <a class="marquee__item" aria-hidden="true" tabindex="-1" href="https://jasser7.github.io/portfolio/apps/shop-inventory/" target="_blank" rel="noopener"><img src="assets/shots/shot-shop-inventory-m.svg" width="44" height="76" alt="" loading="lazy" decoding="async"><span>مخزون محلي</span></a>
+      <a class="marquee__item" aria-hidden="true" tabindex="-1" href="https://jasser7.github.io/portfolio/apps/delivery-orders/" target="_blank" rel="noopener"><img src="assets/shots/shot-delivery-orders-m.svg" width="44" height="76" alt="" loading="lazy" decoding="async"><span>طلبات توصيل</span></a>
+      <a class="marquee__item" aria-hidden="true" tabindex="-1" href="https://jasser7.github.io/portfolio/apps/booking-manager/" target="_blank" rel="noopener"><img src="assets/shots/shot-booking-manager-m.svg" width="44" height="76" alt="" loading="lazy" decoding="async"><span>حجوزات خدمات</span></a>
+      <a class="marquee__item" aria-hidden="true" tabindex="-1" href="https://jasser7.github.io/portfolio/apps/smart-assistant/" target="_blank" rel="noopener"><img src="assets/shots/shot-smart-assistant-m.svg" width="44" height="76" alt="" loading="lazy" decoding="async"><span>مساعد ذكي</span></a>
+      <a class="marquee__item" aria-hidden="true" tabindex="-1" href="https://jasser7.github.io/portfolio/apps/service-center/" target="_blank" rel="noopener"><img src="assets/shots/shot-service-center-m.svg" width="44" height="76" alt="" loading="lazy" decoding="async"><span>مركز صيانة أجهزة</span></a>
+      <a class="marquee__item" aria-hidden="true" tabindex="-1" href="https://jasser7.github.io/portfolio/apps/workspace-board/" target="_blank" rel="noopener"><img src="assets/shots/shot-workspace-board-m.svg" width="44" height="76" alt="" loading="lazy" decoding="async"><span>مساحة عمل ذكية</span></a>
+      <a class="marquee__item" aria-hidden="true" tabindex="-1" href="https://jasser7.github.io/portfolio/apps/file-vault/" target="_blank" rel="noopener"><img src="assets/shots/shot-file-vault-m.svg" width="44" height="76" alt="" loading="lazy" decoding="async"><span>خزنة ملفات محلية</span></a>
+      <a class="marquee__item" aria-hidden="true" tabindex="-1" href="https://jasser7.github.io/portfolio/apps/sketch-notes/" target="_blank" rel="noopener"><img src="assets/shots/shot-sketch-notes-m.svg" width="44" height="76" alt="" loading="lazy" decoding="async"><span>رسم وملاحظات</span></a>
+      <a class="marquee__item" aria-hidden="true" tabindex="-1" href="https://jasser7.github.io/portfolio/apps/srs-flashcards/" target="_blank" rel="noopener"><img src="assets/shots/shot-srs-flashcards-m.svg" width="44" height="76" alt="" loading="lazy" decoding="async"><span>بطاقات حفظ ذكية</span></a>
+      <a class="marquee__item" aria-hidden="true" tabindex="-1" href="https://jasser7.github.io/portfolio/apps/wallet-cards/" target="_blank" rel="noopener"><img src="assets/shots/shot-wallet-cards-m.svg" width="44" height="76" alt="" loading="lazy" decoding="async"><span>محفظة كروتي</span></a>
+      <a class="marquee__item" aria-hidden="true" tabindex="-1" href="https://jasser7.github.io/portfolio/apps/offline-trip-map/" target="_blank" rel="noopener"><img src="assets/shots/shot-offline-trip-map-m.svg" width="44" height="76" alt="" loading="lazy" decoding="async"><span>خريطة رحلات أوفلاين</span></a>
+      <a class="marquee__item" aria-hidden="true" tabindex="-1" href="https://jasser7.github.io/portfolio/apps/audio-library/" target="_blank" rel="noopener"><img src="assets/shots/shot-audio-library-m.svg" width="44" height="76" alt="" loading="lazy" decoding="async"><span>مكتبة صوتياتي</span></a>
+      <a class="marquee__item" aria-hidden="true" tabindex="-1" href="https://jasser7.github.io/portfolio/apps/fleet-manager/" target="_blank" rel="noopener"><img src="assets/shots/shot-fleet-manager-m.svg" width="44" height="76" alt="" loading="lazy" decoding="async"><span>إدارة أسطول</span></a>
+    </div>
+  </section>
+
+  <div class="strip">
+    <div class="wrap">
+      <ul>
+        <li>Flutter</li>
+        <li>Dart</li>
+        <li>Java · Android</li>
+        <li>HTML / CSS</li>
+        <li>RTL</li>
+        <li>تخزين محلي</li>
+        <li>GitHub Pages</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ======================================================== projects -->
+  <section class="section" id="projects">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <p class="eyebrow">المشاريع</p>
+        <h2>أعمال منشورة، جاهزة للتجربة</h2>
+        <p>كل مشروع مرتبط بنسخته الحية وكوده. الصور من التطبيقات نفسها، والمعاينات التصميمية موضحة على كروتها.</p>
+      </div>
+
+      <div class="projects-grid">
+
+        <!-- 01 وردي -->
+        <article class="card reveal" style="--app:#1f6f5c">
+          <div class="card__shot">
+            <div class="phone"><img src="assets/shots/shot-wardi-m.webp" width="390" height="844" alt="لقطة من تطبيق وردي: الصلاة القادمة ومواقيت اليوم" loading="lazy" decoding="async"></div>
+          </div>
+          <div class="card__body">
+            <div class="card__top"><span class="card__num">01</span><span class="card__kind">تطبيق فلاتر</span></div>
+            <h3>وردي</h3>
+            <p class="card__desc">الصلوات الخمس والقضاء، عدّاد صلاة على النبي بهدف يومي، وخطة ختمة بتعيد توزيع الورد لو فاتك يوم — مع تنبيهات الصلاة بحسب موقعك.</p>
+            <ul class="chips"><li>Flutter</li><li>Dart</li><li>RTL</li><li>Offline</li></ul>
+            <div class="card__links">
+              <a class="link" href="https://jasser7.github.io/wardi/" target="_blank" rel="noopener">افتح التطبيق
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
+              </a>
+              <a class="link link--muted" href="https://github.com/Jasser7/wardi" target="_blank" rel="noopener">الكود</a>
+              <button class="desktop-btn" type="button" data-desktop="assets/shots/shot-wardi-d.webp" data-alt="تطبيق وردي على شاشة الديسكتوب" data-caption="وردي — نسخة الديسكتوب">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8"/></svg>
+                ديسكتوب
+              </button>
+            </div>
+          </div>
+        </article>
+<!-- 51 pharmacy-manager (advanced) -->
+        <article class="card reveal" style="--app:#22c55e">
+          <div class="card__shot">
+            <div class="phone"><img src="assets/shots/shot-pharmacy-manager-m.svg" width="390" height="844" alt="إدارة صيدلية — معاينة تصميم" loading="lazy" decoding="async"></div>
+          </div>
+          <div class="card__body">
+            <div class="card__top"><span class="card__num">51</span><span class="card__kind">تطبيق فلاتر · قوي</span></div>
+            <h3>إدارة صيدلية</h3>
+            <p class="card__desc">أصناف وتشغيلات وصلاحيات، بيع FEFO والمنتهي لا يُباع، تنبيه نقص وقرب انتهاء، ومبيعات بربح تقديري. نموذج تنظيمي.</p>
+            <ul class="chips"><li>Flutter</li><li>Inventory</li><li>RTL</li></ul>
+            <div class="card__links">
+              <a class="link" href="https://jasser7.github.io/portfolio/apps/pharmacy-manager/" target="_blank" rel="noopener">افتح التطبيق
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
+              </a>
+              <a class="link link--muted" href="https://github.com/Jasser7/portfolio/tree/main/apps/pharmacy-manager/flutter" target="_blank" rel="noopener">الكود</a>
+              <button class="desktop-btn" type="button" data-desktop="assets/shots/shot-pharmacy-manager-d.svg" data-alt="إدارة صيدلية" data-caption="إدارة صيدلية | ديسكتوب">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8"/></svg>
+                ديسكتوب
+              </button>
+            </div>
+          </div>
+        </article>
+<!-- 52 school-manager (advanced) -->
+        <article class="card reveal" style="--app:#a855f7">
+          <div class="card__shot">
+            <div class="phone"><img src="assets/shots/shot-school-manager-m.svg" width="390" height="844" alt="إدارة مدرسة — معاينة تصميم" loading="lazy" decoding="async"></div>
+          </div>
+          <div class="card__body">
+            <div class="card__top"><span class="card__num">52</span><span class="card__kind">تطبيق فلاتر · قوي</span></div>
+            <h3>إدارة مدرسة</h3>
+            <p class="card__desc">طلاب وفصول بسعة، حضور يومي، مصروفات بأقساط ومتأخرات، ودرجات ومتوسطات وأوائل.</p>
+            <ul class="chips"><li>Flutter</li><li>Education</li><li>RTL</li></ul>
+            <div class="card__links">
+              <a class="link" href="https://jasser7.github.io/portfolio/apps/school-manager/" target="_blank" rel="noopener">افتح التطبيق
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
+              </a>
+              <a class="link link--muted" href="https://github.com/Jasser7/portfolio/tree/main/apps/school-manager/flutter" target="_blank" rel="noopener">الكود</a>
+              <button class="desktop-btn" type="button" data-desktop="assets/shots/shot-school-manager-d.svg" data-alt="إدارة مدرسة" data-caption="إدارة مدرسة | ديسكتوب">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8"/></svg>
+                ديسكتوب
+              </button>
+            </div>
+          </div>
+        </article>
+<!-- 53 auto-workshop (advanced) -->
+        <article class="card reveal" style="--app:#ec4899">
+          <div class="card__shot">
+            <div class="phone"><img src="assets/shots/shot-auto-workshop-m.svg" width="390" height="844" alt="ورشة سيارات — معاينة تصميم" loading="lazy" decoding="async"></div>
+          </div>
+          <div class="card__body">
+            <div class="card__top"><span class="card__num">53</span><span class="card__kind">تطبيق فلاتر · قوي</span></div>
+            <h3>ورشة سيارات</h3>
+            <p class="card__desc">أوامر شغل بفنيين ومواعيد تسليم، فاتورة قطع ومصنعية وخصم، مخزون قطع، وإيراد ومتوسط فاتورة.</p>
+            <ul class="chips"><li>Flutter</li><li>Operations</li><li>RTL</li></ul>
+            <div class="card__links">
+              <a class="link" href="https://jasser7.github.io/portfolio/apps/auto-workshop/" target="_blank" rel="noopener">افتح التطبيق
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
+              </a>
+              <a class="link link--muted" href="https://github.com/Jasser7/portfolio/tree/main/apps/auto-workshop/flutter" target="_blank" rel="noopener">الكود</a>
+              <button class="desktop-btn" type="button" data-desktop="assets/shots/shot-auto-workshop-d.svg" data-alt="ورشة سيارات" data-caption="ورشة سيارات | ديسكتوب">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8"/></svg>
+                ديسكتوب
+              </button>
+            </div>
+          </div>
+        </article>
+<!-- 54 bakery-production (advanced) -->
+        <article class="card reveal" style="--app:#f59e0b">
+          <div class="card__shot">
+            <div class="phone"><img src="assets/shots/shot-bakery-production-m.svg" width="390" height="844" alt="إنتاج مخبز — معاينة تصميم" loading="lazy" decoding="async"></div>
+          </div>
+          <div class="card__body">
+            <div class="card__top"><span class="card__num">54</span><span class="card__kind">تطبيق فلاتر · قوي</span></div>
+            <h3>إنتاج مخبز</h3>
+            <p class="card__desc">وصفات بمكونات وتكلفة قطعة وهامش ربح، دفعات إنتاج تخصم المخزون وترفض الناقص، هالك وطلبات.</p>
+            <ul class="chips"><li>Flutter</li><li>Production</li><li>RTL</li></ul>
+            <div class="card__links">
+              <a class="link" href="https://jasser7.github.io/portfolio/apps/bakery-production/" target="_blank" rel="noopener">افتح التطبيق
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
+              </a>
+              <a class="link link--muted" href="https://github.com/Jasser7/portfolio/tree/main/apps/bakery-production/flutter" target="_blank" rel="noopener">الكود</a>
+              <button class="desktop-btn" type="button" data-desktop="assets/shots/shot-bakery-production-d.svg" data-alt="إنتاج مخبز" data-caption="إنتاج مخبز | ديسكتوب">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8"/></svg>
+                ديسكتوب
+              </button>
+            </div>
+          </div>
+        </article>
+<!-- 55 law-office (advanced) -->
+        <article class="card reveal" style="--app:#8b5cf6">
+          <div class="card__shot">
+            <div class="phone"><img src="assets/shots/shot-law-office-m.svg" width="390" height="844" alt="مكتب محاماة — معاينة تصميم" loading="lazy" decoding="async"></div>
+          </div>
+          <div class="card__body">
+            <div class="card__top"><span class="card__num">55</span><span class="card__kind">تطبيق فلاتر · قوي</span></div>
+            <h3>مكتب محاماة</h3>
+            <p class="card__desc">قضايا وعملاء وجلسات بمنع تعارض المحامي، تنبيه قرب المواعيد النهائية، أتعاب ودفعات ومتأخرات.</p>
+            <ul class="chips"><li>Flutter</li><li>Legal</li><li>RTL</li></ul>
+            <div class="card__links">
+              <a class="link" href="https://jasser7.github.io/portfolio/apps/law-office/" target="_blank" rel="noopener">افتح التطبيق
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
+              </a>
+              <a class="link link--muted" href="https://github.com/Jasser7/portfolio/tree/main/apps/law-office/flutter" target="_blank" rel="noopener">الكود</a>
+              <button class="desktop-btn" type="button" data-desktop="assets/shots/shot-law-office-d.svg" data-alt="مكتب محاماة" data-caption="مكتب محاماة | ديسكتوب">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8"/></svg>
+                ديسكتوب
+              </button>
+            </div>
+          </div>
+        </article>
+<!-- 56 rental-manager (advanced) -->
+        <article class="card reveal" style="--app:#38bdf8">
+          <div class="card__shot">
+            <div class="phone"><img src="assets/shots/shot-rental-manager-m.svg" width="390" height="844" alt="إدارة إيجارات — معاينة تصميم" loading="lazy" decoding="async"></div>
+          </div>
+          <div class="card__body">
+            <div class="card__top"><span class="card__num">56</span><span class="card__kind">تطبيق فلاتر · قوي</span></div>
+            <h3>إدارة إيجارات</h3>
+            <p class="card__desc">وحدات وعقود بمنع التداخل، إيجار مستحق ومتأخر شهرًا بشهر، تحصيل ونسبة إشغال وصيانة.</p>
+            <ul class="chips"><li>Flutter</li><li>Property</li><li>RTL</li></ul>
+            <div class="card__links">
+              <a class="link" href="https://jasser7.github.io/portfolio/apps/rental-manager/" target="_blank" rel="noopener">افتح التطبيق
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
+              </a>
+              <a class="link link--muted" href="https://github.com/Jasser7/portfolio/tree/main/apps/rental-manager/flutter" target="_blank" rel="noopener">الكود</a>
+              <button class="desktop-btn" type="button" data-desktop="assets/shots/shot-rental-manager-d.svg" data-alt="إدارة إيجارات" data-caption="إدارة إيجارات | ديسكتوب">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8"/></svg>
+                ديسكتوب
+              </button>
+            </div>
+          </div>
+        </article>
+<!-- 57 training-center (advanced) -->
+        <article class="card reveal" style="--app:#f472b6">
+          <div class="card__shot">
+            <div class="phone"><img src="assets/shots/shot-training-center-m.svg" width="390" height="844" alt="مركز تدريب — معاينة تصميم" loading="lazy" decoding="async"></div>
+          </div>
+          <div class="card__body">
+            <div class="card__top"><span class="card__num">57</span><span class="card__kind">تطبيق فلاتر · قوي</span></div>
+            <h3>مركز تدريب</h3>
+            <p class="card__desc">كورسات ومجموعات ومدربون بمنع تعارض المدرب والقاعة، سعة وحضور ومدفوعات ومتأخرات.</p>
+            <ul class="chips"><li>Flutter</li><li>Education</li><li>RTL</li></ul>
+            <div class="card__links">
+              <a class="link" href="https://jasser7.github.io/portfolio/apps/training-center/" target="_blank" rel="noopener">افتح التطبيق
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
+              </a>
+              <a class="link link--muted" href="https://github.com/Jasser7/portfolio/tree/main/apps/training-center/flutter" target="_blank" rel="noopener">الكود</a>
+              <button class="desktop-btn" type="button" data-desktop="assets/shots/shot-training-center-d.svg" data-alt="مركز تدريب" data-caption="مركز تدريب | ديسكتوب">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8"/></svg>
+                ديسكتوب
+              </button>
+            </div>
+          </div>
+        </article>
+        <!-- 02 مصاريفي -->
+        <article class="card reveal" style="--app:#0e7c5a">
+          <div class="card__shot">
+            <div class="phone"><img src="assets/shots/shot-masareefi-m.webp" width="390" height="844" alt="لقطة من تطبيق مصاريفي: الرصيد والرسم الدائري للمصروفات" loading="lazy" decoding="async"></div>
+          </div>
+          <div class="card__body">
+            <div class="card__top"><span class="card__num">02</span><span class="card__kind">تطبيق فلاتر</span></div>
+            <h3>مصاريفي</h3>
+            <p class="card__desc">ميزانية بأبواب وحدود، الفايض بيتنقل للشهر اللي بعده، فواتير متكررة بتتسجل لوحدها، ورسوم بتقارن بين الشهور.</p>
+            <ul class="chips"><li>Flutter</li><li>Charts</li><li>Budget</li></ul>
+            <div class="card__links">
+              <a class="link" href="https://jasser7.github.io/masareefi/" target="_blank" rel="noopener">افتح التطبيق
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
+              </a>
+              <a class="link link--muted" href="https://github.com/Jasser7/masareefi" target="_blank" rel="noopener">الكود</a>
+              <button class="desktop-btn" type="button" data-desktop="assets/shots/shot-masareefi-d.webp" data-alt="تطبيق مصاريفي على شاشة الديسكتوب" data-caption="مصاريفي — نسخة الديسكتوب">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8"/></svg>
+                ديسكتوب
+              </button>
+            </div>
+          </div>
+        </article>
+        <!-- 03 كاشير مطعم -->
+        <article class="card reveal" style="--app:#14532d">
+          <div class="card__shot">
+            <div class="phone"><img src="assets/shots/shot-restaurant-pos-m.webp" width="390" height="844" alt="لقطة من تطبيق كاشير مطعم: شاشة الدخول" loading="lazy" decoding="async"></div>
+          </div>
+          <div class="card__body">
+            <div class="card__top"><span class="card__num">03</span><span class="card__kind">تطبيق فلاتر</span></div>
+            <h3>كاشير مطعم</h3>
+            <p class="card__desc">كاشير عربي RTL: منيو وسلة وخصومات بالنسبة أو المبلغ أو كود، مناطق توصيل، كاش وInstaPay، أدوار للموظفين وتقارير ورديات.</p>
+            <ul class="chips"><li>Flutter</li><li>POS</li><li>Roles</li></ul>
+            <div class="card__links">
+              <a class="link" href="https://jasser7.github.io/restaurant-pos/" target="_blank" rel="noopener">افتح التطبيق
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
+              </a>
+              <a class="link link--muted" href="https://github.com/Jasser7/restaurant-pos" target="_blank" rel="noopener">الكود</a>
+              <button class="desktop-btn" type="button" data-desktop="assets/shots/shot-restaurant-pos-d.webp" data-alt="تطبيق كاشير مطعم على شاشة الديسكتوب" data-caption="كاشير مطعم — نسخة الديسكتوب">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8"/></svg>
+                ديسكتوب
+              </button>
+            </div>
+          </div>
+        </article>
+        <!-- 04 مستحقاتي -->
+        <article class="card reveal" style="--app:#2f4bd0">
+          <div class="card__shot">
+            <div class="phone"><img src="assets/shots/shot-mostahakati-m.webp" width="390" height="844" alt="لقطة من تطبيق مستحقاتي: شاشة البداية" loading="lazy" decoding="async"></div>
+          </div>
+          <div class="card__body">
+            <div class="card__top"><span class="card__num">04</span><span class="card__kind">تطبيق فلاتر</span></div>
+            <h3>مستحقاتي</h3>
+            <p class="card__desc">عملاء وشغلانات ودفعات جزئية، وإيه اللي لسه عليك وإيه اللي اتأخر، مع تقارير شهرية وتصدير CSV.</p>
+            <ul class="chips"><li>Flutter</li><li>CSV</li><li>Reports</li></ul>
+            <div class="card__links">
+              <a class="link" href="https://jasser7.github.io/mostahakati/" target="_blank" rel="noopener">افتح التطبيق
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
+              </a>
+              <a class="link link--muted" href="https://github.com/Jasser7/mostahakati" target="_blank" rel="noopener">الكود</a>
+              <button class="desktop-btn" type="button" data-desktop="assets/shots/shot-mostahakati-d.webp" data-alt="تطبيق مستحقاتي على شاشة الديسكتوب" data-caption="مستحقاتي — نسخة الديسكتوب">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8"/></svg>
+                ديسكتوب
+              </button>
+            </div>
+          </div>
+        </article>
+        <!-- 05 متابع التقديمات -->
+        <article class="card reveal" style="--app:#334155">
+          <div class="card__shot">
+            <div class="phone"><img src="assets/shots/shot-job-tracker-m.webp" width="390" height="844" alt="لقطة من تطبيق متابع التقديمات: الفلاتر وشاشة البداية" loading="lazy" decoding="async"></div>
+          </div>
+          <div class="card__body">
+            <div class="card__top"><span class="card__num">05</span><span class="card__kind">تطبيق فلاتر</span></div>
+            <h3>متابع التقديمات</h3>
+            <p class="card__desc">كل تقديم في مكان واحد: مراحل من «اتقدمت» لحد «عرض شغل»، المصدر، تنبيه متابعة بعد أسبوع، ومعدل الرد لكل مصدر.</p>
+            <ul class="chips"><li>Flutter</li><li>Pipeline</li><li>Stats</li></ul>
+            <div class="card__links">
+              <a class="link" href="https://jasser7.github.io/job-tracker/" target="_blank" rel="noopener">افتح التطبيق
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
+              </a>
+              <a class="link link--muted" href="https://github.com/Jasser7/job-tracker" target="_blank" rel="noopener">الكود</a>
+              <button class="desktop-btn" type="button" data-desktop="assets/shots/shot-job-tracker-d.webp" data-alt="تطبيق متابع التقديمات على شاشة الديسكتوب" data-caption="متابع التقديمات — نسخة الديسكتوب">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8"/></svg>
+                ديسكتوب
+              </button>
+            </div>
+          </div>
+        </article>
+        <!-- 06 مذاكرة -->
+        <article class="card reveal" style="--app:#17836f">
+          <div class="card__shot">
+            <div class="phone"><img src="assets/shots/shot-mudakara-m.webp" width="390" height="844" alt="لقطة من تطبيق مذاكرة: مراجعة النهاردة والديكس" loading="lazy" decoding="async"></div>
+          </div>
+          <div class="card__body">
+            <div class="card__top"><span class="card__num">06</span><span class="card__kind">تطبيق فلاتر</span></div>
+            <h3>مذاكرة</h3>
+            <p class="card__desc">كروت مذاكرة بالتكرار المتباعد، تبدأ بأسئلة مقابلات Flutter وأساسيات Dart. تقدر تضيف مجموعاتك وتتابع مراجعتك كل يوم.</p>
+            <ul class="chips"><li>Flutter</li><li>SRS</li><li>كروت مذاكرة</li></ul>
+            <div class="card__links">
+              <a class="link" href="https://jasser7.github.io/mudakara/" target="_blank" rel="noopener">افتح التطبيق
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
+              </a>
+              <a class="link link--muted" href="https://github.com/Jasser7/mudakara" target="_blank" rel="noopener">الكود</a>
+              <button class="desktop-btn" type="button" data-desktop="assets/shots/shot-mudakara-d.webp" data-alt="تطبيق مذاكرة على شاشة الديسكتوب" data-caption="مذاكرة — نسخة الديسكتوب">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8"/></svg>
+                ديسكتوب
+              </button>
+            </div>
+          </div>
+        </article>
+        <!-- 07 أكلتي -->
+        <article class="card reveal" style="--app:#b45309">
+          <div class="card__shot">
+            <div class="phone"><img src="assets/shots/shot-aklty-meal-planner-m.webp" width="390" height="844" alt="لقطة من تطبيق أكلتي: خطة الوجبات" loading="lazy" decoding="async"></div>
+          </div>
+          <div class="card__body">
+            <div class="card__top"><span class="card__num">07</span><span class="card__kind">تطبيق فلاتر</span></div>
+            <h3>أكلتي</h3>
+            <p class="card__desc">خطّط وجبات الأسبوع، احفظ الوصفات، وحوّل الخطة لقائمة تسوق.</p>
+            <ul class="chips"><li>Flutter</li><li>Recipes</li><li>Lists</li></ul>
+            <div class="card__links">
+              <a class="link" href="https://jasser7.github.io/aklty-meal-planner/" target="_blank" rel="noopener">افتح التطبيق
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
+              </a>
+              <a class="link link--muted" href="https://github.com/Jasser7/aklty-meal-planner" target="_blank" rel="noopener">الكود</a>
+              <button class="desktop-btn" type="button" data-desktop="assets/shots/shot-aklty-meal-planner-d.webp" data-alt="تطبيق أكلتي على شاشة الديسكتوب" data-caption="أكلتي — نسخة الديسكتوب">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8"/></svg>
+                ديسكتوب
+              </button>
+            </div>
+          </div>
+        </article>
+        <!-- 08 ميراث -->
+        <article class="card reveal" style="--app:#8a6a3a">
+          <div class="card__shot">
+            <div class="phone"><img src="assets/shots/shot-mirath-guide-m.webp" width="390" height="844" alt="لقطة من موقع ميراث: دليل الفرائض" loading="lazy" decoding="async"></div>
+          </div>
+          <div class="card__body">
+            <div class="card__top"><span class="card__num">08</span><span class="card__kind">موقع ويب</span></div>
+            <h3>ميراث</h3>
+            <p class="card__desc">دليل عربي لعلم الفرائض والمواريث: الأنصبة والحالات وطريقة الحساب.</p>
+            <ul class="chips"><li>HTML</li><li>CSS</li><li>Guide</li></ul>
+            <div class="card__links">
+              <a class="link" href="https://jasser7.github.io/mirath-guide/" target="_blank" rel="noopener">افتح الموقع
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
+              </a>
+              <a class="link link--muted" href="https://github.com/Jasser7/mirath-guide" target="_blank" rel="noopener">الكود</a>
+              <button class="desktop-btn" type="button" data-desktop="assets/shots/shot-mirath-guide-d.webp" data-alt="موقع ميراث على شاشة الديسكتوب" data-caption="ميراث — نسخة الديسكتوب">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8"/></svg>
+                ديسكتوب
+              </button>
+            </div>
+          </div>
+        </article>
+        <!-- 09 الزرار العائم -->
+        <article class="card reveal" style="--app:#4b5563">
+          <div class="card__shot">
+            <div class="phone"><img src="assets/shots/shot-floating-button-m.webp" width="390" height="844" alt="محاكاة لواجهة الزرار العائم: الصلاة القادمة والعدّاد" loading="lazy" decoding="async"></div>
+            <p class="sim-note">محاكاة للواجهة — مش لقطة من متجر</p>
+          <div class="card__body">
+            <div class="card__top"><span class="card__num">09</span><span class="card__kind">تطبيق أندرويد</span></div>
+            <h3>الزرار العائم</h3>
+            <p class="card__desc">زرار عائم فوق أي تطبيق: الصلاة القادمة والعد التنازلي، عدّاد الصلاة على النبي، وهل بكرة صيام. جافا خالص بدون مكتبات.</p>
+            <ul class="chips"><li>Java</li><li>Android</li><li>No libs</li></ul>
+            <div class="card__links">
+              <a class="link" href="https://github.com/Jasser7/floating-button" target="_blank" rel="noopener">الكود على GitHub
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
+              </a>
+              <span class="link link--muted">نسخة APK — على الطلب</span>
+            </div>
+          </div>
+        </article>
+        <!-- 10 حاسبة الزكاة -->
+        <article class="card reveal" style="--app:#a16207">
+          <div class="card__shot">
+            <div class="phone"><img src="assets/shots/shot-zakat-m.webp" width="390" height="844" alt="لقطة من حاسبة الزكاة: خانات النقد والذهب والفضة والديون" loading="lazy" decoding="async"></div>
+          </div>
+          <div class="card__body">
+            <div class="card__top"><span class="card__num">10</span><span class="card__kind">تطبيق ويب</span></div>
+            <h3>حاسبة الزكاة</h3>
+            <p class="card__desc">تحسب زكاة المال من النقد والذهب والفضة وعروض التجارة ناقص الديون، وتطلع النصاب بسعر الجرام اللي تكتبه، وتقول لك المبلغ المستحق ٢٫٥٪ لو عدّى النصاب.</p>
+            <ul class="chips"><li>HTML</li><li>JavaScript</li><li>RTL</li><li>Offline</li></ul>
+            <div class="card__links">
+              <a class="link" href="https://jasser7.github.io/portfolio/apps/zakat/" target="_blank" rel="noopener">افتح التطبيق
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
+              </a>
+              <a class="link link--muted" href="https://github.com/Jasser7/portfolio/tree/main/apps/zakat" target="_blank" rel="noopener">الكود</a>
+              <button class="desktop-btn" type="button" data-desktop="assets/shots/shot-zakat-d.webp" data-alt="حاسبة الزكاة على شاشة الديسكتوب" data-caption="حاسبة الزكاة — نسخة الديسكتوب">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8"/></svg>
+                ديسكتوب
+              </button>
+            </div>
+          </div>
+        </article>
+        <!-- 11 جدول مذاكرة -->
+        <article class="card reveal" style="--app:#2f6fed">
+          <div class="card__shot">
+            <div class="phone"><img src="assets/shots/shot-study-planner-m.webp" width="390" height="844" alt="لقطة من تطبيق جدول مذاكرة: إضافة المواد والوقت المتاح" loading="lazy" decoding="async"></div>
+          </div>
+          <div class="card__body">
+            <div class="card__top"><span class="card__num">11</span><span class="card__kind">تطبيق ويب</span></div>
+            <h3>جدول مذاكرة</h3>
+            <p class="card__desc">اكتب موادك وعدد ساعات كل مادة وأولوية كل واحدة، وحدّد الوقت الفاضي كل يوم، والتطبيق يوزّع الساعات على أيام الأسبوع ويقول لك لو وقتك مش كفاية.</p>
+            <ul class="chips"><li>HTML</li><li>JavaScript</li><li>RTL</li><li>Offline</li></ul>
+            <div class="card__links">
+              <a class="link" href="https://jasser7.github.io/portfolio/apps/study-planner/" target="_blank" rel="noopener">افتح التطبيق
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
+              </a>
+              <a class="link link--muted" href="https://github.com/Jasser7/portfolio/tree/main/apps/study-planner" target="_blank" rel="noopener">الكود</a>
+              <button class="desktop-btn" type="button" data-desktop="assets/shots/shot-study-planner-d.webp" data-alt="جدول مذاكرة على شاشة الديسكتوب" data-caption="جدول مذاكرة — نسخة الديسكتوب">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8"/></svg>
+                ديسكتوب
+              </button>
+            </div>
+          </div>
+        </article>
+        <!-- 12 متابع وزن -->
+        <article class="card reveal" style="--app:#3ecf8e">
+          <div class="card__shot">
+            <div class="phone"><img src="assets/shots/shot-weight-tracker-m.webp" width="390" height="844" alt="لقطة من تطبيق متابع وزن: الملخص والرسم البياني لتغيّر الوزن" loading="lazy" decoding="async"></div>
+          </div>
+          <div class="card__body">
+            <div class="card__top"><span class="card__num">12</span><span class="card__kind">تطبيق ويب</span></div>
+            <h3>متابع وزن</h3>
+            <p class="card__desc">سجّل وزنك كل يوم أو كل أسبوع، والتطبيق يحسب التغيير من أول قياس وآخر ٣٠ يوم، ويرسم اتجاهك، ويقول لك فاضل كام على هدفك — ومؤشر كتلة الجسم لو كتبت طولك.</p>
+            <ul class="chips"><li>HTML</li><li>JavaScript</li><li>RTL</li><li>Offline</li></ul>
+            <div class="card__links">
+              <a class="link" href="https://jasser7.github.io/portfolio/apps/weight-tracker/" target="_blank" rel="noopener">افتح التطبيق
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
+              </a>
+              <a class="link link--muted" href="https://github.com/Jasser7/portfolio/tree/main/apps/weight-tracker" target="_blank" rel="noopener">الكود</a>
+              <button class="desktop-btn" type="button" data-desktop="assets/shots/shot-weight-tracker-d.webp" data-alt="متابع وزن على شاشة الديسكتوب" data-caption="متابع وزن — نسخة الديسكتوب">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8"/></svg>
+                ديسكتوب
+              </button>
+            </div>
+          </div>
+        </article>
+        <!-- 13 حاسبة أقساط -->
+        <article class="card reveal" style="--app:#f0b429">
+          <div class="card__shot">
+            <div class="phone"><img src="assets/shots/shot-installments-m.webp" width="390" height="844" alt="لقطة من حاسبة الأقساط: القسط الشهري وإجمالي المدفوع وجدول السداد" loading="lazy" decoding="async"></div>
+          </div>
+          <div class="card__body">
+            <div class="card__top"><span class="card__num">13</span><span class="card__kind">تطبيق ويب</span></div>
+            <h3>حاسبة أقساط</h3>
+            <p class="card__desc">اكتب المبلغ والمقدم ونسبة الفائدة وعدد الشهور، وتشوف القسط الشهري وإجمالي اللي هتدفعه وإجمالي الفوايد، مع جدول سداد لكل شهر: قد إيه فايدة وقد إيه من الأصل وفاضل عليك كام — بفايدة متناقصة أو ثابتة.</p>
+            <ul class="chips"><li>HTML</li><li>JavaScript</li><li>RTL</li><li>Offline</li></ul>
+            <div class="card__links">
+              <a class="link" href="https://jasser7.github.io/portfolio/apps/installments/" target="_blank" rel="noopener">افتح التطبيق
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
+              </a>
+              <a class="link link--muted" href="https://github.com/Jasser7/portfolio/tree/main/apps/installments" target="_blank" rel="noopener">الكود</a>
+              <button class="desktop-btn" type="button" data-desktop="assets/shots/shot-installments-d.webp" data-alt="حاسبة أقساط على شاشة الديسكتوب" data-caption="حاسبة أقساط — نسخة الديسكتوب">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8"/></svg>
+                ديسكتوب
+              </button>
+            </div>
+          </div>
+        </article>
+        <!-- 14 ملاحظات صوتية -->
+        <article class="card reveal" style="--app:#7d5cff">
+          <div class="card__shot">
+            <div class="phone"><img src="assets/shots/shot-voice-notes-m.webp" width="390" height="844" alt="لقطة من تطبيق الملاحظات الصوتية: زرار التسجيل، وموجة الصوت، وتسجيل محفوظ مدته ٤ ثواني" loading="lazy" decoding="async"></div>
+          </div>
+          <div class="card__body">
+            <div class="card__top"><span class="card__num">14</span><span class="card__kind">تطبيق ويب</span></div>
+            <h3>ملاحظات صوتية</h3>
+            <p class="card__desc">سجّل ملاحظة صوتية بضغطة واحدة من المتصفح: عدّاد وقت ورسم للموجة وأنت بتتكلم، وبعد ما توقف تقدر تسمعها أو تحمّلها أو تمسحها. كل التسجيلات متخزنة على جهازك في IndexedDB — مفيش رفع لأي سيرفر ومفيش حساب.</p>
+            <ul class="chips"><li>HTML</li><li>JavaScript</li><li>MediaRecorder</li><li>IndexedDB</li><li>Offline</li></ul>
+            <div class="card__links">
+              <a class="link" href="https://jasser7.github.io/portfolio/apps/voice-notes/" target="_blank" rel="noopener">افتح التطبيق
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
+              </a>
+              <a class="link link--muted" href="https://github.com/Jasser7/portfolio/tree/main/apps/voice-notes" target="_blank" rel="noopener">الكود</a>
+              <button class="desktop-btn" type="button" data-desktop="assets/shots/shot-voice-notes-d.webp" data-alt="ملاحظات صوتية على شاشة الديسكتوب" data-caption="ملاحظات صوتية — نسخة الديسكتوب">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8"/></svg>
+                ديسكتوب
+              </button>
+            </div>
+          </div>
+        </article>
+        <!-- 15 بطاقة تذاكر -->
+        <article class="card reveal" style="--app:#2f8f7a">
+          <div class="card__shot">
+            <div class="phone"><img src="assets/shots/shot-tickets-m.webp" width="390" height="844" alt="لقطة من تطبيق بطاقة تذاكر: بيانات الحدث والبطاقة وفيها كود QR" loading="lazy" decoding="async"></div>
+          </div>
+          <div class="card__body">
+            <div class="card__top"><span class="card__num">15</span><span class="card__kind">تطبيق ويب</span></div>
+            <h3>بطاقة تذاكر</h3>
+            <p class="card__desc">اكتب اسم الحدث والتاريخ والمكان ورقم المقعد، والبطاقة بتتولد قدامك وفيها كود QR حقيقي بيتولّد على جهازك من نفس البيانات — مش صورة جاهزة. تنزّل البطاقة PNG بضغطة، وأي ماسح QR بيقرا الكود وبيطلّع تفاصيل التذكرة.</p>
+            <ul class="chips"><li>HTML</li><li>Canvas</li><li>JavaScript</li><li>QR</li><li>Offline</li></ul>
+            <div class="card__links">
+              <a class="link" href="https://jasser7.github.io/portfolio/apps/tickets/" target="_blank" rel="noopener">افتح التطبيق
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
+              </a>
+              <a class="link link--muted" href="https://github.com/Jasser7/portfolio/tree/main/apps/tickets" target="_blank" rel="noopener">الكود</a>
+              <button class="desktop-btn" type="button" data-desktop="assets/shots/shot-tickets-d.webp" data-alt="بطاقة تذاكر على شاشة الديسكتوب" data-caption="بطاقة تذاكر — نسخة الديسكتوب">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8"/></svg>
+                ديسكتوب
+              </button>
+            </div>
+          </div>
+        </article>
+        <!-- 16 حاسبة ساعات النوم -->
+        <article class="card reveal" style="--app:#738cf7">
+          <div class="card__shot">
+            <div class="phone"><img src="assets/shots/shot-sleep-m.webp" width="390" height="844" alt="حاسبة ساعات النوم بتعرض تلات مواعيد تقديرية" loading="lazy" decoding="async"></div>
+          </div>
+          <div class="card__body">
+            <div class="card__top"><span class="card__num">16</span><span class="card__kind">تطبيق ويب</span></div>
+            <h3>حاسبة ساعات النوم</h3>
+            <p class="card__desc">احسب إمتى تصحى لو هتنام في ساعة معينة، أو إمتى تروح تنام لو عايز تصحى في وقت محدد. بتقارن بين ٣ مواعيد تقديرية على أساس دورة ٩٠ دقيقة والوقت اللي بتاخده عشان تنام.</p>
+            <ul class="chips"><li>HTML</li><li>JavaScript</li><li>RTL</li></ul>
+            <div class="card__links">
+              <a class="link" href="https://jasser7.github.io/portfolio/apps/sleep/" target="_blank" rel="noopener">افتح التطبيق
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
+              </a>
+              <a class="link link--muted" href="https://github.com/Jasser7/portfolio/tree/main/apps/sleep" target="_blank" rel="noopener">الكود</a>
+              <button class="desktop-btn" type="button" data-desktop="assets/shots/shot-sleep-d.webp" data-alt="حاسبة ساعات النوم على شاشة الديسكتوب" data-caption="حاسبة ساعات النوم | نسخة الديسكتوب">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8"/></svg>
+                ديسكتوب
+              </button>
+            </div>
+          </div>
+        </article>
+
+        <!-- 17 متابع عادات -->
+        <article class="card reveal" style="--app:#d8b13a">
+          <div class="card__shot">
+            <div class="phone"><img src="assets/shots/shot-habits-m.webp" width="390" height="844" alt="متابع عادات بيعرض عادة معلّمة وسلسلة آخر سبعة أيام" loading="lazy" decoding="async"></div>
+          </div>
+          <div class="card__body">
+            <div class="card__top"><span class="card__num">17</span><span class="card__kind">تطبيق ويب</span></div>
+            <h3>متابع عادات</h3>
+            <p class="card__desc">أضف عاداتك وعلّم عليها كل يوم. لكل عادة سلسلة استمرار وأطول سلسلة وهدف أسبوعي وشبكة آخر سبعة أيام، والبيانات بتفضل على جهازك.</p>
+            <ul class="chips"><li>HTML</li><li>JavaScript</li><li>RTL</li></ul>
+            <div class="card__links">
+              <a class="link" href="https://jasser7.github.io/portfolio/apps/habits/" target="_blank" rel="noopener">افتح التطبيق
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
+              </a>
+              <a class="link link--muted" href="https://github.com/Jasser7/portfolio/tree/main/apps/habits" target="_blank" rel="noopener">الكود</a>
+              <button class="desktop-btn" type="button" data-desktop="assets/shots/shot-habits-d.webp" data-alt="متابع عادات على شاشة الديسكتوب" data-caption="متابع عادات | نسخة الديسكتوب">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8"/></svg>
+                ديسكتوب
+              </button>
+            </div>
+          </div>
+        </article>
+        <!-- 18 بونزكان -->
+        <article class="card reveal" style="--app:#3fbf9a">
+          <div class="card__shot">
+            <div class="phone"><img src="assets/shots/shot-bonescan-m.webp" width="390" height="844" alt="بونزكان: شاشة البداية بزر ابدأ الفحص وعدد الفئات" loading="lazy" decoding="async"></div>
+          </div>
+          <div class="card__body">
+            <div class="card__top"><span class="card__num">18</span><span class="card__kind">تطبيق فلاتر</span></div>
+            <h3>بونزكان — فحص أشعة العظام</h3>
+            <p class="card__desc">ارفع صورة أشعة عظام، والتطبيق يحدد نوع الكسر المحتمل ونسبة الثقة وخطة العلاج على ٦ فئات. النموذج بيشتغل جوّه المتصفح على جهازك والصورة نفسها مش بتترفع، وفيه سجل للفحوصات وواجهة عربي وإنجليزي — بس نتيجة كل فحص (الاحتمالات ونسبة الثقة) بتتحفظ كمان في Firebase.</p>
+            <ul class="chips"><li>Flutter</li><li>TensorFlow</li><li>Firebase</li><li>AI</li><li>RTL</li></ul>
+            <div class="card__links">
+              <a class="link" href="https://jasser7.github.io/bonescan-ai/" target="_blank" rel="noopener">افتح التطبيق
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
+              </a>
+              <a class="link link--muted" href="https://github.com/Jasser7/bonescan-ai" target="_blank" rel="noopener">الكود</a>
+              <button class="desktop-btn" type="button" data-desktop="assets/shots/shot-bonescan-d.webp" data-alt="بونزكان على شاشة الديسكتوب" data-caption="بونزكان | نسخة الديسكتوب">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8"/></svg>
+                ديسكتوب
+              </button>
+            </div>
+          </div>
+        </article>
+        <!-- 19 دنتاسكان -->
+        <article class="card reveal" style="--app:#4aa8d8">
+          <div class="card__shot">
+            <div class="phone"><img src="assets/shots/shot-dentascan-m.webp" width="390" height="844" alt="دنتاسكان: شاشة البداية بزر ابدأ الفحص وعدد الفئات" loading="lazy" decoding="async"></div>
+          </div>
+          <div class="card__body">
+            <div class="card__top"><span class="card__num">19</span><span class="card__kind">تطبيق فلاتر</span></div>
+            <h3>دنتاسكان — فحص صحة الفم</h3>
+            <p class="card__desc">ارفع صورة واضحة للفم أو الأسنان، والتطبيق يحدد الحالة المحتملة ونسبة الثقة والخطوة التالية على ٥ فئات، مع سجل للفحوصات وواجهة عربي وإنجليزي. الصورة نفسها مش بتترفع، ونتيجة كل فحص بتتحفظ كمان في Firebase.</p>
+            <ul class="chips"><li>Flutter</li><li>ONNX</li><li>Firebase</li><li>AI</li><li>RTL</li></ul>
+            <div class="card__links">
+              <a class="link" href="https://jasser7.github.io/dentascan-ai/" target="_blank" rel="noopener">افتح التطبيق
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
+              </a>
+              <a class="link link--muted" href="https://github.com/Jasser7/dentascan-ai" target="_blank" rel="noopener">الكود</a>
+              <button class="desktop-btn" type="button" data-desktop="assets/shots/shot-dentascan-d.webp" data-alt="دنتاسكان على شاشة الديسكتوب" data-caption="دنتاسكان | نسخة الديسكتوب">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8"/></svg>
+                ديسكتوب
+              </button>
+            </div>
+          </div>
+        </article>
+
+        <!-- 20 حاسبة السعرات -->
+        <article class="card reveal" style="--app:#c2683a">
+          <div class="card__shot">
+            <div class="phone"><img src="assets/shots/shot-calories-m.webp" width="390" height="844" alt="حاسبة السعرات: سعرات اليوم والماكروز" loading="lazy" decoding="async"></div>
+          </div>
+          <div class="card__body">
+            <div class="card__top"><span class="card__num">20</span><span class="card__kind">تطبيق ويب</span></div>
+            <h3>حاسبة السعرات — احتياجك اليومي والماكروز</h3>
+            <p class="card__desc">اكتب وزنك وطولك وعمرك ومستوى نشاطك، وتطلع لك سعراتك اليومية بمعادلة Mifflin-St Jeor مع البروتين والكارب والدهون بالجرام، وكل حساب بيتحفظ في سجل على جهازك.</p>
+            <ul class="chips"><li>HTML</li><li>JavaScript</li><li>RTL</li></ul>
+            <div class="card__links">
+              <a class="link" href="https://jasser7.github.io/portfolio/apps/calories/" target="_blank" rel="noopener">افتح التطبيق
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
+              </a>
+              <a class="link link--muted" href="https://github.com/Jasser7/portfolio/tree/main/apps/calories" target="_blank" rel="noopener">الكود</a>
+              <button class="desktop-btn" type="button" data-desktop="assets/shots/shot-calories-d.webp" data-alt="حاسبة السعرات على شاشة الديسكتوب" data-caption="حاسبة السعرات | نسخة الديسكتوب">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8"/></svg>
+                ديسكتوب
+              </button>
+            </div>
+          </div>
+        </article>
+        
+        <!-- 21 متابع مياه -->
+        <article class="card reveal" style="--app:#6f9dff">
+          <div class="card__shot">
+            <div class="phone"><img src="assets/shots/shot-water-m.webp" width="390" height="844" alt="متابع مياه: ٨ من ٨ كوباية وآخر سبعة أيام" loading="lazy" decoding="async"></div>
+          </div>
+          <div class="card__body">
+            <div class="card__top"><span class="card__num">21</span><span class="card__kind">تطبيق ويب</span></div>
+            <h3>متابع مياه — كام كوباية شربت النهاردة</h3>
+            <p class="card__desc">حدد هدفك اليومي من الكوبايات، ودوس مع كل كوباية بتشربها. التطبيق بيوريك نسبة إنجازك النهاردة، وسلسلة الأيام اللي كمّلت فيها، وشبكة آخر سبعة أيام — والعداد بيبدأ من جديد كل يوم.</p>
+            <ul class="chips"><li>HTML</li><li>JavaScript</li><li>RTL</li></ul>
+            <div class="card__links">
+              <a class="link" href="https://jasser7.github.io/portfolio/apps/water/" target="_blank" rel="noopener">افتح التطبيق
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
+              </a>
+              <a class="link link--muted" href="https://github.com/Jasser7/portfolio/tree/main/apps/water" target="_blank" rel="noopener">الكود</a>
+              <button class="desktop-btn" type="button" data-desktop="assets/shots/shot-water-d.webp" data-alt="متابع مياه على شاشة الديسكتوب" data-caption="متابع مياه | نسخة الديسكتوب">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8"/></svg>
+                ديسكتوب
+              </button>
+            </div>
+          </div>
+        </article>
+        <!-- 22 الروشتة -->
+        <article class="card reveal" style="--app:#12736a">
+          <div class="card__shot">
+            <div class="phone"><img src="assets/shots/shot-roshtha-m.webp" width="390" height="844" alt="الروشتة: شاشة البداية بزر اقرأ روشتة وإحصاءات الروشتات" loading="lazy" decoding="async"></div>
+          </div>
+          <div class="card__body">
+            <div class="card__top"><span class="card__num">22</span><span class="card__kind">تطبيق فلاتر</span></div>
+            <h3>الروشتة — اقرأ الروشتة من صورة</h3>
+            <p class="card__desc">صوّر الروشتة المكتوبة بخط اليد، والتطبيق يطلّعلك اسم كل دواء والجرعة وعدد المرات ومدة الاستخدام، ويحفظها في سجل تقدر تفتحه في أي وقت. الواجهة عربي وإنجليزي: الصورة بتتبعت لـ Google Gemini API بمفتاحك انت عشان تتقرا، والروشتات بتتحفظ على جهازك — وفي نسخة الويب بتتحفظ كمان في Firebase.</p>
+            <ul class="chips"><li>Flutter</li><li>Gemini API</li><li>Firebase</li><li>RTL</li></ul>
+            <div class="card__links">
+              <a class="link" href="https://jasser7.github.io/roshtha-ai/" target="_blank" rel="noopener">افتح التطبيق
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
+              </a>
+              <a class="link link--muted" href="https://github.com/Jasser7/roshtha-ai" target="_blank" rel="noopener">الكود</a>
+              <button class="desktop-btn" type="button" data-desktop="assets/shots/shot-roshtha-d.webp" data-alt="الروشتة على شاشة الديسكتوب" data-caption="الروشتة | نسخة الديسكتوب">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8"/></svg>
+                ديسكتوب
+              </button>
+            </div>
+          </div>
+        </article>
+        <article class="card reveal" style="--app:#c9a227">
+          <div class="card__shot">
+            <div class="phone"><img src="assets/shots/shot-aqary-m.webp" width="390" height="844" alt="عقاري: لوحة نظرة عامة على الشغل بإحصاءات العملاء والعقارات" loading="lazy" decoding="async"></div>
+          </div>
+          <div class="card__body">
+            <div class="card__top"><span class="card__num">23</span><span class="card__kind">تطبيق فلاتر</span></div>
+            <h3>عقاري — إدارة عملاء وعقارات للمكتب العقاري</h3>
+            <p class="card__desc">دفتر شغل كامل للوسيط العقاري: عملاء مشتري وبايع على خط مبيعات من «جديد» لحد «تم الإغلاق»، وعقارات بسعر المتر بيتحسب لوحده، ومتابعات ومعاينات بتواريخها، وصفقات بعمولة بتتحسب تلقائي، ولوحة إحصاءات للشغل كله. عربي RTL بوضع ليلي، والبيانات بتتحفظ على جهازك من غير حساب.</p>
+            <ul class="chips"><li>Flutter</li><li>Material 3</li><li>RTL</li></ul>
+            <div class="card__links">
+              <a class="link" href="https://jasser7.github.io/aqary-real-estate-crm/" target="_blank" rel="noopener">افتح التطبيق
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
+              </a>
+              <a class="link link--muted" href="https://github.com/Jasser7/aqary-real-estate-crm" target="_blank" rel="noopener">الكود</a>
+              <button class="desktop-btn" type="button" data-desktop="assets/shots/shot-aqary-d.webp" data-alt="عقاري على شاشة الديسكتوب" data-caption="عقاري | نسخة الديسكتوب">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8"/></svg>
+                ديسكتوب
+              </button>
+            </div>
+          </div>
+        </article>
+        <article class="card reveal" style="--app:#c2683a">
+          <div class="card__shot">
+            <div class="phone"><img src="assets/shots/shot-arabity-m.webp" width="390" height="844" alt="عربيتي: إجمالي مصاريف العربية وخط الميزانية الشهرية وبيانات العربية" loading="lazy" decoding="async"></div>
+          </div>
+          <div class="card__body">
+            <div class="card__top"><span class="card__num">24</span><span class="card__kind">تطبيق فلاتر</span></div>
+            <h3>عربيتي — مصاريف العربية والبنزين والصيانة</h3>
+            <p class="card__desc">سجّل كل حاجة على العربية في مكان واحد: البنزين والعداد والكيلومترات، والصيانة، والمستندات بمواعيدها، وميزانية شهرية بتقارنها باللي صرفته فعلًا، وإحصاءات للشهر. عربي RTL بوضع ليلي. الحساب اختياري: من غير حساب التطبيق شغال وبياناته على جهازك، ولو سجّلت دخول بياناتك بتتزامن بين أجهزتك وتوصلك تذكيرات الويب.</p>
+            <ul class="chips"><li>Flutter</li><li>Firebase</li><li>RTL</li></ul>
+            <div class="card__links">
+              <a class="link" href="https://jasser7.github.io/arabity-demo/" target="_blank" rel="noopener">افتح التطبيق
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
+              </a>
+              <button class="desktop-btn" type="button" data-desktop="assets/shots/shot-arabity-d.webp" data-alt="عربيتي على شاشة الديسكتوب" data-caption="عربيتي | نسخة الديسكتوب">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8"/></svg>
+                ديسكتوب
+              </button>
+            </div>
+          </div>
+        </article><article class="card reveal" style="--app:#a16207">
+          <div class="card__shot">
+            <div class="phone"><img src="assets/shots/shot-fathy-real-estate-m.webp" width="390" height="844" alt="فتحي العقارية: الهيرو وبحث العقارات بالمدينة والنوع والسعر" loading="lazy" decoding="async"></div>
+          </div>
+          <div class="card__body">
+            <div class="card__top"><span class="card__num">25</span><span class="card__kind">موقع ويب</span></div>
+            <h3>فتحي العقارية — صفحة هبوط لوسيط عقاري سعودي</h3>
+            <p class="card__desc">صفحة هبوط عربية RTL لشركة عقارية سعودية: هيرو وبحث بالمدينة ونوع العقار ونطاق السعر، ووحدات معروضة ببطاقاتها، وخطوات الشراء، وخدمات التحقق من الصك والمقارنة بالسوق، ونموذج حجز معاينة وتواصل مباشر على واتساب، وجولة AR ثلاثية الأبعاد للوحدة. HTML وCSS وJS بس، من غير أي أدوات بناء.</p>
+            <ul class="chips"><li>HTML</li><li>CSS</li><li>JavaScript</li><li>RTL</li></ul>
+            <div class="card__links">
+              <a class="link" href="https://jasser7.github.io/fathy-real-estate/" target="_blank" rel="noopener">افتح الموقع
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
+              </a>
+              <a class="link link--muted" href="https://github.com/Jasser7/fathy-real-estate" target="_blank" rel="noopener">الكود</a>
+              <button class="desktop-btn" type="button" data-desktop="assets/shots/shot-fathy-real-estate-d.webp" data-alt="فتحي العقارية على شاشة الديسكتوب" data-caption="فتحي العقارية | نسخة الديسكتوب">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8"/></svg>
+                ديسكتوب
+              </button>
+            </div>
+          </div>
+        </article>
+        <!-- 26 tip-splitter (simple) -->
+        <article class="card reveal" style="--app:#f2b544">
+          <div class="card__shot">
+            <div class="phone"><img src="assets/shots/shot-tip-splitter-m.svg" width="390" height="844" alt="تقسيم فاتورة — معاينة تصميم" loading="lazy" decoding="async"></div>
+          </div>
+          <div class="card__body">
+            <div class="card__top"><span class="card__num">26</span><span class="card__kind">تطبيق فلاتر · بسيط</span></div>
+            <h3>تقسيم فاتورة</h3>
+            <p class="card__desc">اقسم الفاتورة والبقشيش على الأفراد، مع تقريب نصيب كل واحد وحفظ آخر إدخال.</p>
+            <ul class="chips"><li>Flutter</li><li>Dart</li><li>RTL</li></ul>
+            <div class="card__links">
+              <a class="link" href="https://jasser7.github.io/portfolio/apps/tip-splitter/" target="_blank" rel="noopener">افتح التطبيق
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
+              </a>
+              <a class="link link--muted" href="https://github.com/Jasser7/portfolio/tree/main/apps/tip-splitter/flutter" target="_blank" rel="noopener">الكود</a>
+              <button class="desktop-btn" type="button" data-desktop="assets/shots/shot-tip-splitter-d.svg" data-alt="تقسيم فاتورة" data-caption="تقسيم فاتورة | ديسكتوب">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8"/></svg>
+                ديسكتوب
+              </button>
+            </div>
+          </div>
+        </article>
+        <!-- 27 password-forge (simple) -->
+        <article class="card reveal" style="--app:#9d7bff">
+          <div class="card__shot">
+            <div class="phone"><img src="assets/shots/shot-password-forge-m.svg" width="390" height="844" alt="مولد كلمات مرور — معاينة تصميم" loading="lazy" decoding="async"></div>
+          </div>
+          <div class="card__body">
+            <div class="card__top"><span class="card__num">27</span><span class="card__kind">تطبيق فلاتر · بسيط</span></div>
+            <h3>مولد كلمات مرور</h3>
+            <p class="card__desc">ولّد كلمة مرور قوية بطول وخيارات حروف وأرقام ورموز، مع مقياس قوة ونسخ فوري.</p>
+            <ul class="chips"><li>Flutter</li><li>Security</li><li>RTL</li></ul>
+            <div class="card__links">
+              <a class="link" href="https://jasser7.github.io/portfolio/apps/password-forge/" target="_blank" rel="noopener">افتح التطبيق
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
+              </a>
+              <a class="link link--muted" href="https://github.com/Jasser7/portfolio/tree/main/apps/password-forge/flutter" target="_blank" rel="noopener">الكود</a>
+              <button class="desktop-btn" type="button" data-desktop="assets/shots/shot-password-forge-d.svg" data-alt="مولد كلمات مرور" data-caption="مولد كلمات مرور | ديسكتوب">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8"/></svg>
+                ديسكتوب
+              </button>
+            </div>
+          </div>
+        </article>
+        <!-- 28 currency-manual (simple) -->
+        <article class="card reveal" style="--app:#2fbf71">
+          <div class="card__shot">
+            <div class="phone"><img src="assets/shots/shot-currency-manual-m.svg" width="390" height="844" alt="محول عملات — معاينة تصميم" loading="lazy" decoding="async"></div>
+          </div>
+          <div class="card__body">
+            <div class="card__top"><span class="card__num">28</span><span class="card__kind">تطبيق فلاتر · بسيط</span></div>
+            <h3>محول عملات</h3>
+            <p class="card__desc">حوّل بين الجنيه والدولار واليورو والريال والدرهم بسعر صرف يدوي يتحفظ على جهازك.</p>
+            <ul class="chips"><li>Flutter</li><li>Dart</li><li>Offline</li></ul>
+            <div class="card__links">
+              <a class="link" href="https://jasser7.github.io/portfolio/apps/currency-manual/" target="_blank" rel="noopener">افتح التطبيق
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
+              </a>
+              <a class="link link--muted" href="https://github.com/Jasser7/portfolio/tree/main/apps/currency-manual/flutter" target="_blank" rel="noopener">الكود</a>
+              <button class="desktop-btn" type="button" data-desktop="assets/shots/shot-currency-manual-d.svg" data-alt="محول عملات" data-caption="محول عملات | ديسكتوب">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8"/></svg>
+                ديسكتوب
+              </button>
+            </div>
+          </div>
+        </article>
+        <!-- 29 pantry-stock (simple) -->
+        <article class="card reveal" style="--app:#ff7a59">
+          <div class="card__shot">
+            <div class="phone"><img src="assets/shots/shot-pantry-stock-m.svg" width="390" height="844" alt="مخزون مطبخي — معاينة تصميم" loading="lazy" decoding="async"></div>
+          </div>
+          <div class="card__body">
+            <div class="card__top"><span class="card__num">29</span><span class="card__kind">تطبيق فلاتر · بسيط</span></div>
+            <h3>مخزون مطبخي</h3>
+            <p class="card__desc">تابع أصناف المطبخ وكمياتها وحد التنبيه وتاريخ الصلاحية، واعرف الناقص قبل ما يخلص.</p>
+            <ul class="chips"><li>Flutter</li><li>Local storage</li><li>RTL</li></ul>
+            <div class="card__links">
+              <a class="link" href="https://jasser7.github.io/portfolio/apps/pantry-stock/" target="_blank" rel="noopener">افتح التطبيق
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
+              </a>
+              <a class="link link--muted" href="https://github.com/Jasser7/portfolio/tree/main/apps/pantry-stock/flutter" target="_blank" rel="noopener">الكود</a>
+              <button class="desktop-btn" type="button" data-desktop="assets/shots/shot-pantry-stock-d.svg" data-alt="مخزون مطبخي" data-caption="مخزون مطبخي | ديسكتوب">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8"/></svg>
+                ديسكتوب
+              </button>
+            </div>
+          </div>
+        </article>
+        <!-- 30 kitchen-timer (simple) -->
+        <article class="card reveal" style="--app:#38b6ff">
+          <div class="card__shot">
+            <div class="phone"><img src="assets/shots/shot-kitchen-timer-m.svg" width="390" height="844" alt="مؤقت مطبخ — معاينة تصميم" loading="lazy" decoding="async"></div>
+          </div>
+          <div class="card__body">
+            <div class="card__top"><span class="card__num">30</span><span class="card__kind">تطبيق فلاتر · بسيط</span></div>
+            <h3>مؤقت مطبخ</h3>
+            <p class="card__desc">مؤقتات متعددة بأسماء شغالة مع بعض، بعدّ تنازلي وتنبيه بصري لما الوقت يخلص.</p>
+            <ul class="chips"><li>Flutter</li><li>Timers</li><li>RTL</li></ul>
+            <div class="card__links">
+              <a class="link" href="https://jasser7.github.io/portfolio/apps/kitchen-timer/" target="_blank" rel="noopener">افتح التطبيق
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
+              </a>
+              <a class="link link--muted" href="https://github.com/Jasser7/portfolio/tree/main/apps/kitchen-timer/flutter" target="_blank" rel="noopener">الكود</a>
+              <button class="desktop-btn" type="button" data-desktop="assets/shots/shot-kitchen-timer-d.svg" data-alt="مؤقت مطبخ" data-caption="مؤقت مطبخ | ديسكتوب">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8"/></svg>
+                ديسكتوب
+              </button>
+            </div>
+          </div>
+        </article>
+        <!-- 31 subscriptions-tracker (medium) -->
+        <article class="card reveal" style="--app:#8b5cf6">
+          <div class="card__shot">
+            <div class="phone"><img src="assets/shots/shot-subscriptions-tracker-m.svg" width="390" height="844" alt="اشتراكاتي — معاينة تصميم" loading="lazy" decoding="async"></div>
+          </div>
+          <div class="card__body">
+            <div class="card__top"><span class="card__num">31</span><span class="card__kind">تطبيق فلاتر · متوسط</span></div>
+            <h3>اشتراكاتي</h3>
+            <p class="card__desc">كل اشتراكاتك وتواريخ تجديدها وتكلفتها الشهرية والسنوية في مكان واحد مع تنبيه قرب التجديد.</p>
+            <ul class="chips"><li>Flutter</li><li>Charts</li><li>RTL</li></ul>
+            <div class="card__links">
+              <a class="link" href="https://jasser7.github.io/portfolio/apps/subscriptions-tracker/" target="_blank" rel="noopener">افتح التطبيق
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
+              </a>
+              <a class="link link--muted" href="https://github.com/Jasser7/portfolio/tree/main/apps/subscriptions-tracker/flutter" target="_blank" rel="noopener">الكود</a>
+              <button class="desktop-btn" type="button" data-desktop="assets/shots/shot-subscriptions-tracker-d.svg" data-alt="اشتراكاتي" data-caption="اشتراكاتي | ديسكتوب">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8"/></svg>
+                ديسكتوب
+              </button>
+            </div>
+          </div>
+        </article>
+        <!-- 32 group-expenses (medium) -->
+        <article class="card reveal" style="--app:#14b8a6">
+          <div class="card__shot">
+            <div class="phone"><img src="assets/shots/shot-group-expenses-m.svg" width="390" height="844" alt="مصاريف جماعية — معاينة تصميم" loading="lazy" decoding="async"></div>
+          </div>
+          <div class="card__body">
+            <div class="card__top"><span class="card__num">32</span><span class="card__kind">تطبيق فلاتر · متوسط</span></div>
+            <h3>مصاريف جماعية</h3>
+            <p class="card__desc">سجّل مصروفات المجموعة واعرف مين دفع ومين عليه، مع تسويات مقترحة بأقل عدد تحويلات.</p>
+            <ul class="chips"><li>Flutter</li><li>Algorithms</li><li>RTL</li></ul>
+            <div class="card__links">
+              <a class="link" href="https://jasser7.github.io/portfolio/apps/group-expenses/" target="_blank" rel="noopener">افتح التطبيق
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
+              </a>
+              <a class="link link--muted" href="https://github.com/Jasser7/portfolio/tree/main/apps/group-expenses/flutter" target="_blank" rel="noopener">الكود</a>
+              <button class="desktop-btn" type="button" data-desktop="assets/shots/shot-group-expenses-d.svg" data-alt="مصاريف جماعية" data-caption="مصاريف جماعية | ديسكتوب">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8"/></svg>
+                ديسكتوب
+              </button>
+            </div>
+          </div>
+        </article>
+        <!-- 33 home-maintenance (medium) -->
+        <article class="card reveal" style="--app:#f97316">
+          <div class="card__shot">
+            <div class="phone"><img src="assets/shots/shot-home-maintenance-m.svg" width="390" height="844" alt="صيانة بيتي — معاينة تصميم" loading="lazy" decoding="async"></div>
+          </div>
+          <div class="card__body">
+            <div class="card__top"><span class="card__num">33</span><span class="card__kind">تطبيق فلاتر · متوسط</span></div>
+            <h3>صيانة بيتي</h3>
+            <p class="card__desc">مهام صيانة متكررة بمواعيد محسوبة وأولويات وتكلفة تقديرية، وإنجاز يعيد الجدولة تلقائيًا.</p>
+            <ul class="chips"><li>Flutter</li><li>Scheduling</li><li>RTL</li></ul>
+            <div class="card__links">
+              <a class="link" href="https://jasser7.github.io/portfolio/apps/home-maintenance/" target="_blank" rel="noopener">افتح التطبيق
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
+              </a>
+              <a class="link link--muted" href="https://github.com/Jasser7/portfolio/tree/main/apps/home-maintenance/flutter" target="_blank" rel="noopener">الكود</a>
+              <button class="desktop-btn" type="button" data-desktop="assets/shots/shot-home-maintenance-d.svg" data-alt="صيانة بيتي" data-caption="صيانة بيتي | ديسكتوب">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8"/></svg>
+                ديسكتوب
+              </button>
+            </div>
+          </div>
+        </article>
+        <!-- 34 maktabaty-books (medium) -->
+        <article class="card reveal" style="--app:#b45309">
+          <div class="card__shot">
+            <div class="phone"><img src="assets/shots/shot-maktabaty-books-m.svg" width="390" height="844" alt="مكتبتي — معاينة تصميم" loading="lazy" decoding="async"></div>
+          </div>
+          <div class="card__body">
+            <div class="card__top"><span class="card__num">34</span><span class="card__kind">تطبيق فلاتر · متوسط</span></div>
+            <h3>مكتبتي</h3>
+            <p class="card__desc">مكتبة شخصية بتقدم صفحات وحالة قراءة وتقييم وملاحظات وبحث وإحصائيات قراءة.</p>
+            <ul class="chips"><li>Flutter</li><li>Local storage</li><li>RTL</li></ul>
+            <div class="card__links">
+              <a class="link" href="https://jasser7.github.io/portfolio/apps/maktabaty-books/" target="_blank" rel="noopener">افتح التطبيق
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
+              </a>
+              <a class="link link--muted" href="https://github.com/Jasser7/portfolio/tree/main/apps/maktabaty-books/flutter" target="_blank" rel="noopener">الكود</a>
+              <button class="desktop-btn" type="button" data-desktop="assets/shots/shot-maktabaty-books-d.svg" data-alt="مكتبتي" data-caption="مكتبتي | ديسكتوب">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8"/></svg>
+                ديسكتوب
+              </button>
+            </div>
+          </div>
+        </article>
+        <!-- 35 nabaty-plant-care (medium) -->
+        <article class="card reveal" style="--app:#22c55e">
+          <div class="card__shot">
+            <div class="phone"><img src="assets/shots/shot-nabaty-plant-care-m.svg" width="390" height="844" alt="نباتي — معاينة تصميم" loading="lazy" decoding="async"></div>
+          </div>
+          <div class="card__body">
+            <div class="card__top"><span class="card__num">35</span><span class="card__kind">تطبيق فلاتر · متوسط</span></div>
+            <h3>نباتي</h3>
+            <p class="card__desc">جداول ري وتسميد محسوبة لكل نبات، وقائمة عناية اليوم وسجل كامل لمرات العناية.</p>
+            <ul class="chips"><li>Flutter</li><li>Scheduling</li><li>RTL</li></ul>
+            <div class="card__links">
+              <a class="link" href="https://jasser7.github.io/portfolio/apps/nabaty-plant-care/" target="_blank" rel="noopener">افتح التطبيق
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
+              </a>
+              <a class="link link--muted" href="https://github.com/Jasser7/portfolio/tree/main/apps/nabaty-plant-care/flutter" target="_blank" rel="noopener">الكود</a>
+              <button class="desktop-btn" type="button" data-desktop="assets/shots/shot-nabaty-plant-care-d.svg" data-alt="نباتي" data-caption="نباتي | ديسكتوب">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8"/></svg>
+                ديسكتوب
+              </button>
+            </div>
+          </div>
+        </article>
+        <!-- 36 rehlaty-trip-planner (hard) -->
+        <article class="card reveal" style="--app:#0ea5e9">
+          <div class="card__shot">
+            <div class="phone"><img src="assets/shots/shot-rehlaty-trip-planner-m.svg" width="390" height="844" alt="رحلتي — معاينة تصميم" loading="lazy" decoding="async"></div>
+          </div>
+          <div class="card__body">
+            <div class="card__top"><span class="card__num">36</span><span class="card__kind">تطبيق فلاتر · صعب</span></div>
+            <h3>رحلتي</h3>
+            <p class="card__desc">خطط رحلاتك بميزانية وبنود مصروفات وبرنامج أيام وقائمة تجهيز وحالة حجز وإحصائيات.</p>
+            <ul class="chips"><li>Flutter</li><li>Planning</li><li>RTL</li></ul>
+            <div class="card__links">
+              <a class="link" href="https://jasser7.github.io/portfolio/apps/rehlaty-trip-planner/" target="_blank" rel="noopener">افتح التطبيق
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
+              </a>
+              <a class="link link--muted" href="https://github.com/Jasser7/portfolio/tree/main/apps/rehlaty-trip-planner/flutter" target="_blank" rel="noopener">الكود</a>
+              <button class="desktop-btn" type="button" data-desktop="assets/shots/shot-rehlaty-trip-planner-d.svg" data-alt="رحلتي" data-caption="رحلتي | ديسكتوب">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8"/></svg>
+                ديسكتوب
+              </button>
+            </div>
+          </div>
+        </article>
+        <!-- 37 clinic-manager (hard) -->
+        <article class="card reveal" style="--app:#14b8a6">
+          <div class="card__shot">
+            <div class="phone"><img src="assets/shots/shot-clinic-manager-m.svg" width="390" height="844" alt="إدارة عيادة — معاينة تصميم" loading="lazy" decoding="async"></div>
+          </div>
+          <div class="card__body">
+            <div class="card__top"><span class="card__num">37</span><span class="card__kind">تطبيق فلاتر · صعب</span></div>
+            <h3>إدارة عيادة</h3>
+            <p class="card__desc">مواعيد مرضى وأطباء وخدمات بحالات انتظار وكشف، مع منع تعارض وملخص يوم وإيراد. نموذج محلي.</p>
+            <ul class="chips"><li>Flutter</li><li>Scheduling</li><li>RTL</li></ul>
+            <div class="card__links">
+              <a class="link" href="https://jasser7.github.io/portfolio/apps/clinic-manager/" target="_blank" rel="noopener">افتح التطبيق
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
+              </a>
+              <a class="link link--muted" href="https://github.com/Jasser7/portfolio/tree/main/apps/clinic-manager/flutter" target="_blank" rel="noopener">الكود</a>
+              <button class="desktop-btn" type="button" data-desktop="assets/shots/shot-clinic-manager-d.svg" data-alt="إدارة عيادة" data-caption="إدارة عيادة | ديسكتوب">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8"/></svg>
+                ديسكتوب
+              </button>
+            </div>
+          </div>
+        </article>
+        <!-- 38 shop-inventory (hard) -->
+        <article class="card reveal" style="--app:#eab308">
+          <div class="card__shot">
+            <div class="phone"><img src="assets/shots/shot-shop-inventory-m.svg" width="390" height="844" alt="مخزون محلي — معاينة تصميم" loading="lazy" decoding="async"></div>
+          </div>
+          <div class="card__body">
+            <div class="card__top"><span class="card__num">38</span><span class="card__kind">تطبيق فلاتر · صعب</span></div>
+            <h3>مخزون محلي</h3>
+            <p class="card__desc">منتجات وحركات دخول وخروج وقيمة مخزون وربح متوقع وتنبيه نقص وبحث بالفئة.</p>
+            <ul class="chips"><li>Flutter</li><li>Inventory</li><li>RTL</li></ul>
+            <div class="card__links">
+              <a class="link" href="https://jasser7.github.io/portfolio/apps/shop-inventory/" target="_blank" rel="noopener">افتح التطبيق
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
+              </a>
+              <a class="link link--muted" href="https://github.com/Jasser7/portfolio/tree/main/apps/shop-inventory/flutter" target="_blank" rel="noopener">الكود</a>
+              <button class="desktop-btn" type="button" data-desktop="assets/shots/shot-shop-inventory-d.svg" data-alt="مخزون محلي" data-caption="مخزون محلي | ديسكتوب">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8"/></svg>
+                ديسكتوب
+              </button>
+            </div>
+          </div>
+        </article>
+        <!-- 39 delivery-orders (hard) -->
+        <article class="card reveal" style="--app:#f97316">
+          <div class="card__shot">
+            <div class="phone"><img src="assets/shots/shot-delivery-orders-m.svg" width="390" height="844" alt="طلبات توصيل — معاينة تصميم" loading="lazy" decoding="async"></div>
+          </div>
+          <div class="card__body">
+            <div class="card__top"><span class="card__num">39</span><span class="card__kind">تطبيق فلاتر · صعب</span></div>
+            <h3>طلبات توصيل</h3>
+            <p class="card__desc">طلبات بمناطق ومندوبين وحالات انتقال مضبوطة، مع فلترة وملخص يوم وإيراد ورسوم توصيل.</p>
+            <ul class="chips"><li>Flutter</li><li>Operations</li><li>RTL</li></ul>
+            <div class="card__links">
+              <a class="link" href="https://jasser7.github.io/portfolio/apps/delivery-orders/" target="_blank" rel="noopener">افتح التطبيق
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
+              </a>
+              <a class="link link--muted" href="https://github.com/Jasser7/portfolio/tree/main/apps/delivery-orders/flutter" target="_blank" rel="noopener">الكود</a>
+              <button class="desktop-btn" type="button" data-desktop="assets/shots/shot-delivery-orders-d.svg" data-alt="طلبات توصيل" data-caption="طلبات توصيل | ديسكتوب">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8"/></svg>
+                ديسكتوب
+              </button>
+            </div>
+          </div>
+        </article>
+        <!-- 40 booking-manager (hard) -->
+        <article class="card reveal" style="--app:#a855f7">
+          <div class="card__shot">
+            <div class="phone"><img src="assets/shots/shot-booking-manager-m.svg" width="390" height="844" alt="حجوزات خدمات — معاينة تصميم" loading="lazy" decoding="async"></div>
+          </div>
+          <div class="card__body">
+            <div class="card__top"><span class="card__num">40</span><span class="card__kind">تطبيق فلاتر · صعب</span></div>
+            <h3>حجوزات خدمات</h3>
+            <p class="card__desc">حجوزات خدمات وموظفين بمنع تعارض وعربون ومتبقي، وشريط أسبوع وملخص إيراد.</p>
+            <ul class="chips"><li>Flutter</li><li>Calendar</li><li>RTL</li></ul>
+            <div class="card__links">
+              <a class="link" href="https://jasser7.github.io/portfolio/apps/booking-manager/" target="_blank" rel="noopener">افتح التطبيق
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
+              </a>
+              <a class="link link--muted" href="https://github.com/Jasser7/portfolio/tree/main/apps/booking-manager/flutter" target="_blank" rel="noopener">الكود</a>
+              <button class="desktop-btn" type="button" data-desktop="assets/shots/shot-booking-manager-d.svg" data-alt="حجوزات خدمات" data-caption="حجوزات خدمات | ديسكتوب">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8"/></svg>
+                ديسكتوب
+              </button>
+            </div>
+          </div>
+        </article>
+        <!-- 41 smart-assistant (advanced) -->
+        <article class="card reveal" style="--app:#22d3ee">
+          <div class="card__shot">
+            <div class="phone"><img src="assets/shots/shot-smart-assistant-m.svg" width="390" height="844" alt="مساعد ذكي — معاينة تصميم" loading="lazy" decoding="async"></div>
+          </div>
+          <div class="card__body">
+            <div class="card__top"><span class="card__num">41</span><span class="card__kind">تطبيق فلاتر · قوي</span></div>
+            <h3>مساعد ذكي</h3>
+            <p class="card__desc">مساعد شخصي عربي بمحادثة: اكتب طلبك بلغة طبيعية فيفهم القصد محليًا من غير أي API، وينفذ مهام وتذكيرات ومصروفات وملخص يومي واقتراحات.</p>
+            <ul class="chips"><li>Flutter</li><li>NLP</li><li>RTL</li></ul>
+            <div class="card__links">
+              <a class="link" href="https://jasser7.github.io/portfolio/apps/smart-assistant/" target="_blank" rel="noopener">افتح التطبيق
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
+              </a>
+              <a class="link link--muted" href="https://github.com/Jasser7/portfolio/tree/main/apps/smart-assistant/flutter" target="_blank" rel="noopener">الكود</a>
+              <button class="desktop-btn" type="button" data-desktop="assets/shots/shot-smart-assistant-d.svg" data-alt="مساعد ذكي" data-caption="مساعد ذكي | ديسكتوب">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8"/></svg>
+                ديسكتوب
+              </button>
+            </div>
+          </div>
+        </article>
+        <!-- 42 service-center (advanced) -->
+        <article class="card reveal" style="--app:#f59e0b">
+          <div class="card__shot">
+            <div class="phone"><img src="assets/shots/shot-service-center-m.svg" width="390" height="844" alt="مركز صيانة أجهزة — معاينة تصميم" loading="lazy" decoding="async"></div>
+          </div>
+          <div class="card__body">
+            <div class="card__top"><span class="card__num">42</span><span class="card__kind">تطبيق فلاتر · قوي</span></div>
+            <h3>مركز صيانة أجهزة</h3>
+            <p class="card__desc">بلاغات صيانة بأولويات وSLA وتنبيه تأخير، سعة فنيين، قطع غيار بمخزون، ضمان بعد التسليم، وإيراد ومتأخرات.</p>
+            <ul class="chips"><li>Flutter</li><li>SLA</li><li>RTL</li></ul>
+            <div class="card__links">
+              <a class="link" href="https://jasser7.github.io/portfolio/apps/service-center/" target="_blank" rel="noopener">افتح التطبيق
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
+              </a>
+              <a class="link link--muted" href="https://github.com/Jasser7/portfolio/tree/main/apps/service-center/flutter" target="_blank" rel="noopener">الكود</a>
+              <button class="desktop-btn" type="button" data-desktop="assets/shots/shot-service-center-d.svg" data-alt="مركز صيانة أجهزة" data-caption="مركز صيانة أجهزة | ديسكتوب">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8"/></svg>
+                ديسكتوب
+              </button>
+            </div>
+          </div>
+        </article>
+        <!-- 43 workspace-board (advanced) -->
+        <article class="card reveal" style="--app:#8b5cf6">
+          <div class="card__shot">
+            <div class="phone"><img src="assets/shots/shot-workspace-board-m.svg" width="390" height="844" alt="مساحة عمل ذكية — معاينة تصميم" loading="lazy" decoding="async"></div>
+          </div>
+          <div class="card__body">
+            <div class="card__top"><span class="card__num">43</span><span class="card__kind">تطبيق فلاتر · قوي</span></div>
+            <h3>مساحة عمل ذكية</h3>
+            <p class="card__desc">لوحة مشاريع كانبان عربية: مهام بأعمدة وأولويات ومواعيد، بحث وفلاتر، تنبيه متأخرات، إحصائيات إنجاز وتصدير JSON.</p>
+            <ul class="chips"><li>Flutter</li><li>Kanban</li><li>RTL</li></ul>
+            <div class="card__links">
+              <a class="link" href="https://jasser7.github.io/portfolio/apps/workspace-board/" target="_blank" rel="noopener">افتح التطبيق
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
+              </a>
+              <a class="link link--muted" href="https://github.com/Jasser7/portfolio/tree/main/apps/workspace-board/flutter" target="_blank" rel="noopener">الكود</a>
+              <button class="desktop-btn" type="button" data-desktop="assets/shots/shot-workspace-board-d.svg" data-alt="مساحة عمل ذكية" data-caption="مساحة عمل ذكية | ديسكتوب">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8"/></svg>
+                ديسكتوب
+              </button>
+            </div>
+          </div>
+        </article>
+        <!-- 44 file-vault (advanced) -->
+        <article class="card reveal" style="--app:#06b6d4">
+          <div class="card__shot">
+            <div class="phone"><img src="assets/shots/shot-file-vault-m.svg" width="390" height="844" alt="خزنة ملفات محلية — معاينة تصميم" loading="lazy" decoding="async"></div>
+          </div>
+          <div class="card__body">
+            <div class="card__top"><span class="card__num">44</span><span class="card__kind">تطبيق فلاتر · قوي</span></div>
+            <h3>خزنة ملفات محلية</h3>
+            <p class="card__desc">جهّز ملفاتك للنقل المحلي: بصمة SHA-256 لكل ملف، تقسيم لأجزاء، كود تحقق، وسجل نقل من غير رفع لأي سيرفر.</p>
+            <ul class="chips"><li>Flutter</li><li>SHA-256</li><li>Offline</li></ul>
+            <div class="card__links">
+              <a class="link" href="https://jasser7.github.io/portfolio/apps/file-vault/" target="_blank" rel="noopener">افتح التطبيق
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
+              </a>
+              <a class="link link--muted" href="https://github.com/Jasser7/portfolio/tree/main/apps/file-vault/flutter" target="_blank" rel="noopener">الكود</a>
+              <button class="desktop-btn" type="button" data-desktop="assets/shots/shot-file-vault-d.svg" data-alt="خزنة ملفات محلية" data-caption="خزنة ملفات محلية | ديسكتوب">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8"/></svg>
+                ديسكتوب
+              </button>
+            </div>
+          </div>
+        </article>
+        <!-- 45 sketch-notes (advanced) -->
+        <article class="card reveal" style="--app:#f97316">
+          <div class="card__shot">
+            <div class="phone"><img src="assets/shots/shot-sketch-notes-m.svg" width="390" height="844" alt="رسم وملاحظات — معاينة تصميم" loading="lazy" decoding="async"></div>
+          </div>
+          <div class="card__body">
+            <div class="card__top"><span class="card__num">45</span><span class="card__kind">تطبيق فلاتر · قوي</span></div>
+            <h3>رسم وملاحظات</h3>
+            <p class="card__desc">لوحة رسم باللمس والماوس: ألوان وسماكات وممحاة وتراجع وإعادة، حفظ الرسومات وملاحظات وتنزيل PNG.</p>
+            <ul class="chips"><li>Flutter</li><li>Canvas</li><li>RTL</li></ul>
+            <div class="card__links">
+              <a class="link" href="https://jasser7.github.io/portfolio/apps/sketch-notes/" target="_blank" rel="noopener">افتح التطبيق
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
+              </a>
+              <a class="link link--muted" href="https://github.com/Jasser7/portfolio/tree/main/apps/sketch-notes/flutter" target="_blank" rel="noopener">الكود</a>
+              <button class="desktop-btn" type="button" data-desktop="assets/shots/shot-sketch-notes-d.svg" data-alt="رسم وملاحظات" data-caption="رسم وملاحظات | ديسكتوب">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8"/></svg>
+                ديسكتوب
+              </button>
+            </div>
+          </div>
+        </article>
+        <!-- 46 srs-flashcards (advanced) -->
+        <article class="card reveal" style="--app:#22c55e">
+          <div class="card__shot">
+            <div class="phone"><img src="assets/shots/shot-srs-flashcards-m.svg" width="390" height="844" alt="بطاقات حفظ ذكية — معاينة تصميم" loading="lazy" decoding="async"></div>
+          </div>
+          <div class="card__body">
+            <div class="card__top"><span class="card__num">46</span><span class="card__kind">تطبيق فلاتر · قوي</span></div>
+            <h3>بطاقات حفظ ذكية</h3>
+            <p class="card__desc">بطاقات تعليمية بخوارزمية تكرار متباعد SM-2: مجموعات ومراجعة مستحقة وتقييم تذكّر وإحصائيات إتقان.</p>
+            <ul class="chips"><li>Flutter</li><li>SM-2</li><li>RTL</li></ul>
+            <div class="card__links">
+              <a class="link" href="https://jasser7.github.io/portfolio/apps/srs-flashcards/" target="_blank" rel="noopener">افتح التطبيق
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
+              </a>
+              <a class="link link--muted" href="https://github.com/Jasser7/portfolio/tree/main/apps/srs-flashcards/flutter" target="_blank" rel="noopener">الكود</a>
+              <button class="desktop-btn" type="button" data-desktop="assets/shots/shot-srs-flashcards-d.svg" data-alt="بطاقات حفظ ذكية" data-caption="بطاقات حفظ ذكية | ديسكتوب">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8"/></svg>
+                ديسكتوب
+              </button>
+            </div>
+          </div>
+        </article>
+        <!-- 47 wallet-cards (advanced) -->
+        <article class="card reveal" style="--app:#eab308">
+          <div class="card__shot">
+            <div class="phone"><img src="assets/shots/shot-wallet-cards-m.svg" width="390" height="844" alt="محفظة كروتي — معاينة تصميم" loading="lazy" decoding="async"></div>
+          </div>
+          <div class="card__body">
+            <div class="card__top"><span class="card__num">47</span><span class="card__kind">تطبيق فلاتر · قوي</span></div>
+            <h3>محفظة كروتي</h3>
+            <p class="card__desc">محفظة كروت ولاء وعضويات: باركود مرسوم من الرقم، تنبيه انتهاء، بحث وتصنيفات ونقاط محليًا.</p>
+            <ul class="chips"><li>Flutter</li><li>Barcode</li><li>RTL</li></ul>
+            <div class="card__links">
+              <a class="link" href="https://jasser7.github.io/portfolio/apps/wallet-cards/" target="_blank" rel="noopener">افتح التطبيق
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
+              </a>
+              <a class="link link--muted" href="https://github.com/Jasser7/portfolio/tree/main/apps/wallet-cards/flutter" target="_blank" rel="noopener">الكود</a>
+              <button class="desktop-btn" type="button" data-desktop="assets/shots/shot-wallet-cards-d.svg" data-alt="محفظة كروتي" data-caption="محفظة كروتي | ديسكتوب">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8"/></svg>
+                ديسكتوب
+              </button>
+            </div>
+          </div>
+        </article>
+        <!-- 48 offline-trip-map (advanced) -->
+        <article class="card reveal" style="--app:#14b8a6">
+          <div class="card__shot">
+            <div class="phone"><img src="assets/shots/shot-offline-trip-map-m.svg" width="390" height="844" alt="خريطة رحلات أوفلاين — معاينة تصميم" loading="lazy" decoding="async"></div>
+          </div>
+          <div class="card__body">
+            <div class="card__top"><span class="card__num">48</span><span class="card__kind">تطبيق فلاتر · قوي</span></div>
+            <h3>خريطة رحلات أوفلاين</h3>
+            <p class="card__desc">خطط رحلتك من غير نت: أماكن بإحداثيات، مسافات هافرساين، ترتيب أقرب جار، وخريطة مرسومة محليًا.</p>
+            <ul class="chips"><li>Flutter</li><li>Haversine</li><li>Offline</li></ul>
+            <div class="card__links">
+              <a class="link" href="https://jasser7.github.io/portfolio/apps/offline-trip-map/" target="_blank" rel="noopener">افتح التطبيق
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
+              </a>
+              <a class="link link--muted" href="https://github.com/Jasser7/portfolio/tree/main/apps/offline-trip-map/flutter" target="_blank" rel="noopener">الكود</a>
+              <button class="desktop-btn" type="button" data-desktop="assets/shots/shot-offline-trip-map-d.svg" data-alt="خريطة رحلات أوفلاين" data-caption="خريطة رحلات أوفلاين | ديسكتوب">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8"/></svg>
+                ديسكتوب
+              </button>
+            </div>
+          </div>
+        </article>
+        <!-- 49 audio-library (advanced) -->
+        <article class="card reveal" style="--app:#ec4899">
+          <div class="card__shot">
+            <div class="phone"><img src="assets/shots/shot-audio-library-m.svg" width="390" height="844" alt="مكتبة صوتياتي — معاينة تصميم" loading="lazy" decoding="async"></div>
+          </div>
+          <div class="card__body">
+            <div class="card__top"><span class="card__num">49</span><span class="card__kind">تطبيق فلاتر · قوي</span></div>
+            <h3>مكتبة صوتياتي</h3>
+            <p class="card__desc">مشغّل صوتيات محلي: ارفع ملفاتك وشغّلها بقائمة انتظار وخلط وتكرار، مع سجل استماع من غير رفع.</p>
+            <ul class="chips"><li>Flutter</li><li>Audio</li><li>RTL</li></ul>
+            <div class="card__links">
+              <a class="link" href="https://jasser7.github.io/portfolio/apps/audio-library/" target="_blank" rel="noopener">افتح التطبيق
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
+              </a>
+              <a class="link link--muted" href="https://github.com/Jasser7/portfolio/tree/main/apps/audio-library/flutter" target="_blank" rel="noopener">الكود</a>
+              <button class="desktop-btn" type="button" data-desktop="assets/shots/shot-audio-library-d.svg" data-alt="مكتبة صوتياتي" data-caption="مكتبة صوتياتي | ديسكتوب">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8"/></svg>
+                ديسكتوب
+              </button>
+            </div>
+          </div>
+        </article>
+        <!-- 50 fleet-manager (advanced) -->
+        <article class="card reveal" style="--app:#fb923c">
+          <div class="card__shot">
+            <div class="phone"><img src="assets/shots/shot-fleet-manager-m.svg" width="390" height="844" alt="إدارة أسطول — معاينة تصميم" loading="lazy" decoding="async"></div>
+          </div>
+          <div class="card__body">
+            <div class="card__top"><span class="card__num">50</span><span class="card__kind">تطبيق فلاتر · قوي</span></div>
+            <h3>إدارة أسطول</h3>
+            <p class="card__desc">مركبات وسائقون ورحلات بمنع التعارض، استهلاك وقود، صيانة مستحقة بالكيلومترات، وتكلفة لكل مركبة.</p>
+            <ul class="chips"><li>Flutter</li><li>Fleet</li><li>RTL</li></ul>
+            <div class="card__links">
+              <a class="link" href="https://jasser7.github.io/portfolio/apps/fleet-manager/" target="_blank" rel="noopener">افتح التطبيق
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
+              </a>
+              <a class="link link--muted" href="https://github.com/Jasser7/portfolio/tree/main/apps/fleet-manager/flutter" target="_blank" rel="noopener">الكود</a>
+              <button class="desktop-btn" type="button" data-desktop="assets/shots/shot-fleet-manager-d.svg" data-alt="إدارة أسطول" data-caption="إدارة أسطول | ديسكتوب">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8"/></svg>
+                ديسكتوب
+              </button>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================== services -->
+  <section class="section" id="services">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <p class="eyebrow">الخدمات</p>
+        <h2>اللي بشتغله للعملاء</h2>
+        <p>من الفكرة للنشر، وبسعر واضح قبل ما نبدأ.</p>
+      </div>
+
+      <div class="services">
+        <div class="service reveal">
+          <span class="service__num">01</span>
+          <h3>تطبيقات فلاتر</h3>
+          <p>تطبيق كامل من أول الشاشة لحد اللينك المنشور: واجهة عربية RTL، وتخزين محلي، وتشغيل بدون إنترنت في التطبيقات اللي بتدعمه.</p>
+          <ul>
+            <li>تصميم الشاشات والتنقل</li>
+            <li>بناء وتجربة على الموبايل</li>
+            <li>نشر على GitHub Pages أو APK</li>
+          </ul>
+        </div>
+        <div class="service reveal" style="--d:80ms">
+          <span class="service__num">02</span>
+          <h3>مواقع ويب</h3>
+          <p>صفحات عربية وإنجليزية سريعة، متوافقة مع الموبايل، وبتتحمّل على استضافة مجانية من غير أي مكتبات تقيلة.</p>
+          <ul>
+            <li>صفحة تعريفية أو متجر بسيط</li>
+            <li>عربي/إنجليزي بتبديل</li>
+            <li>تحسين للبحث (SEO)</li>
+          </ul>
+        </div>
+        <div class="service reveal" style="--d:160ms">
+          <span class="service__num">03</span>
+          <h3>مساعدة في التقارير والواجبات الجامعية</h3>
+          <p>كتابة وتنسيق ومراجعة تقارير التخرج والواجبات الجامعية على قالب الجامعة، مع شرح للتعديلات اللي اتعملت.</p>
+          <ul>
+            <li>تقارير التخرج</li>
+            <li>واجبات وبحث</li>
+            <li>تنسيق على قالب الجامعة</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================== cv -->
+  <section class="section" id="cv">
+    <div class="wrap">
+      <div class="cv-block">
+        <div class="reveal">
+          <p class="eyebrow">السيرة الذاتية</p>
+          <h2 style="font-size:clamp(1.7rem,3.6vw,2.5rem);margin-top:14px">صفحة واحدة، جاهزة للطباعة</h2>
+          <p style="color:var(--muted);margin-top:16px;max-width:46ch">خريج علوم حاسب ٢٠٢٦ من الجامعة العربية المفتوحة، مع خبرة عملية في IT Support وHelp Desk وشغل تطبيقات ومواقع منشور.</p>
+          <div class="cv-block__actions" style="margin-top:24px">
+            <a class="btn btn--primary" href="cv.pdf" download>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 11l5 5 5-5M4 21h16"/></svg>
+              تحميل السيرة (PDF)
+            </a>
+            <a class="btn btn--ghost" href="cv/">اقرأ السيرة بالعربي</a>
+          </div>
+        </div>
+
+        <div class="cv-block__card reveal" style="--d:100ms">
+          <h3>الملخص</h3>
+          <p><strong style="color:var(--ink)">التعليم</strong><br>بكالوريوس علوم الحاسب — الجامعة العربية المفتوحة، القاهرة (٢٠٢٠ – ٢٠٢٦)</p>
+          <p><strong style="color:var(--ink)">الخبرة</strong><br>إدخال بيانات كعمل حر من ٢٠٢٤، ومشاريع تطبيقات ومواقع منشورة.</p>
+          <p><strong style="color:var(--ink)">اللغات</strong><br>العربية: اللغة الأم · الإنجليزية: جيد</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================= contact -->
+  <section class="section" id="contact">
+    <div class="wrap">
+      <div class="contact">
+        <div class="reveal">
+          <p class="eyebrow">تواصل</p>
+          <h2 style="margin-top:14px">نشتغل مع بعض؟</h2>
+          <p>شغل حر، تطبيق، موقع، أو تقرير — الإيميل أسرع طريقة توصلني. باقي الشغل على GitHub وLinkedIn.</p>
+          <a class="mail-link" href="mailto:jaserramdan18@gmail.com">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+            jaserramdan18@gmail.com
+          </a>
+        </div>
+
+        <div class="reveal" style="--d:100ms">
+          <div class="social-row">
+            <a class="social" href="https://www.linkedin.com/in/jasserramadan-64992920a" target="_blank" rel="noopener me">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.36V9h3.41v1.56h.05c.47-.9 1.63-1.85 3.36-1.85 3.6 0 4.27 2.37 4.27 5.45v6.29zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM7.12 20.45H3.56V9h3.56v11.45z"/></svg>
+              LinkedIn
+            </a>
+            <a class="social" href="https://github.com/Jasser7" target="_blank" rel="noopener me">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5A11.5 11.5 0 0 0 .5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.55v-2.1c-3.2.7-3.88-1.4-3.88-1.4-.53-1.34-1.3-1.7-1.3-1.7-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.2 1.77 1.2 1.04 1.78 2.73 1.27 3.4.97.1-.75.4-1.27.73-1.56-2.55-.3-5.23-1.28-5.23-5.7 0-1.26.45-2.29 1.19-3.1-.12-.3-.52-1.48.11-3.08 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.8 0c2.2-1.5 3.17-1.18 3.17-1.18.63 1.6.23 2.78.12 3.08.74.81 1.19 1.84 1.19 3.1 0 4.43-2.69 5.4-5.25 5.69.41.36.78 1.06.78 2.13v3.16c0 .3.2.66.8.55A11.5 11.5 0 0 0 23.5 12A11.5 11.5 0 0 0 12 .5z"/></svg>
+              GitHub
+            </a>
+            <a class="social wa" href="https://wa.me/201149324128?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%20%D8%AC%D8%A7%D8%B3%D8%B1%D8%8C%20%D8%B4%D9%81%D8%AA%20%D8%A7%D9%84%D8%A8%D9%88%D8%B1%D8%AA%D9%81%D9%88%D9%84%D9%8A%D9%88%20%D9%88%D8%AD%D8%A7%D8%A8%D8%A8%20%D8%A3%D8%AA%D9%83%D9%84%D9%85%20%D9%85%D8%B9%D8%A7%D9%83." target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.95 1.17-.17.2-.35.22-.65.07-.3-.15-1.27-.47-2.42-1.5-.9-.8-1.5-1.79-1.68-2.09-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.61-.92-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.03 1.01-1.03 2.46 0 1.45 1.06 2.85 1.21 3.05.15.2 2.09 3.2 5.07 4.48.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.42.25-.7.25-1.29.17-1.42-.07-.12-.27-.2-.57-.35zM12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38c1.45.79 3.08 1.21 4.79 1.21h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2zm0 18.13c-1.53 0-3.03-.41-4.34-1.19l-.31-.18-3.12.82.83-3.04-.2-.32a8.2 8.2 0 0 1-1.26-4.37c0-4.54 3.7-8.24 8.25-8.24 4.54 0 8.24 3.7 8.24 8.25 0 4.54-3.7 8.24-8.25 8.24z"/></svg>
+              واتساب
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <span>© <span data-year>2026</span> جاسر رمضان · كل الحقوق محفوظة</span>
+    <nav class="footer-nav" aria-label="روابط الفوتر">
+      <a href="#projects">المشاريع</a>
+      <a href="#services">الخدمات</a>
+      <a href="#cv">السيرة</a>
+      <a href="#contact">تواصل</a>
+    </nav>
+    <div class="footer-social">
+      <a class="icon-btn" href="https://www.linkedin.com/in/jasserramadan-64992920a" target="_blank" rel="noopener me" aria-label="LinkedIn">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.36V9h3.41v1.56h.05c.47-.9 1.63-1.85 3.36-1.85 3.6 0 4.27 2.37 4.27 5.45v6.29zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM7.12 20.45H3.56V9h3.56v11.45z"/></svg>
+      </a>
+      <a class="icon-btn" href="https://github.com/Jasser7" target="_blank" rel="noopener me" aria-label="GitHub">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5A11.5 11.5 0 0 0 .5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.55v-2.1c-3.2.7-3.88-1.4-3.88-1.4-.53-1.34-1.3-1.7-1.3-1.7-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.2 1.77 1.2 1.04 1.78 2.73 1.27 3.4.97.1-.75.4-1.27.73-1.56-2.55-.3-5.23-1.28-5.23-5.7 0-1.26.45-2.29 1.19-3.1-.12-.3-.52-1.48.11-3.08 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.8 0c2.2-1.5 3.17-1.18 3.17-1.18.63 1.6.23 2.78.12 3.08.74.81 1.19 1.84 1.19 3.1 0 4.43-2.69 5.4-5.25 5.69.41.36.78 1.06.78 2.13v3.16c0 .3.2.66.8.55A11.5 11.5 0 0 0 23.5 12A11.5 11.5 0 0 0 12 .5z"/></svg>
+      </a>
+    </div>
+  </div>
+</footer>
+
+<dialog class="lightbox">
+  <div class="lightbox__head">
+    <span data-caption></span>
+    <button type="button" data-close aria-label="إغلاق">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" width="14" height="14"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+  <img alt="" width="1200" height="750">
+</dialog>
+
+<script src="app.js" defer></script>
+<a class="wa-float" href="https://wa.me/201149324128?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%20%D8%AC%D8%A7%D8%B3%D8%B1%D8%8C%20%D8%B4%D9%81%D8%AA%20%D8%A7%D9%84%D8%A8%D9%88%D8%B1%D8%AA%D9%81%D9%88%D9%84%D9%8A%D9%88%20%D9%88%D8%AD%D8%A7%D8%A8%D8%A8%20%D8%A3%D8%AA%D9%83%D9%84%D9%85%20%D9%85%D8%B9%D8%A7%D9%83." target="_blank" rel="noopener" aria-label="كلمني على واتساب">
+  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.95 1.17-.17.2-.35.22-.65.07-.3-.15-1.27-.47-2.42-1.5-.9-.8-1.5-1.79-1.68-2.09-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.61-.92-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.03 1.01-1.03 2.46 0 1.45 1.06 2.85 1.21 3.05.15.2 2.09 3.2 5.07 4.48.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.42.25-.7.25-1.29.17-1.42-.07-.12-.27-.2-.57-.35zM12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38c1.45.79 3.08 1.21 4.79 1.21h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2zm0 18.13c-1.53 0-3.03-.41-4.34-1.19l-.31-.18-3.12.82.83-3.04-.2-.32a8.2 8.2 0 0 1-1.26-4.37c0-4.54 3.7-8.24 8.25-8.24 4.54 0 8.24 3.7 8.24 8.25 0 4.54-3.7 8.24-8.25 8.24z"/></svg>
+  <span class="wa-float__label">واتساب</span>
+</a>
+<script id="motion-countup">
+(function(){
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduce) return;
+  var AR = "\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669";
+  function toLatin(s){ return s.replace(/[\u0660-\u0669]/g, function(d){ return String(AR.indexOf(d)); }); }
+  function toArabic(s){ return s.replace(/[0-9]/g, function(d){ return AR.charAt(+d); }); }
+  function run(el){
+    var raw = (el.textContent || "").trim();
+    var latin = toLatin(raw);
+    var m = latin.match(/^([^0-9]*)([0-9]+)([^0-9]*)$/);
+    if (!m) return;
+    var pre = m[1], target = parseInt(m[2], 10), post = m[3];
+    var arabic = /[\u0660-\u0669]/.test(raw);
+    var start = null, dur = 1200;
+    el.textContent = (arabic ? toArabic(pre + "0" + post) : pre + "0" + post);
+    function frame(t){
+      if (start === null) start = t;
+      var p = Math.min(1, (t - start) / dur);
+      var e = 1 - Math.pow(1 - p, 3);
+      var out = pre + String(Math.round(target * e)) + post;
+      el.textContent = arabic ? toArabic(out) : out;
+      if (p < 1) requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  }
+  // 1) حرّك العناصر اللي في الشاشة، و2) شبكة أمان: أي عنصر في الشاشة لسه مخفي بعد 1200ms يظهر فورًا
+  var reveals = document.querySelectorAll(".reveal");
+  if (reveals.length && "IntersectionObserver" in window) {
+    var ro = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if (en.isIntersecting){ en.target.classList.add("is-in"); ro.unobserve(en.target); }
+      });
+    }, { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
+    Array.prototype.forEach.call(reveals, function(el){ ro.observe(el); });
+  } else {
+    Array.prototype.forEach.call(reveals, function(el){ el.classList.add("is-in"); });
+  }
+  setTimeout(function(){
+    var els = document.querySelectorAll(".reveal:not(.is-in)");
+    for (var i = 0; i < els.length; i++) {
+      var r = els[i].getBoundingClientRect();
+      if (r.top < window.innerHeight && r.bottom > 0) els[i].classList.add("is-in");
+    }
+  }, 1200);
+
+  var stats = document.querySelectorAll(".stat b");
+  if (!stats.length) return;
+  if (!("IntersectionObserver" in window)) {
+    Array.prototype.forEach.call(stats, run);
+    return;
+  }
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if (en.isIntersecting){ run(en.target); io.unobserve(en.target); }
+    });
+  }, { threshold: 0.5 });
+  Array.prototype.forEach.call(stats, function(s){ io.observe(s); });
+})();
+</script>
+<script id="hero-sync">
+(function(){
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var track = document.querySelector(".marquee__track");
+  var main = document.querySelector(".hero__art .phone--main");
+  if (!track || !main) return;
+  var layers = [].slice.call(main.querySelectorAll(".hero-layer"));
+  if (layers.length < 2) return;
+  var peek = document.querySelector(".hero__art .phone--peek img");
+  var items = [].slice.call(track.querySelectorAll(".marquee__item")).filter(function(a){ return !a.hasAttribute("aria-hidden"); });
+  var N = items.length;
+  if (!N) return;
+  function srcOf(i){ var im = items[(i % N + N) % N].querySelector("img"); return im ? im.getAttribute("src") : ""; }
+  function labelOf(i){ var sp = items[(i % N + N) % N].querySelector("span"); return sp ? sp.textContent : ""; }
+  var front = 0, cur = -1, timer = null;
+  layers[0].src = srcOf(0); layers[0].alt = labelOf(0); layers[0].classList.add("is-on");
+  layers[1].src = srcOf(1); layers[1].alt = "";
+  if (peek) peek.setAttribute("src", srcOf(1));
+  function setHero(i){
+    if (i === cur) return;
+    cur = i;
+    var inc = layers[1 - front], out = layers[front];
+    inc.setAttribute("src", srcOf(i));
+    inc.setAttribute("alt", labelOf(i));
+    inc.classList.remove("is-on", "out");
+    void inc.offsetWidth;
+    inc.classList.add("is-on");
+    out.classList.remove("is-on");
+    out.classList.add("out");
+    front = 1 - front;
+    if (peek) peek.setAttribute("src", srcOf(i + 1));
+    if (!reduce){
+      main.classList.remove("swap");
+      void main.offsetWidth;
+      main.classList.add("swap");
+    }
+    clearTimeout(timer);
+    timer = setTimeout(function(){ out.classList.remove("out"); }, 1300);
+  }
+  if (reduce) return;
+  var PERIOD = 5000;
+  var cum = [0], copyW = 1;
+  function measure(){
+    var cs = getComputedStyle(track);
+    var gap = parseFloat(cs.columnGap || cs.gap) || 12;
+    var base = items[0].offsetLeft;
+    cum = [];
+    for (var i = 0; i < N; i++) cum.push(items[i].offsetLeft - base);
+    var dup = track.querySelectorAll(".marquee__item")[N];
+    copyW = dup ? (dup.offsetLeft - base) : (cum[N-1] + items[N-1].offsetWidth + gap);
+    if (!(copyW > 0)) copyW = 1;
+  }
+  measure();
+  window.addEventListener("resize", measure);
+  window.addEventListener("load", measure);
+  if (document.fonts && document.fonts.ready && document.fonts.ready.then) document.fonts.ready.then(measure);
+  setTimeout(measure, 800); setTimeout(measure, 2500);
+  var t0 = performance.now();
+  var lastIdx = -1;
+  function tick(now){
+    var p = (now - t0) / PERIOD;              // position measured in cards
+    var k = Math.floor(p);
+    var frac = p - k;
+    var i = k % N;
+    var seg = (i === N - 1) ? (copyW - cum[i]) : (cum[i + 1] - cum[i]);
+    var x = (cum[i] + frac * seg) % copyW;    // wraps exactly one full copy -> no gap
+    track.style.transform = "translate3d(" + (-x).toFixed(2) + "px,0,0)";
+    if (i !== lastIdx){ lastIdx = i; setHero(i); }
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+  document.addEventListener("visibilitychange", function(){
+    if (!document.hidden) t0 = performance.now() - Math.max(0, lastIdx) * PERIOD;
+  });
+})();
+</script>
+</body>
+</html>
+
+
+
+
