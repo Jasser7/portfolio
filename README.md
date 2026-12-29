@@ -1,9 +1,9 @@
 # Portfolio — Jasser Ramadan
 
-My portfolio site: fifty published apps and websites (37 built with Flutter), each with a short description, the stack, a link to the live version and a link to the code. Screenshots come from the apps themselves; design previews are labelled as such.
+My portfolio site: fifty-seven published works (44 built with Flutter), each with a short description, the stack, a link to the live version and a link to the code. Screenshots come from the apps themselves; design previews are labelled as such.
 
 - **Arabic (default):** https://jasser7.github.io/portfolio/
-- **English:** https://jasser7.github.io/portfolio/en/
+- **English URL:** https://jasser7.github.io/portfolio/en/ (redirects to the Arabic portfolio above, the canonical version)
 - **CV (Arabic page):** https://jasser7.github.io/portfolio/cv/
 - **CV (PDF):** https://jasser7.github.io/portfolio/cv.pdf
 
